@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<body style="font-family: sans-serif; max-width: 500px; margin: 40px auto;">
+  <h2>Supplier / Courier Order Entry Portal (Test)</h2>
+  <form onsubmit="event.preventDefault(); alert('Order Submitted Successfully!');">
+    <label>Order ID:<br><input type="text" name="order_id" style="width:100%;margin-bottom:10px;"></label><br>
+    <label>Customer Name:<br><input type="text" name="customer_name" style="width:100%;margin-bottom:10px;"></label><br>
+    <label>Phone Number:<br><input type="tel" name="phone" style="width:100%;margin-bottom:10px;"></label><br>
+    <label>Shipping Address:<br><textarea name="address" style="width:100%;margin-bottom:10px;"></textarea></label><br>
+    <label>Pincode:<br><input type="text" name="pincode" style="width:100%;margin-bottom:10px;"></label><br>
+    <label>Product SKU:<br><input type="text" name="sku" style="width:100%;margin-bottom:10px;"></label><br>
+    <label>Quantity:<br><input type="number" name="quantity" style="width:100%;margin-bottom:15px;"></label><br>
+    <button type="submit" style="padding:10px 20px;background:#2563eb;color:white;border:none;">Submit Order</button>
+  </form>
+</body>
+</html>
