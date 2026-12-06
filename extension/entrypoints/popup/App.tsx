@@ -698,5 +698,6 @@ export default function App() {
       )}
 
       {status.message && <div className={`status-box status-${status.type || 'info'}`}>{status.message}</div>}
+    </div>
   );
 }
