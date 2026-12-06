@@ -637,20 +637,6 @@ export default function App() {
             </button>
           </div>
 
-          {/* WhatsApp Confirmation Section */}
-          <div className="card" style={{ padding: '8px', marginBottom: '8px' }}>
-            <div style={{ fontSize: '12px', fontWeight: 700, color: '#334155', marginBottom: '6px' }}>
-              💬 WhatsApp Confirmation
-            </div>
-            <input
-              type="text"
-              placeholder="Optional Tracking info (e.g. Delhivery #12345)"
-              value={trackingDetails}
-              onChange={(e) => setTrackingDetails(e.target.value)}
-              style={{ width: '100%', padding: '6px 8px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '4px', marginBottom: '6px' }}
-            />
-            
-          </div>
 
           <div className="card">
             <div className="queue-nav">
