@@ -41,7 +41,7 @@ export default function LandingPage() {
       <section className="relative overflow-hidden py-20 lg:py-32 bg-gradient-to-b from-indigo-50/50 via-white to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold mb-6">
-            <img src="/logo.png" alt="DropFill Logo" className="w-8 h-8 rounded-lg shadow-sm object-contain" />
+            <Zap className="w-3.5 h-3.5" />
             <span>Chrome Extension + SaaS Order Automation</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
