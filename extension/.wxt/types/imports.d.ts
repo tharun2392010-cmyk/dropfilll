@@ -19,6 +19,7 @@ declare global {
   const defineWxtPlugin: typeof import('wxt/sandbox')['defineWxtPlugin']
   const fakeBrowser: typeof import('wxt/testing')['fakeBrowser']
   const injectScript: typeof import('wxt/client')['injectScript']
+  const parseAnyClipboardData: typeof import('/workspaces/portal-sync-saas/extension/utils/smartParser')['parseAnyClipboardData']
   const parseClipboardData: typeof import('/workspaces/portal-sync-saas/extension/utils/parser')['parseClipboardData']
   const storage: typeof import('wxt/storage')['storage']
   const useAppConfig: typeof import('wxt/client')['useAppConfig']

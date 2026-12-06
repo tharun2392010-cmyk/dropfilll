@@ -15,7 +15,7 @@ export function parseClipboardData(text: string): { headers: string[]; rows: Ord
   const firstLine = lines[0];
   const delimiter = firstLine.includes('\t') ? '\t' : ',';
 
-  const headers = parseLine(firstLine, delimiter).map(h => h.trim());
+  const headers = parseLine(firstLine, delimiter).map(h => h.trim().replace(/[:\s]+/g, '').toLowerCase());
   const rows: OrderRow[] = [];
 
   for (let i = 1; i < lines.length; i++) {

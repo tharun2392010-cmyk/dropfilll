@@ -2,8 +2,9 @@ import { defineConfig } from 'wxt';
 
 export default defineConfig({
   manifest: {
-    name: 'SheetToPortal Sync',
+    name: 'DropFill',
     description: 'Read order rows from clipboard and auto-fill web portal forms',
-    permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead'],
+    permissions: ['activeTab', 'scripting', 'storage'],
+    host_permissions: ['<all_urls>'],
   },
 });

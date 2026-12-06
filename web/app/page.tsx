@@ -12,7 +12,7 @@ export default function LandingPage() {
               <RefreshCw className="w-5 h-5 animate-spin-slow" />
             </div>
             <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-              SheetToPortal
+              DropFill
             </span>
           </div>
           <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
@@ -72,7 +72,7 @@ export default function LandingPage() {
       <section id="demo" className="py-20 bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight">How SheetToPortal Works</h2>
+            <h2 className="text-3xl font-bold tracking-tight">How DropFill Works</h2>
             <p className="mt-4 text-slate-400">
               Seamlessly bridge your order spreadsheets to legacy and modern vendor portals without custom APIs.
             </p>
@@ -215,7 +215,7 @@ export default function LandingPage() {
       <footer className="bg-white border-t border-slate-200 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-sm text-slate-500">
           <div className="flex items-center space-x-2 mb-4 sm:mb-0">
-            <span className="font-bold text-slate-900">SheetToPortal Sync SaaS</span>
+            <span className="font-bold text-slate-900">DropFill SaaS</span>
             <span>© {new Date().getFullYear()} All rights reserved.</span>
           </div>
           <div className="flex space-x-6">

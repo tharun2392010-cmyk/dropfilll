@@ -2,7 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata = {
-  title: 'SheetToPortal Sync SaaS - Google Sheets to Order Portals in 1-Click',
+  title: 'DropFill - 1-Click Order & Portal Autofill',
   description: 'Instantly sync Google Sheets rows into vendor portals with automated Chrome extension and SaaS management.',
 };
 

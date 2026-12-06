@@ -98,7 +98,7 @@ export default function DashboardPage() {
                 <RefreshCw className="w-5 h-5" />
               </div>
               <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
-                SheetToPortal
+                DropFill
               </span>
             </Link>
             <span className="text-xs bg-slate-100 text-slate-600 font-medium px-2.5 py-1 rounded-full">
@@ -189,7 +189,7 @@ export default function DashboardPage() {
                 <span className="text-xs text-slate-500">Use this key in your WXT extension settings</span>
               </div>
               <p className="text-xs text-slate-600 mb-4">
-                Paste this secure API license key into the SheetToPortal Chrome extension popup to link your browser to your SaaS account and sync quota.
+                Paste this secure API license key into the DropFill Chrome extension popup to link your browser to your SaaS account and sync quota.
               </p>
               <div className="flex items-center space-x-3 bg-slate-50 border border-slate-200 p-3 rounded-xl font-mono text-sm text-slate-800">
                 <span className="flex-grow select-all font-semibold tracking-wide">
@@ -270,7 +270,7 @@ export default function DashboardPage() {
       <footer className="bg-white border-t border-slate-200 py-8 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-sm text-slate-500">
           <div className="flex items-center space-x-2 mb-3 sm:mb-0">
-            <span className="font-bold text-slate-900">SheetToPortal SaaS</span>
+            <span className="font-bold text-slate-900">DropFill SaaS</span>
             <span>• Secure Order Sync</span>
           </div>
           <div className="flex space-x-6">
