@@ -30,6 +30,7 @@ export default function App() {
   const [defaultHeight, setDefaultHeight] = useState<string>('10');
   const [defaultPaymentMode, setDefaultPaymentMode] = useState<string>('COD');
   const [trackingDetails, setTrackingDetails] = useState<string>('');
+  const [manualText, setManualText] = useState<string>('');
 
   useEffect(() => {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
@@ -164,10 +165,19 @@ export default function App() {
   const handleLoadFromClipboard = async () => {
     setIsLoading(true);
     try {
-      if (!navigator.clipboard || !navigator.clipboard.readText) {
-        throw new Error('Clipboard API not supported in this browser context.');
+      let text = manualText.trim();
+      if (!text) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            text = await navigator.clipboard.readText();
+          }
+        } catch (err) {
+          // Clipboard read denied or not supported
+        }
       }
-      const text = await navigator.clipboard.readText();
+      if (!text) {
+        throw new Error('Clipboard is empty and manual textarea is also empty. Please copy orders or paste text into the box.');
+      }
       const parsed = await parseAnyClipboardData(text);
 
       if (parsed.rows.length === 0) {
@@ -603,6 +613,21 @@ export default function App() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            <textarea
+              placeholder="Or paste order text / sheet rows here..."
+              value={manualText}
+              onChange={(e) => setManualText(e.target.value)}
+              rows={3}
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                fontSize: '11px',
+                border: '1px solid #cbd5e1',
+                borderRadius: '4px',
+                resize: 'vertical',
+                fontFamily: 'inherit',
+              }}
+            />
             <button className="btn btn-primary" onClick={handleLoadFromClipboard} disabled={isLoading}>
               {isLoading ? 'Parsing...' : '📋 Load Orders (Sheets / WhatsApp / DMs)'}
             </button>
@@ -624,14 +649,7 @@ export default function App() {
               onChange={(e) => setTrackingDetails(e.target.value)}
               style={{ width: '100%', padding: '6px 8px', fontSize: '11px', border: '1px solid #cbd5e1', borderRadius: '4px', marginBottom: '6px' }}
             />
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={handleCopyWhatsApp}
-              disabled={orders.length === 0}
-              style={{ width: '100%', backgroundColor: '#25D366', color: '#fff', border: 'none', fontWeight: 600 }}
-            >
-              📋 Copy WhatsApp Confirmation
-            </button>
+            
           </div>
 
           <div className="card">
@@ -680,6 +698,5 @@ export default function App() {
       )}
 
       {status.message && <div className={`status-box status-${status.type || 'info'}`}>{status.message}</div>}
-    </div>
   );
 }
