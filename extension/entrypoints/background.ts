@@ -5,7 +5,7 @@ export default defineBackground(() => {
 
   chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') {
-      chrome.tabs.create({ url: 'https://vercel.app' });
+      chrome.tabs.create({ url: 'https://getdropfill.vercel.app' });
     }
   });
 });

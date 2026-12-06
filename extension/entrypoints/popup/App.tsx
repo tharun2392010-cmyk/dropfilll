@@ -117,7 +117,7 @@ export default function App() {
     try {
       let isValid = false;
       try {
-        const res = await fetch('https://vercel.app', {
+        const res = await fetch('https://getdropfill.vercel.app', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ licenseKey: cleanKey, checkOnly: true }),
@@ -485,7 +485,7 @@ export default function App() {
           </p>
           <div>
             <a
-              href="https://vercel.app"
+              href="https://getdropfill.vercel.app"
               target="_blank"
               rel="noreferrer"
               style={{ fontSize: '12px', color: '#4f46e5', textDecoration: 'underline', fontWeight: 600 }}
