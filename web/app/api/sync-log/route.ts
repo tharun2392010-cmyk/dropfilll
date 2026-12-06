@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { supabase, isMockMode } from '@/lib/supabase';
+import { createClient } from '@supabase/supabase-js';
+import { supabase as anonSupabase, isMockMode } from '@/lib/supabase';
 
-const MASTER_KEYS = ['PRO-SYNC-2026', 'SHEET2PORTAL-PRO'];
+const MASTER_KEYS = ['PRO-SYNC-2026', 'DROPFILL-PRO'];
 
 export async function POST(request: Request) {
   try {
@@ -15,40 +16,35 @@ export async function POST(request: Request) {
       );
     }
 
-    // Validate license key format or check against DB / master keys
-    let isValid = MASTER_KEYS.includes(licenseKey.toUpperCase()) ||
-                  licenseKey.toUpperCase().startsWith('STP-') ||
-                  licenseKey.toUpperCase().startsWith('PRO-') ||
-                  licenseKey.toUpperCase().startsWith('SYNC-') ||
-                  licenseKey.length >= 8;
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const db = supabaseUrl && serviceKey ? createClient(supabaseUrl, serviceKey) : anonSupabase;
 
-    let remainingCredits = licenseKey.toUpperCase().includes('PRO') ? 9999 : 14;
+    let isValid = MASTER_KEYS.includes(licenseKey.toUpperCase());
+    let remainingCredits = isValid ? 9999 : 15;
+    let profile: any = null;
 
-    if (!isMockMode) {
-      try {
-        const { data: profile, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('license_key', licenseKey)
-          .single();
+    if (!isMockMode && db) {
+      const { data } = await db
+        .from('profiles')
+        .select('*')
+        .eq('license_key', licenseKey)
+        .single();
 
-        if (profile) {
-          isValid = true;
-          remainingCredits = profile.credits_remaining ?? profile.creditsRemaining ?? 14;
-        }
-      } catch (err) {
-        // Fallback to format/master keys if DB query fails
+      if (data) {
+        profile = data;
+        isValid = true;
+        remainingCredits = profile.credits_remaining ?? profile.creditsRemaining ?? 15;
       }
     }
 
     if (!isValid) {
       return NextResponse.json(
-        { error: 'Invalid license key. Please check your dashboard.' },
+        { error: 'Invalid license key. Please check your DropFill dashboard.' },
         { status: 401 }
       );
     }
 
-    // If checkOnly is true, validate key and return success + remainingCredits without deducting a credit
     if (checkOnly) {
       return NextResponse.json({
         success: true,
@@ -63,19 +59,44 @@ export async function POST(request: Request) {
       );
     }
 
-    const logEntry = {
-      id: 'log_' + Math.random().toString(36).substring(2, 9),
-      orderId,
-      portalUrl,
-      status: status || 'success',
-      timestamp: new Date().toISOString(),
-    };
+    const isPro = profile?.plan === 'pro' || profile?.is_pro === true;
+    if (profile && !isPro && remainingCredits <= 0) {
+      return NextResponse.json(
+        { error: 'Free credit limit (15 syncs) reached. Upgrade to Pro on getdropfill.vercel.app.' },
+        { status: 403 }
+      );
+    }
+
+    if (profile && !isMockMode && db) {
+      const newCredits = isPro ? remainingCredits : Math.max(0, remainingCredits - 1);
+      const creditField = 'credits_remaining' in profile ? 'credits_remaining' : 'creditsRemaining';
+
+      await db
+        .from('profiles')
+        .update({ [creditField]: newCredits })
+        .eq('id', profile.id);
+
+      await db.from('sync_logs').insert({
+        user_id: profile.id,
+        order_id: orderId,
+        portal_url: portalUrl,
+        status: status || 'success',
+      });
+
+      remainingCredits = newCredits;
+    }
 
     return NextResponse.json({
       success: true,
       message: 'Order synced and recorded successfully.',
-      data: logEntry,
-      creditsRemaining: 14,
+      data: {
+        id: 'log_' + Math.random().toString(36).substring(2, 9),
+        orderId,
+        portalUrl,
+        status: status || 'success',
+        timestamp: new Date().toISOString(),
+      },
+      creditsRemaining: remainingCredits,
     });
   } catch (err: any) {
     return NextResponse.json(

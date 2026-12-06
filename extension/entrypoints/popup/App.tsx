@@ -637,7 +637,6 @@ export default function App() {
             </button>
           </div>
 
-
           <div className="card">
             <div className="queue-nav">
               <span>
