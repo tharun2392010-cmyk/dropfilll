@@ -8,9 +8,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <div className="bg-indigo-600 text-white p-2 rounded-lg font-bold flex items-center justify-center">
-              <RefreshCw className="w-5 h-5 animate-spin-slow" />
-            </div>
+            <img src="/logo.png" alt="DropFill Logo" className="w-9 h-9 rounded-lg shadow-sm object-contain" />
             <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
               DropFill
             </span>
