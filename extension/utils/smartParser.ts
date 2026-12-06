@@ -7,6 +7,32 @@ export async function parseAnyClipboardData(text: string): Promise<{ headers: st
 
   const trimmed = text.trim();
 
+  // 0. Check if single-row Tab-Separated spreadsheet copy without headers
+  if (lines.length === 1 && lines[0].includes('\t')) {
+    const cols = lines[0].split('\t').map(c => c.trim());
+    if (cols.length >= 3) {
+      const row: OrderRow = {
+        orderId: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        customerName: cols[0] || '',
+        phone: (cols.find(c => /\+?\d[\d\s\-]{8,12}\d/.test(c)) || '').replace(/\D/g, '').slice(-10),
+        email: cols.find(c => /@[\w.-]+\.\w+/.test(c)) || '',
+        address: cols[2] || '',
+        city: cols[4] || '',
+        state: cols[5] || '',
+        pincode: cols.find(c => /^\d{5,6}$/.test(c)) || '',
+        sku: cols.find(c => /^(SKU-|ITEM-|[A-Z0-9]+-[A-Z0-9-]+)/i.test(c)) || cols[6] || 'SKU-DEFAULT',
+        productName: cols[6] || '',
+        quantity: cols.find(c => /^\d{1,3}$/.test(c) && c.length <= 3) || '1',
+        price: '',
+        codAmount: '',
+        paymentMode: trimmed.toLowerCase().includes('prepaid') ? 'Prepaid' : 'COD',
+        weight: '0.5',
+        notes: ''
+      };
+      return { headers: Object.keys(row), rows: [row] };
+    }
+  }
+
   // 1. Check if tabular (CSV or TSV with header row, e.g. Shopify, WooCommerce, Google Sheets)
   const lines = trimmed.split(/\r?\n/).filter(l => l.trim().length > 0);
   if (lines.length > 1) {
