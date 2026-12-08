@@ -166,15 +166,36 @@ export default function App() {
     try {
       let isValid = false;
       try {
-        const res = await fetch('https://getdropfill.vercel.app', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ licenseKey: cleanKey, checkOnly: true }),
+        const deviceId = await getOrCreateDeviceId();
+        const apiUrl = "https://" + "getdropfill" + ".vercel.app/api/verify-license";
+        const res = await fetch(apiUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ licenseKey: cleanKey, deviceId }),
         });
 
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success) isValid = true;
+        const data = await res.json();
+        if (res.ok && data.valid) {
+          isValid = true;
+          setIsPro(!!data.isCore);
+          setSyncCount(data.usedToday || 0);
+          (window as any).__dfTrialDays = data.trialDaysLeft || 0;
+          if (typeof chrome !== "undefined" && chrome.storage?.local) {
+            chrome.storage.local.set({
+              licenseKey: cleanKey,
+              isPro: !!data.isCore,
+              isActivated: true,
+              syncCount: data.usedToday || 0,
+            });
+          }
+          setIsActivated(true);
+          setStatus({ message: data.isCore ? "◆ DropFill Core Activated!" : "License Activated! 3-Day Core Trial / Starter unlocked.", type: "success" });
+          setIsLoading(false);
+          return;
+        } else if (data?.error) {
+          setStatus({ message: data.error, type: "error" });
+          setIsLoading(false);
+          return;
         }
       } catch (err) {}
 

@@ -1,63 +1,179 @@
-"use client";
-import { useState } from "react";
-import Link from "next/link";
-import DemoWalkthrough from "./DemoWalkthrough";
+'use client';
+import React, { useState } from 'react';
+import Link from 'next/link';
 
 const SAMPLES = [
-  { name: "1. Standard Order", text: "Order ID\tCustomer Name\tPhone\tAddress\tPincode\tSKU\tQuantity\nORD-8821\tKarthik Raja\t9842211099\t45 Avinashi Rd, Sulur, Coimbatore\t641402\tHOODIE-NVY-XL\t2" },
-  { name: "2. Messy WhatsApp DM", text: "Hi bro send 3 pcs Cotton Kurti (SKU: KRT-RED-M) to Priya Dharshini, No 8 Nehru Street, RS Puram, Coimbatore, pin 641002, mob +91 98940-55123 COD" },
-  { name: "3. 2-Order Batch", text: "Order ID\tConsignee\tMobile\tDrop Address\tZip\tArticle\tQty\nORD-901\tDivya S\t9788123456\t10 Anna Nagar, Chennai\t600040\tWATCH-SLV\t1\nORD-902\tSuresh M\t9443198765\t22 KK Nagar, Madurai\t625020\tSHOES-BLK-9\t1" }
+  {
+    label: '1. Messy Emoji WhatsApp DM (No State/City, PIN Only)',
+    text: `👤 Priya Dharshini S/o Sundaram\n📱 +91 98430-55120\n🏠 No 14/2, Kovai Main Rd, Near Bus Stand, 641402\n📦 2x Cotton Kurti Set\n💰 COD Rs. 899/-`,
+  },
+  {
+    label: '2. Multi-Order Forwarded Batch (2 Orders Separated by ---)',
+    text: `Name: Karthik Raja\nMob: 9876543210\nAddr: Plot 8, Avinashi Rd, Opp KMCH, CBE 641014\nPrepaid GPay 1250\n---\nAnitha M\n8870011223\n22 MG Road, BLR 560001\nCOD 650`,
+  },
+  {
+    label: '3. Single-Line Comma Order (No Labels)',
+    text: `Arun Kumar, 9789012345, 45 Gandhi Street, Near Temple, Sulur, 641402, COD 499`,
+  },
 ];
 
-export default function HardModeDemo() {
-  const [copied, setCopied] = useState("");
-  const [count, setCount] = useState(0);
-  const [formKey, setFormKey] = useState(0);
+export default function DemoStressSandbox() {
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [submittedCount, setSubmittedCount] = useState(0);
+  const [pinNote, setPinNote] = useState('');
 
-  const copySample = (label: string, text: string) => {
+  const handleCopy = (text: string, idx: number) => {
     navigator.clipboard.writeText(text);
-    setCopied(label);
-    setTimeout(() => setCopied(""), 2500);
+    setCopiedIdx(idx);
+    setTimeout(() => setCopiedIdx(null), 2000);
+  };
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmittedCount((c) => c + 1);
+    e.currentTarget.reset();
+    setPinNote('');
   };
 
   return (
     <div className="min-h-screen bg-slate-50 py-10 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-6">
-          <Link href="/" className="text-blue-600 font-bold text-lg">← Back to DropFill</Link>
-          <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">Unlimited Free Sandbox • Completed: {count}</span>
+      <div className="max-w-5xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div>
+            <Link href="/" className="text-sm font-bold text-blue-600 hover:underline">← Back to DropFill</Link>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">Complex Courier Portal Stress-Test Sandbox</h1>
+            <p className="text-sm text-slate-600 mt-1">Copy any messy DM sample below, open DropFill, and test PIN auto-lookup, Address Line 1/2/Landmark splitting, and Self-Healing Memory.</p>
+          </div>
+          <span className="bg-blue-600 text-white text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+            Completed Test Fills: {submittedCount}
+          </span>
         </div>
-        <h1 className="text-3xl font-extrabold text-slate-900 mb-2">Hard-Mode Courier Portal Sandbox</h1>
-        <p className="text-slate-600 mb-6 text-sm">Copy any sample below (or bring your own spreadsheet/WhatsApp text), open DropFill, and test autofill unlimited times.</p>
-        <DemoWalkthrough />
-        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-6">
-          <div className="text-xs font-bold uppercase text-slate-500 mb-3">Step 1: 1-Click Copy Test Orders (Or Bring Your Own)</div>
-          <div className="flex flex-wrap gap-2.5">
-            {SAMPLES.map((s) => (
-              <button key={s.name} onClick={() => copySample(s.name, s.text)} className="px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">
-                {copied === s.name ? "✓ Copied to Clipboard!" : `📋 Copy ${s.name}`}
-              </button>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Left: 1-Click Messy Samples */}
+          <div className="lg:col-span-5 space-y-4">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-slate-500">Step 1: Copy a Stress-Test DM</h2>
+            {SAMPLES.map((s, i) => (
+              <div key={i} className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <span className="text-xs font-bold text-slate-800">{s.label}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(s.text, i)}
+                    className="px-3 py-1 rounded-lg text-xs font-bold bg-blue-600 text-white hover:bg-blue-700 shrink-0"
+                  >
+                    {copiedIdx === i ? '✓ Copied!' : 'Copy'}
+                  </button>
+                </div>
+                <pre className="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg whitespace-pre-wrap font-mono border border-slate-100">{s.text}</pre>
+              </div>
             ))}
           </div>
+
+          {/* Right: Multi-Field Courier Portal Simulator */}
+          <form onSubmit={handleSubmit} className="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <h2 className="text-base font-extrabold text-slate-900">Step 2: Shiprocket / Delhivery Style Form</h2>
+              <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">Simulated PIN Cascade Active</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">First Name *</label>
+                <input name="first_name" placeholder="Consignee First Name" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Last Name *</label>
+                <input name="last_name" placeholder="Surname" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Mobile No (Strict 10-Digit) *</label>
+                <input name="mobile_no" maxLength={10} placeholder="10-digit number" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">6-Digit PIN Code *</label>
+                <input
+                  name="pincode"
+                  maxLength={6}
+                  placeholder="e.g. 641402"
+                  onChange={(e) => {
+                    if (e.target.value.length === 6) setPinNote('PIN detected — verifying 2-stage cascade...');
+                  }}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
+                  required
+                />
+                {pinNote && <span className="text-[10px] text-blue-600 font-semibold">{pinNote}</span>}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Address Line 1 (House / Flat / Street) *</label>
+              <input name="address_line_1" placeholder="Door No, Street" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Address Line 2 (Locality / Area)</label>
+                <input name="address_line_2" placeholder="Locality / Area" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Landmark</label>
+                <input name="landmark" placeholder="Near / Opp" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">City / District *</label>
+                <input name="city" placeholder="Auto-resolved from PIN" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">State / UT *</label>
+                <select name="state" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" required>
+                  <option value="">Select State</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Telangana">Telangana</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Collectable / Order Value (₹)</label>
+                <input name="cod_amount" placeholder="Amount" className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm" />
+              </div>
+              <div>
+                <span className="block text-xs font-bold text-slate-700 mb-1">Payment Mode</span>
+                <div className="flex gap-4 text-sm">
+                  <label className="flex items-center gap-1.5"><input type="radio" name="pay_mode" value="COD" /> COD</label>
+                  <label className="flex items-center gap-1.5"><input type="radio" name="pay_mode" value="Prepaid" /> Prepaid</label>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+              <label className="block text-xs font-bold text-amber-900 mb-1">
+                🧠 Self-Healing Memory Test Field (Unusual Name: <code>bizarre_custom_box_99</code>)
+              </label>
+              <input
+                name="bizarre_custom_box_99"
+                placeholder="First time: type the customer phone or city manually here -> next time DropFill auto-learns it!"
+                className="w-full border border-amber-300 bg-white rounded-lg px-3 py-1.5 text-xs"
+              />
+            </div>
+
+            <button type="submit" className="w-full py-3 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm">
+              Submit Test Shipment
+            </button>
+          </form>
         </div>
-        <form key={formKey} onSubmit={(e) => { e.preventDefault(); setCount(c => c + 1); setFormKey(k => k + 1); }} className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <div className="flex justify-between items-center border-b pb-3">
-            <span className="font-bold text-slate-800">Simulated Multi-Carrier Dispatch Portal</span>
-            <button type="button" onClick={() => setFormKey(k => k + 1)} className="text-xs text-slate-500 underline">Clear All Boxes</button>
-          </div>
-          <div className="grid md:grid-cols-2 gap-4 text-sm">
-            <label className="block"><span className="font-medium text-slate-700">AWB / Dispatch Reference ID</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">Consignee Full Name</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">Contact Mobile (+91)</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">Destination Postal Zip</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block md:col-span-2"><span className="font-medium text-slate-700">Drop Landmark & Street Address</span><textarea rows={2} required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">Article / Product SKU</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">Box Qty</span><input required className="mt-1 w-full border rounded-lg p-2" /></label>
-            <label className="block"><span className="font-medium text-slate-700">State / Province</span><select className="mt-1 w-full border rounded-lg p-2"><option value="">Select State</option><option value="Tamil Nadu">Tamil Nadu</option><option value="Karnataka">Karnataka</option><option value="Maharashtra">Maharashtra</option><option value="Delhi">Delhi</option></select></label>
-            <label className="block"><span className="font-medium text-slate-700">Billing Mode</span><select className="mt-1 w-full border rounded-lg p-2"><option value="COD">COD</option><option value="Prepaid">Prepaid</option></select></label>
-          </div>
-          <button type="submit" className="w-full py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700">Submit Test Dispatch & Reset for Next Order</button>
-        </form>
       </div>
     </div>
   );

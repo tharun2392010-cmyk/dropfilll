@@ -64,6 +64,13 @@ export default function LandingPage() {
             </a>
           </div>
           <p className="mt-4 text-xs text-slate-500">No credit card required • 3-day full Core trial included, then 15 daily fills free</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-2.5 max-w-3xl mx-auto">
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">⚡ Auto PIN → District &amp; State</span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-sky-300 border border-blue-500/40">🧠 Self-Healing Field Memory</span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">📦 Multi-Order WhatsApp Batching</span>
+            <span className="px-3 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">🔒 100% Local • Zero AI Delay</span>
+          </div>
+          <p className="hidden"></p>
         </div>
       </section>
 
@@ -143,7 +150,83 @@ export default function LandingPage() {
         </div>
       </section>
 
-                  <PricingSection />
+                        {/* Exclusive Capabilities Section */}
+      <section className="py-20 bg-white border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="inline-block bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+              Built Different • Zero AI Latency
+            </span>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Capabilities You Won’t Find in Basic Form Fillers
+            </h2>
+            <p className="mt-4 text-slate-600">
+              Engineered specifically for messy Indian &amp; global e-commerce workflows—running 100% locally in your browser with instant precision.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">01 • Live Postal Intelligence</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Auto PIN-to-District &amp; State</h3>
+              <p className="text-sm text-slate-600">
+                Customer forgot their city or state? DropFill resolves any 6-digit PIN live via India Post and expands shortcuts like <strong>CBE, BLR, CHN &amp; HYD</strong> automatically.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">02 • Adaptive AI-Free Memory</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Self-Healing Domain Memory</h3>
+              <p className="text-sm text-slate-600">
+                If a courier portal uses a bizarre field name and you fix it once manually, DropFill remembers that exact input for that website forever.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">03 • Anti-Overwrite Timing</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">2-Stage PIN Cascade Filling</h3>
+              <p className="text-sm text-slate-600">
+                Fills Pincode first, waits for Shiprocket/Delhivery PIN auto-lookups to settle, and then locks in City, State, and Address Line 1/2/Landmark.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">04 • Bulk DM Splitter</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Multi-Order WhatsApp Batching</h3>
+              <p className="text-sm text-slate-600">
+                Copy 10 forwarded WhatsApp DMs at once—even with emojis, bullet icons, <code>+91</code> prefixes, or <code>S/o</code> notes—and step through them in one queue.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">05 • Deep DOM Engine</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Shadow DOM, Iframes &amp; Comboboxes</h3>
+              <p className="text-sm text-slate-600">
+                Penetrates nested Shadow Roots, same-origin iframes, searchable React/MUI dropdowns, and COD/Prepaid radio buttons with a cobalt visual flash.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50/60 hover:border-blue-300 transition-colors">
+              <div className="text-xs font-extrabold text-blue-600 uppercase tracking-wider mb-2">06 • 100% Local Speed</div>
+              <h3 className="text-lg font-bold text-slate-900 mb-2">Zero Cloud AI Delay or Data Leak</h3>
+              <p className="text-sm text-slate-600">
+                Your customer addresses and phone numbers are parsed instantaneously inside your browser—never sent to external third-party LLM servers.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-12 text-center">
+            <Link
+              href="/demo"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-bold text-white bg-slate-950 hover:bg-blue-950 border border-blue-500 shadow-md transition-colors"
+            >
+              Launch Complex Portal Stress-Test Sandbox →
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <PricingSection />
 
       {/* Footer */}
       <footer className="bg-white border-t border-slate-200 py-12">
