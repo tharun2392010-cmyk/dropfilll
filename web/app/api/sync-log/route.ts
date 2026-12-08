@@ -1,107 +1,93 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { supabase as anonSupabase, isMockMode } from '@/lib/supabase';
 
-const MASTER_KEYS = ['PRO-SYNC-2026', 'DROPFILL-PRO'];
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const DAILY_FREE_LIMIT = 15;
+const TRIAL_DAYS = 3;
 
-export async function POST(request: Request) {
+function corsHeaders(origin: string | null) {
+  const allowed =
+    origin &&
+    (origin === 'https://vercel.app' || origin.startsWith('chrome-extension://'));
+  return {
+    'Access-Control-Allow-Origin': allowed ? origin : 'https://vercel.app',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+  };
+}
+
+export async function OPTIONS(req: Request) {
+  return new NextResponse(null, { status: 204, headers: corsHeaders(req.headers.get('origin')) });
+}
+
+export async function POST(req: Request) {
+  const headers = corsHeaders(req.headers.get('origin'));
   try {
-    const body = await request.json();
-    const { licenseKey, orderId, portalUrl, status, checkOnly } = body;
+    if (!supabaseUrl || !serviceKey) {
+      return NextResponse.json({ error: 'Server security misconfigured.' }, { status: 500, headers });
+    }
 
-    if (!licenseKey) {
+    const body = await req.json();
+    const cleanKey = (body.licenseKey || '').trim();
+    if (!cleanKey || cleanKey.length < 12) {
+      return NextResponse.json({ error: 'Unauthorized: Valid license key required.' }, { status: 401, headers });
+    }
+
+    const supabase = createClient(supabaseUrl, serviceKey);
+
+    // 1. Lookup profile strictly via Service Role
+    const { data: profile, error: profErr } = await supabase
+      .from('profiles')
+      .select('id, plan, created_at')
+      .eq('license_key', cleanKey)
+      .single();
+
+    if (profErr || !profile) {
+      return NextResponse.json({ error: 'Invalid or revoked license key.' }, { status: 401, headers });
+    }
+
+    const isCore = profile.plan === 'core' || profile.plan === 'pro';
+    const createdAtMs = profile.created_at ? new Date(profile.created_at).getTime() : Date.now();
+    const trialActive = !isCore && Date.now() < createdAtMs + TRIAL_DAYS * 86400000;
+
+    // 2. Count today's fills strictly from database (UTC day)
+    const startOfDay = new Date();
+    startOfDay.setUTCHours(0, 0, 0, 0);
+
+    const { count } = await supabase
+      .from('sync_logs')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', profile.id)
+      .gte('created_at', startOfDay.toISOString());
+
+    const usedToday = count || 0;
+
+    if (!isCore && !trialActive && usedToday >= DAILY_FREE_LIMIT) {
       return NextResponse.json(
-        { error: 'Missing required field: licenseKey' },
-        { status: 400 }
+        { error: `Daily limit (${DAILY_FREE_LIMIT} fills/day) reached. Upgrade to DropFill Core ($9/mo).` },
+        { status: 403, headers }
       );
     }
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-    const db = supabaseUrl && serviceKey ? createClient(supabaseUrl, serviceKey) : anonSupabase;
-
-    let isValid = MASTER_KEYS.includes(licenseKey.toUpperCase());
-    let remainingCredits = isValid ? 9999 : 15;
-    let profile: any = null;
-
-    if (!isMockMode && db) {
-      const { data } = await db
-        .from('profiles')
-        .select('*')
-        .eq('license_key', licenseKey)
-        .single();
-
-      if (data) {
-        profile = data;
-        isValid = true;
-        remainingCredits = profile.credits_remaining ?? profile.creditsRemaining ?? 15;
-      }
-    }
-
-    if (!isValid) {
-      return NextResponse.json(
-        { error: 'Invalid license key. Please check your DropFill dashboard.' },
-        { status: 401 }
-      );
-    }
-
-    if (checkOnly) {
-      return NextResponse.json({
-        success: true,
-        remainingCredits,
-      });
-    }
-
-    if (!orderId || !portalUrl) {
-      return NextResponse.json(
-        { error: 'Missing required fields: orderId, portalUrl' },
-        { status: 400 }
-      );
-    }
-
-    const isPro = (profile?.plan === 'core' || profile?.plan === 'pro') || profile?.is_pro === true;
-    if (profile && !isPro && remainingCredits <= 0) {
-      return NextResponse.json(
-        { error: 'Daily free limit (15 fills) reached. Upgrade to DropFill Core ($9/mo) on getdropfill.vercel.app.' },
-        { status: 403 }
-      );
-    }
-
-    if (profile && !isMockMode && db) {
-      const newCredits = isPro ? remainingCredits : Math.max(0, remainingCredits - 1);
-      const creditField = 'credits_remaining' in profile ? 'credits_remaining' : 'creditsRemaining';
-
-      await db
-        .from('profiles')
-        .update({ [creditField]: newCredits })
-        .eq('id', profile.id);
-
-      await db.from('sync_logs').insert({
-        user_id: profile.id,
-        order_id: orderId,
-        portal_url: portalUrl,
-        status: status || 'success',
-      });
-
-      remainingCredits = newCredits;
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Order synced and recorded successfully.',
-      data: {
-        id: 'log_' + Math.random().toString(36).substring(2, 9),
-        orderId,
-        portalUrl,
-        status: status || 'success',
-        timestamp: new Date().toISOString(),
-      },
-      creditsRemaining: remainingCredits,
+    // 3. Record verified fill log
+    await supabase.from('sync_logs').insert({
+      user_id: profile.id,
+      portal: String(body.portal || 'web-form').slice(0, 80),
+      status: 'success',
     });
-  } catch (err: any) {
+
     return NextResponse.json(
-      { error: err.message || 'Internal server error' },
-      { status: 500 }
+      {
+        success: true,
+        isCore,
+        trialActive,
+        usedToday: usedToday + 1,
+        remainingToday: isCore || trialActive ? 9999 : Math.max(0, DAILY_FREE_LIMIT - (usedToday + 1)),
+      },
+      { status: 200, headers }
     );
+  } catch {
+    return NextResponse.json({ error: 'Request rejected.' }, { status: 400, headers });
   }
 }

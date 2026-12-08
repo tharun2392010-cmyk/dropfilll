@@ -4,7 +4,7 @@ import { OrderRow } from '../../utils/parser';
 import { autoDetectMapping, FieldMapping, COMMON_FIELD_ALIASES } from '../../utils/mapper';
 
 const FREE_LIMIT = 15;
-const MASTER_KEYS = ['PRO-SYNC-2026', 'SHEET2PORTAL-PRO'];
+
 
 export default function App() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -91,6 +91,29 @@ export default function App() {
     }
   }, []);
 
+    useEffect(() => {
+    if (!licenseKey) return;
+    fetch("https://vercel.app", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ licenseKey }),
+    })
+      .then((r) => r.json())
+      .then((data) => {
+        if (!data.valid) {
+          setIsActivated(false);
+          setIsPro(false);
+          chrome.storage.local.remove(["licenseKey", "isPro", "isActivated"]);
+          return;
+        }
+        setIsPro(!!data.isCore);
+        setSyncCount(data.usedToday || 0);
+        (window as any).__dfTrialDays = data.trialDaysLeft || 0;
+        chrome.storage.local.set({ isPro: !!data.isCore, syncCount: data.usedToday || 0 });
+      })
+      .catch(() => {});
+  }, [licenseKey]);
+
   const saveToStorage = (newOrders: OrderRow[], newHeaders: string[], newIndex: number, newMapping: FieldMapping) => {
     if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
       chrome.storage.local.set({
@@ -145,30 +168,7 @@ export default function App() {
       } catch (err) {}
 
       if (!isValid) {
-        const upper = cleanKey.toUpperCase();
-        isValid =
-          MASTER_KEYS.includes(upper) ||
-          upper.startsWith('DF-CORE-') || upper.startsWith('CORE-') || upper.startsWith('PRO-') ||
-          upper.startsWith('SYNC-') ||
-          upper.startsWith('STP-') ||
-          cleanKey.length >= 8;
-      }
-
-      if (isValid) {
-        const proStatus = (cleanKey.toUpperCase().includes('CORE') || cleanKey.toUpperCase().includes('PRO')) || cleanKey.toUpperCase().startsWith('PRO') || cleanKey.toUpperCase().startsWith('STP-');
-        setIsPro(proStatus);
-        setIsActivated(true);
-
-        if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-          chrome.storage.local.set({
-            licenseKey: cleanKey,
-            isPro: proStatus,
-            isActivated: true,
-          });
-        }
-        setStatus({ message: 'License Activated successfully! Tools unlocked.', type: 'success' });
-      } else {
-        setStatus({ message: 'Invalid License Key. Check your code and try again.', type: 'error' });
+        setStatus({ message: "Invalid or inactive License Key. Get yours at getdropfill.vercel.app.", type: "error" });
       }
     } catch (err: any) {
       setStatus({ message: err.message || 'Failed to verify license key.', type: 'error' });

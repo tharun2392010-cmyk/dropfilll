@@ -1,0 +1,18 @@
+<svg xmlns="http://w3.org" viewBox="0 0 256 256" width="256" height="256" shape-rendering="geometricPrecision">
+  <!-- Top Flap -->
+  <polygon points="32,8 224,8 192,64 64,64" fill="#06b6d4"/>
+  <polygon points="150,8 224,8 192,64 64,64" fill="#2563eb"/>
+  <!-- Bottom Flap -->
+  <polygon points="64,192 192,192 224,248 32,248" fill="#06b6d4"/>
+  <polygon points="192,192 224,248 32,248 160,192" fill="#38bdf8"/>
+  <!-- Left Flap -->
+  <polygon points="8,32 64,64 64,192 8,224" fill="#06b6d4"/>
+  <polygon points="64,64 64,192 8,224 44,110" fill="#2563eb"/>
+  <!-- Right Flap -->
+  <polygon points="192,64 248,32 248,224 192,192" fill="#38bdf8"/>
+  <polygon points="192,64 248,224 192,192 212,130" fill="#06b6d4"/>
+  <!-- Center Box -->
+  <rect x="64" y="64" width="128" height="128" fill="#1e3a8a"/>
+  <!-- Bold White D + Down Arrow -->
+  <path d="M98 92 H132 C158 92 174 108 174 128 C174 148 158 164 132 164 H116 V148 H131 C148 148 157 139 157 128 C157 117 148 108 131 108 H114 V136 H125 L106 164 L87 136 H98 Z" fill="#ffffff"/>
+</svg>

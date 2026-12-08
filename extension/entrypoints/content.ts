@@ -3,57 +3,63 @@ export default defineContentScript({
   main() {
     const SYNONYMS: Record<string, string[]> = {
       orderId: ['order id', 'orderid', 'order no', 'order number', 'awb', 'tracking', 'waybill', 'shipment id', 'dispatch', 'reference', 'ref', 'invoice', 'docket'],
-      customerName: ['customer name', 'customername', 'consignee', 'receiver', 'recipient', 'buyer', 'client', 'patron', 'user name', 'full name', 'person', 'to name', 'name'],
-      phone: ['phone', 'mobile', 'tel', 'telephone', 'contact', 'whatsapp', 'cell', 'ph no', 'mob no', 'number'],
-      address: ['address', 'shipping address', 'delivery address', 'drop address', 'street', 'locality', 'addr', 'house', 'flat', 'building', 'road', 'landmark', 'area', 'location', 'destination'],
-      pincode: ['pincode', 'pin code', 'pin', 'zip', 'zipcode', 'postal', 'postcode', 'post', 'area code', 'code'],
-      city: ['city', 'town', 'district', 'municipality', 'taluk'],
-      state: ['state', 'province', 'region', 'territory'],
-      sku: ['sku', 'product sku', 'product code', 'item code', 'product', 'item', 'article', 'model', 'catalog', 'variant'],
+      customerName: ['customer name', 'consignee name', 'consignee', 'receiver name', 'receiver', 'recipient', 'buyer name', 'buyer', 'customer', 'client', 'full name', 'contact person', 'shipping name', 'billing name', 'drop name', 'name'],
+      email: ['email', 'email id', 'e mail', 'mail'],
+      phone: ['phone', 'phone no', 'mobile', 'mobile no', 'mob', 'tel', 'telephone', 'contact', 'contact no', 'whatsapp', 'cell', 'ph no'],
+      altPhone: ['alt phone', 'alternate phone', 'alternate mobile', 'secondary phone', 'phone 2', 'mobile 2'],
+      address: ['address line 1', 'address 1', 'address1', 'street address', 'shipping address', 'delivery address', 'drop address', 'billing address', 'house', 'flat', 'building', 'street', 'addr', 'address'],
+      address2: ['address line 2', 'address 2', 'address2', 'locality', 'area', 'colony', 'sector', 'phase', 'apartment', 'apt', 'suite'],
+      landmark: ['landmark', 'near', 'nearby', 'opposite', 'opp'],
+      pincode: ['pincode', 'pin code', 'pin', 'zip', 'zipcode', 'zip code', 'postal', 'postal code', 'postcode'],
+      city: ['city', 'town', 'district', 'municipality', 'taluk', 'village'],
+      state: ['state', 'state ut', 'province', 'region', 'territory'],
+      sku: ['sku', 'product sku', 'product code', 'item code', 'article', 'hsn', 'catalog'],
+      productName: ['product name', 'item name', 'product', 'item', 'title', 'goods', 'description', 'contents'],
       quantity: ['quantity', 'qty', 'units', 'count', 'pcs', 'pieces', 'nos'],
-      paymentMode: ['payment', 'payment mode', 'payment type', 'cod', 'prepaid', 'billing'],
-      weight: ['weight', 'wt', 'kg', 'mass'],
+      price: ['price', 'amount', 'invoice value', 'declared value', 'order value', 'total', 'cod amount', 'collectable'],
+      paymentMode: ['payment mode', 'payment method', 'payment type', 'payment', 'mode', 'cod', 'prepaid'],
+      weight: ['weight', 'wt', 'dead weight', 'kg'],
+      length: ['length', 'len'],
+      breadth: ['breadth', 'width', 'wid'],
+      height: ['height', 'hgt'],
     };
 
-    function normalizeText(str: string): string {
-      return str.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
-    }
+    const STATE_CODES: Record<string, string[]> = {
+      'tamil nadu': ['tn', 'tamilnadu'], 'karnataka': ['ka'], 'maharashtra': ['mh'],
+      'delhi': ['dl', 'new delhi'], 'kerala': ['kl'], 'telangana': ['ts', 'tg'],
+      'andhra pradesh': ['ap'], 'gujarat': ['gj'], 'rajasthan': ['rj'],
+      'uttar pradesh': ['up'], 'west bengal': ['wb'], 'punjab': ['pb'], 'haryana': ['hr'],
+    };
+
+    const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
 
     function getFieldLabel(el: HTMLElement): string {
       const parts: string[] = [];
-      for (const attr of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid']) {
-        const val = el.getAttribute(attr);
-        if (val) parts.push(val);
+      for (const a of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid']) {
+        const v = el.getAttribute(a); if (v) parts.push(v);
       }
       if (el.id) {
-        const forLbl = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
-        if (forLbl?.textContent) parts.push(forLbl.textContent);
+        try { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l?.textContent) parts.push(l.textContent); } catch {}
       }
-      const parentLbl = el.closest('label');
-      if (parentLbl?.textContent) parts.push(parentLbl.textContent);
-      const prev = el.previousElementSibling;
-      if (prev?.textContent) parts.push(prev.textContent);
-      const parentPrev = el.parentElement?.previousElementSibling;
-      if (parentPrev?.textContent && parentPrev.textContent.length < 40) parts.push(parentPrev.textContent);
-      return normalizeText(parts.join(' '));
+      const pLbl = el.closest('label'); if (pLbl?.textContent) parts.push(pLbl.textContent);
+      const prev = el.previousElementSibling; if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
+      const wrap = el.closest('div, td, li, fieldset');
+      if (wrap) {
+        const near = wrap.querySelector('label, span, legend, th');
+        if (near && near !== el && (near.textContent || '').length < 60) parts.push(near.textContent || '');
+      }
+      return norm(parts.join(' '));
     }
 
-    // Score how well a portal label matches a canonical field (supports exact, substring, and word-stem fuzzy overlap)
     function scoreMatch(label: string, keywords: string[]): number {
       let best = 0;
-      const labelTokens = label.split(' ').filter(t => t.length >= 2);
+      const tokens = label.split(' ').filter(t => t.length >= 2);
       for (const kw of keywords) {
         if (label === kw) return 100;
-        if (label.includes(kw)) {
-          best = Math.max(best, 70 + kw.length);
-          continue;
-        }
-        const kwTokens = kw.split(' ').filter(t => t.length >= 3);
-        for (const kt of kwTokens) {
+        if (label.includes(kw)) { best = Math.max(best, 72 + kw.length); continue; }
+        for (const kt of kw.split(' ').filter(t => t.length >= 3)) {
           const stem = kt.slice(0, 4);
-          if (labelTokens.some(lt => lt.startsWith(stem) || kt.startsWith(lt.slice(0, 4)))) {
-            best = Math.max(best, 45);
-          }
+          if (tokens.some(lt => lt.startsWith(stem) || kt.startsWith(lt.slice(0, 4)))) best = Math.max(best, 48);
         }
       }
       return best;
@@ -61,73 +67,71 @@ export default defineContentScript({
 
     function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string) {
       if (el instanceof HTMLSelectElement) {
-        const target = val.toLowerCase();
-        const opt = Array.from(el.options).find(
-          o => o.value.toLowerCase() === target || o.text.toLowerCase().includes(target)
-        );
+        const target = val.toLowerCase().trim();
+        const aliases = [target, ...(STATE_CODES[target] || [])];
+        const opt = Array.from(el.options).find(o => aliases.some(a => o.value.toLowerCase() === a || o.text.toLowerCase() === a || (a.length >= 3 && o.text.toLowerCase().includes(a))));
         if (opt) el.value = opt.value;
       } else {
         const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-        if (setter) setter.call(el, val);
-        else el.value = val;
+        if (setter) setter.call(el, val); else el.value = val;
+        if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(val);
       }
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.dispatchEvent(new Event('blur', { bubbles: true }));
     }
 
-    function fillOrder(order: Record<string, any>): number {
-      const normalizedOrder: Record<string, string> = {};
-      for (const [rawKey, rawVal] of Object.entries(order || {})) {
-        if (rawVal === undefined || rawVal === null || String(rawVal).trim() === '') continue;
-        const k = normalizeText(rawKey);
-        let bestKey = '';
-        let bestScore = 0;
-        for (const [canonicalKey, keywords] of Object.entries(SYNONYMS)) {
-          const s = scoreMatch(k, keywords);
-          if (s > bestScore) {
-            bestScore = s;
-            bestKey = canonicalKey;
-          }
+    function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
+      const merged = { ...(defaults || {}), ...(order || {}) };
+      if (!merged.weight && defaults?.defaultWeight) merged.weight = defaults.defaultWeight;
+      if (!merged.length && defaults?.defaultLength) merged.length = defaults.defaultLength;
+      if (!merged.breadth && defaults?.defaultBreadth) merged.breadth = defaults.defaultBreadth;
+      if (!merged.height && defaults?.defaultHeight) merged.height = defaults.defaultHeight;
+      if (!merged.paymentMode && defaults?.defaultPaymentMode) merged.paymentMode = defaults.defaultPaymentMode;
+
+      const data: Record<string, string> = {};
+      for (const [k, v] of Object.entries(merged)) {
+        if (v === undefined || v === null || String(v).trim() === '') continue;
+        if (SYNONYMS[k]) { data[k] = String(v).trim(); continue; }
+        let bestKey = '', bestScore = 0;
+        for (const [ck, kws] of Object.entries(SYNONYMS)) {
+          const s = scoreMatch(norm(k), kws);
+          if (s > bestScore) { bestScore = s; bestKey = ck; }
         }
-        if (bestKey && bestScore >= 45 && !normalizedOrder[bestKey]) {
-          normalizedOrder[bestKey] = String(rawVal).trim();
-        }
+        if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = String(v).trim();
       }
 
-      const fields = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
-        'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="checkbox"]):not([type="radio"]), textarea, select'
-      ));
+      const inputs = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select'));
+      const labels = inputs.map(getFieldLabel);
+      if (!labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72) && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
+      if (!labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72) && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
 
       let filled = 0;
-      for (const el of fields) {
-        const label = getFieldLabel(el);
-        if (!label) continue;
-
-        let bestKey = '';
-        let bestScore = 0;
-        for (const [canonicalKey, keywords] of Object.entries(SYNONYMS)) {
-          if (!normalizedOrder[canonicalKey]) continue;
-          const s = scoreMatch(label, keywords);
-          if (s > bestScore) {
-            bestScore = s;
-            bestKey = canonicalKey;
+      inputs.forEach((el, i) => {
+        if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
+        if (el instanceof HTMLInputElement && el.type === 'radio') {
+          const mode = (data.paymentMode || 'COD').toLowerCase();
+          const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
+          if ((mode === 'cod' && (rt.includes('cod') || rt.includes('cash on delivery'))) || (mode === 'prepaid' && (rt.includes('prepaid') || rt.includes('online')))) {
+            el.click(); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); filled++;
           }
+          return;
         }
-
-        if (bestKey && bestScore >= 45) {
-          setNativeValue(el, normalizedOrder[bestKey]);
-          filled++;
+        let bestKey = '', bestScore = 0;
+        for (const [ck, kws] of Object.entries(SYNONYMS)) {
+          if (!data[ck]) continue;
+          const s = scoreMatch(labels[i], kws);
+          if (s > bestScore) { bestScore = s; bestKey = ck; }
         }
-      }
+        if (bestKey && bestScore >= 48) { setNativeValue(el, data[bestKey]); filled++; }
+      });
       return filled;
     }
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.type === 'FILL_ORDER' || msg?.order || msg?.data) {
-        const orderObj = msg.order || msg.data || msg;
-        const count = fillOrder(orderObj);
-        sendResponse({ success: true, filledCount: count });
+      if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
+        sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });
       }
       return true;
     });
