@@ -80,6 +80,12 @@ export default defineContentScript({
       el.dispatchEvent(new Event('input', { bubbles: true }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
       el.dispatchEvent(new Event('blur', { bubbles: true }));
+      const prevOutline = el.style.outline;
+      const prevBg = el.style.backgroundColor;
+      el.style.transition = "outline 0.2s ease, background-color 0.3s ease";
+      el.style.outline = "2px solid #2563eb";
+      el.style.backgroundColor = "#eff6ff";
+      setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1600);
     }
 
     function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
