@@ -561,7 +561,7 @@ export default function App() {
               href="https://getdropfill.vercel.app"
               target="_blank"
               rel="noreferrer"
-              style={{ fontSize: '12px', color: '#4f46e5', textDecoration: 'underline', fontWeight: 600 }}
+              style={{ fontSize: '12px', color: '#2563eb', textDecoration: 'underline', fontWeight: 600 }}
             >
               Get License Key
             </a>
@@ -611,9 +611,9 @@ export default function App() {
               onClick={() => setShowDefaults(!showDefaults)}
             >
               <span style={{ fontSize: '12px', fontWeight: 700, color: '#334155' }}>
-                ⚙️ Defaults (Weight, Dimensions, Payment)
+                Package Defaults
               </span>
-              <span style={{ fontSize: '12px', color: '#4f46e5', fontWeight: 600 }}>
+              <span style={{ fontSize: '12px', color: '#2563eb', fontWeight: 600 }}>
                 {showDefaults ? '▲ Hide' : '▼ Edit'}
               </span>
             </div>
@@ -686,27 +686,13 @@ export default function App() {
           </div>
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <textarea
-              placeholder="Or paste order text / sheet rows here..."
-              value={manualText}
-              onChange={(e) => setManualText(e.target.value)}
-              rows={3}
-              style={{
-                width: '100%',
-                padding: '6px 8px',
-                fontSize: '11px',
-                border: '1px solid #cbd5e1',
-                borderRadius: '4px',
-                resize: 'vertical',
-                fontFamily: 'inherit',
-              }}
-            />
+            
             <button className="btn btn-primary" onClick={handleLoadFromClipboard} disabled={isLoading}>
-              {isLoading ? 'Parsing...' : '📋 Load Orders (Sheets / WhatsApp / DMs)'}
+              {isLoading ? 'Parsing...' : 'Load Orders'}
             </button>
 
             <button className="btn btn-success" onClick={handleAutoFill} disabled={orders.length === 0}>
-              ⚡ Auto-Fill Portal Form
+              Auto-Fill Form
             </button>
           </div>
 

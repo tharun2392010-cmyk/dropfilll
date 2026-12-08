@@ -170,7 +170,7 @@ function SignUpForm() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPlan('pro')}
+                  onClick={() => setPlan('core')}
                   className={`py-2.5 px-4 text-sm font-medium rounded-xl border text-center transition-all ${
                     plan === 'core'
                       ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm'
