@@ -1,12 +1,12 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
+  "/api/sync-log/route": "app/api/sync-log/route.js",
+  "/icon.png/route": "app/icon.png/route.js",
+  "/login/page": "app/login/page.js",
   "/apple-icon.png/route": "app/apple-icon.png/route.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/demo/page": "app/demo/page.js",
-  "/icon.png/route": "app/icon.png/route.js",
-  "/api/sync-log/route": "app/api/sync-log/route.js",
-  "/login/page": "app/login/page.js",
-  "/privacy/page": "app/privacy/page.js",
   "/page": "app/page.js",
+  "/privacy/page": "app/privacy/page.js",
   "/signup/page": "app/signup/page.js"
 }

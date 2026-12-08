@@ -9,11 +9,11 @@ import { RefreshCw, ArrowLeft } from 'lucide-react';
 function SignUpForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialPlan = searchParams.get('plan') === 'pro' ? 'pro' : 'free';
+  const initialPlan = (searchParams.get('plan') === 'core' || searchParams.get('plan') === 'core') ? 'core' : 'free';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [plan, setPlan] = useState<'free' | 'pro'>(initialPlan);
+  const [plan, setPlan] = useState<'free' | 'core'>(initialPlan);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -52,8 +52,8 @@ function SignUpForm() {
 
     try {
       if (isMockMode) {
-        const licenseKey = plan === 'pro' ? 'STP-PRO-' + Math.random().toString(36).substring(2, 8).toUpperCase() : 'STP-FREE-' + Math.random().toString(36).substring(2, 8).toUpperCase();
-        const creditsRemaining = plan === 'pro' ? 999 : 15;
+        const licenseKey = plan === 'core' ? 'DF-CORE-' + Math.random().toString(36).substring(2, 8).toUpperCase() : 'STP-FREE-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const creditsRemaining = plan === 'core' ? 999 : 15;
         const profile = {
           id: 'usr_' + Math.random().toString(36).substring(2, 9),
           email: email || 'user@example.com',
@@ -172,12 +172,12 @@ function SignUpForm() {
                   type="button"
                   onClick={() => setPlan('pro')}
                   className={`py-2.5 px-4 text-sm font-medium rounded-xl border text-center transition-all ${
-                    plan === 'pro'
+                    plan === 'core'
                       ? 'border-blue-600 bg-blue-50 text-blue-700 shadow-sm'
                       : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  Pro (Unlimited)
+                  ◆ DropFill Core ($9/mo)
                 </button>
               </div>
             </div>
@@ -216,7 +216,7 @@ function SignUpForm() {
                 disabled={loading}
                 className="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors disabled:opacity-50"
               >
-                {loading ? 'Creating account...' : `Get Started with ${plan === 'pro' ? 'Pro' : 'Free'} Plan`}
+                {loading ? 'Creating account...' : `Get Started with ${plan === 'core' ? 'DropFill Core' : 'Starter (3-Day Trial)'} Plan`}
               </button>
             </div>
           </form>

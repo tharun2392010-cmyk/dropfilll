@@ -127,7 +127,7 @@ export default function DashboardPage() {
           <div className="relative z-10 mb-6 md:mb-0">
             <div className="inline-flex items-center space-x-2 bg-blue-500/20 text-sky-300 px-3 py-1 rounded-full text-xs font-semibold mb-3">
               <Zap className="w-3.5 h-3.5" />
-              <span>{profile?.plan === 'pro' ? 'Pro Unlimited Plan' : 'Free Trial Plan'}</span>
+              <span>{profile?.plan !== 'free' ? '◆ DropFill Core' : 'Starter + 3-Day Core Trial'}</span>
             </div>
             <h1 className="text-3xl font-extrabold tracking-tight">Welcome back, Fulfillment Pro</h1>
             <p className="mt-2 text-slate-300 text-sm max-w-xl">
@@ -153,24 +153,24 @@ export default function DashboardPage() {
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-semibold text-slate-600">Remaining Sync Credits</span>
-                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${profile?.plan === 'pro' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>
-                  {profile?.plan === 'pro' ? 'Unlimited' : `${profile?.creditsRemaining} / 15`}
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${profile?.plan !== 'free' ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-700'}`}>
+                  {profile?.plan !== 'free' ? 'Unlimited' : `${profile?.creditsRemaining} / 15`}
                 </span>
               </div>
               <div className="text-3xl font-extrabold text-slate-900 mb-2">
-                {profile?.plan === 'pro' ? '∞' : profile?.creditsRemaining}
+                {profile?.plan !== 'free' ? '∞' : profile?.creditsRemaining}
               </div>
               <p className="text-xs text-slate-500">
-                {profile?.plan === 'free' ? 'Upgrade to Pro for unlimited monthly order syncs.' : 'Pro subscription active with priority processing.'}
+                {profile?.plan === 'free' ? 'Upgrade to DropFill Core ($9/mo) for unlimited daily autofills.' : 'DropFill Core active — unlimited daily autofills unlocked.'}
               </p>
             </div>
             {profile?.plan === 'free' && (
               <div className="mt-6">
                 <Link
-                  href="/signup?plan=pro"
+                  href="/signup?plan=core"
                   className="w-full inline-flex justify-center items-center py-2.5 px-4 rounded-xl text-xs font-semibold text-blue-600 bg-blue-50 hover:bg-blue-100 transition-colors"
                 >
-                  Upgrade to Pro <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  Upgrade to Core <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Link>
               </div>
             )}

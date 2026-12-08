@@ -43,6 +43,8 @@ export default function App() {
           'licenseKey',
           'isPro',
           'syncCount',
+          'syncDate',
+          'installedAt',
           'isActivated',
           'defaultWeight',
           'defaultLength',
@@ -62,8 +64,21 @@ export default function App() {
             });
           }
           if (result.licenseKey) setLicenseKey(result.licenseKey);
+          const today = new Date().toISOString().slice(0, 10);
+          let installedAt = result.installedAt;
+          if (!installedAt) {
+            installedAt = Date.now();
+            chrome.storage.local.set({ installedAt });
+          }
+          const trialDaysLeft = Math.max(0, Math.ceil((installedAt + 3 * 86400000 - Date.now()) / 86400000));
+          (window as any).__dfTrialDays = trialDaysLeft;
           if (result.isPro) setIsPro(true);
-          if (typeof result.syncCount === 'number') setSyncCount(result.syncCount);
+          if (result.syncDate !== today) {
+            setSyncCount(0);
+            chrome.storage.local.set({ syncCount: 0, syncDate: today });
+          } else if (typeof result.syncCount === 'number') {
+            setSyncCount(result.syncCount);
+          }
           if (result.isActivated || result.licenseKey) setIsActivated(true);
 
           if (result.defaultWeight) setDefaultWeight(result.defaultWeight);
@@ -133,14 +148,14 @@ export default function App() {
         const upper = cleanKey.toUpperCase();
         isValid =
           MASTER_KEYS.includes(upper) ||
-          upper.startsWith('PRO-') ||
+          upper.startsWith('DF-CORE-') || upper.startsWith('CORE-') || upper.startsWith('PRO-') ||
           upper.startsWith('SYNC-') ||
           upper.startsWith('STP-') ||
           cleanKey.length >= 8;
       }
 
       if (isValid) {
-        const proStatus = cleanKey.toUpperCase().includes('PRO') || cleanKey.toUpperCase().startsWith('PRO') || cleanKey.toUpperCase().startsWith('STP-');
+        const proStatus = (cleanKey.toUpperCase().includes('CORE') || cleanKey.toUpperCase().includes('PRO')) || cleanKey.toUpperCase().startsWith('PRO') || cleanKey.toUpperCase().startsWith('STP-');
         setIsPro(proStatus);
         setIsActivated(true);
 
@@ -232,8 +247,9 @@ export default function App() {
       }
 
       // Check credits/license limit
-      if (!isPro && syncCount >= FREE_LIMIT) {
-        throw new Error(`Free limit (${FREE_LIMIT} syncs) reached! Upgrade your license key.`);
+      const trialActive = ((window as any).__dfTrialDays || 0) > 0;
+      if (!isPro && !trialActive && syncCount >= FREE_LIMIT) {
+        throw new Error(`Daily limit (${FREE_LIMIT} fills/day) reached! Upgrade to DropFill Core ($9/mo).`);
       }
 
       const defaultsPayload = {
@@ -466,13 +482,70 @@ export default function App() {
   const currentOrder = orders[currentIndex] || {};
   const remainingFree = Math.max(0, FREE_LIMIT - syncCount);
 
+  const trialDays = typeof window !== 'undefined' ? ((window as any).__dfTrialDays || 0) : 0;
+  const hasCoreAccess = isPro || trialDays > 0;
+
   return (
-    <div className="container">
-      <div className="header">
-        <div className="title">
-          <span>DropFill Dropship</span>
+    <div
+      className="container"
+      style={
+        isPro
+          ? {
+              border: "2px solid #f59e0b",
+              boxShadow: "0 0 0 1px rgba(245, 158, 11, 0.25), inset 0 1px 0 rgba(251, 191, 36, 0.2)",
+              background: "linear-gradient(180deg, #fffbeb 0%, #f8fafc 22%)",
+            }
+          : trialDays > 0
+          ? { border: "1.5px solid #0284c7" }
+          : undefined
+      }
+    >
+      <div className="header" style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="title" style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <img src="/icon/48.png" alt="DropFill" style={{ width: 22, height: 22, objectFit: "contain" }} />
+          <span>DropFill</span>
         </div>
-        <span className="badge">{isPro ? 'PRO' : `${remainingFree}/${FREE_LIMIT} Free`}</span>
+        {isPro ? (
+          <span
+            title="DropFill Core Active"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "3px 9px",
+              borderRadius: "999px",
+              fontSize: "11px",
+              fontWeight: 800,
+              letterSpacing: "0.04em",
+              background: "linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%)",
+              color: "#fbbf24",
+              border: "1px solid #f59e0b",
+              boxShadow: "0 1px 4px rgba(245, 158, 11, 0.28)",
+            }}
+          >
+            ◆ CORE
+          </span>
+        ) : trialDays > 0 ? (
+          <span
+            title="3-Day Full Core Trial Active"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              padding: "3px 8px",
+              borderRadius: "999px",
+              fontSize: "10.5px",
+              fontWeight: 700,
+              background: "#e0f2fe",
+              color: "#0369a1",
+              border: "1px solid #7dd3fc",
+            }}
+          >
+            ◆ TRIAL · {trialDays}d left
+          </span>
+        ) : (
+          <span className="badge">{`${remainingFree}/${FREE_LIMIT} today`}</span>
+        )}
       </div>
 
       {!isActivated ? (
@@ -514,7 +587,7 @@ export default function App() {
           <div className="card" style={{ padding: '8px', marginBottom: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>
-                License Active ({licenseKey})
+                ◆ Core Active ({licenseKey})
               </div>
               <button
                 className="btn btn-secondary btn-sm"

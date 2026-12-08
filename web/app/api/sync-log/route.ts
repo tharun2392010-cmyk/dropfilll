@@ -59,10 +59,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const isPro = profile?.plan === 'pro' || profile?.is_pro === true;
+    const isPro = (profile?.plan === 'core' || profile?.plan === 'pro') || profile?.is_pro === true;
     if (profile && !isPro && remainingCredits <= 0) {
       return NextResponse.json(
-        { error: 'Free credit limit (15 syncs) reached. Upgrade to Pro on getdropfill.vercel.app.' },
+        { error: 'Daily free limit (15 fills) reached. Upgrade to DropFill Core ($9/mo) on getdropfill.vercel.app.' },
         { status: 403 }
       );
     }
