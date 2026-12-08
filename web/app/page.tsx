@@ -8,14 +8,14 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <img src="/logo.png" alt="DropFill" className="w-14 h-14 object-contain" />
+            <img src="/boxlogo.png" alt="DropFill" className="w-14 h-14 object-contain" />
             <span className="text-3xl font-black tracking-tight bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent">
               DropFill
             </span>
           </div>
           <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
             <a href="#features" className="hover:text-blue-600 transition-colors">Features</a>
-            <a href="/demo" className="hover:text-blue-600 transition-colors">Setup Guide</a>
+            <a href="#setup" className="hover:text-blue-600 transition-colors">Setup Guide</a>
             <a href="#pricing" className="hover:text-blue-600 transition-colors">Pricing</a>
           </nav>
           <div className="flex items-center space-x-4">
@@ -56,7 +56,7 @@ export default function LandingPage() {
               Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
             </Link>
             <a
-              href="/demo"
+              href="#setup"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-all"
             >
               Test Autofill Live
