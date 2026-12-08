@@ -8,7 +8,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <img src="/boxlogo.png" alt="DropFill" className="w-14 h-14 object-contain" />
+            <img src="/boxlogo.png" alt="DropFill" className="w-9 h-9 object-contain block shrink-0" />
             <span className="text-3xl font-black tracking-tight bg-gradient-to-r from-blue-600 to-blue-600 bg-clip-text text-transparent">
               DropFill
             </span>
