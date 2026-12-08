@@ -32,7 +32,7 @@ export default function DemoWalkthrough() {
           {s >= 1 && (
             <div className="absolute top-2 right-2 w-48 bg-slate-900 text-white rounded-xl p-2.5 shadow-2xl border border-sky-500 text-[11px] space-y-1.5 z-20">
               <div className="font-bold text-sky-400 flex justify-between"><span>DropFill</span><span>● Pro</span></div>
-              <div className={`py-1 rounded text-center font-bold ${s === 1 ? "bg-indigo-600 animate-pulse" : "bg-slate-700"}`}>{s >= 2 ? "✓ 1 Order Loaded" : "Load Orders"}</div>
+              <div className={`py-1 rounded text-center font-bold ${s === 1 ? "bg-blue-600 animate-pulse" : "bg-slate-700"}`}>{s >= 2 ? "✓ 1 Order Loaded" : "Load Orders"}</div>
               <div className={`py-1 rounded text-center font-bold ${s === 2 ? "bg-emerald-500 text-slate-950 animate-pulse" : s === 3 ? "bg-emerald-600" : "bg-slate-800 text-slate-400"}`}>{s === 3 ? "Filled ✓" : "Auto-Fill Form"}</div>
             </div>
           )}
