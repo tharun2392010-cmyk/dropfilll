@@ -97,9 +97,11 @@ export default defineContentScript({
       if (!merged.paymentMode && defaults?.defaultPaymentMode) merged.paymentMode = defaults.defaultPaymentMode;
 
       const data: Record<string, string> = {};
+      const sanitize = (v: any) => String(v ?? "").replace(/[<>\x00-\x1F\x7F]/g, "").trim().slice(0, 300);
       for (const [k, v] of Object.entries(merged)) {
-        if (v === undefined || v === null || String(v).trim() === '') continue;
-        if (SYNONYMS[k]) { data[k] = String(v).trim(); continue; }
+        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
+        if (v === undefined || v === null || sanitize(v) === "") continue;
+        if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
         let bestKey = '', bestScore = 0;
         for (const [ck, kws] of Object.entries(SYNONYMS)) {
           const s = scoreMatch(norm(k), kws);

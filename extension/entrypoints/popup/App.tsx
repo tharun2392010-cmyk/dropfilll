@@ -6,6 +6,17 @@ import { autoDetectMapping, FieldMapping, COMMON_FIELD_ALIASES } from '../../uti
 const FREE_LIMIT = 15;
 
 
+async function getOrCreateDeviceId(): Promise<string> {
+  return new Promise((resolve) => {
+    if (typeof chrome === "undefined" || !chrome.storage?.local) return resolve("web-preview");
+    chrome.storage.local.get(["dfDeviceId"], (res) => {
+      if (res.dfDeviceId) return resolve(res.dfDeviceId);
+      const id = "DEV-" + crypto.randomUUID();
+      chrome.storage.local.set({ dfDeviceId: id }, () => resolve(id));
+    });
+  });
+}
+
 export default function App() {
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [headers, setHeaders] = useState<string[]>([]);
@@ -93,10 +104,10 @@ export default function App() {
 
     useEffect(() => {
     if (!licenseKey) return;
-    fetch("https://vercel.app", {
+    getOrCreateDeviceId().then((deviceId) => fetch("https://getdropfill.vercel.app/api/sync-log", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ licenseKey }),
+      body: JSON.stringify({ licenseKey, deviceId }),
     })
       .then((r) => r.json())
       .then((data) => {
@@ -111,7 +122,7 @@ export default function App() {
         (window as any).__dfTrialDays = data.trialDaysLeft || 0;
         chrome.storage.local.set({ isPro: !!data.isCore, syncCount: data.usedToday || 0 });
       })
-      .catch(() => {});
+      .catch(() => {}));
   }, [licenseKey]);
 
   const saveToStorage = (newOrders: OrderRow[], newHeaders: string[], newIndex: number, newMapping: FieldMapping) => {
@@ -246,10 +257,28 @@ export default function App() {
         throw new Error('No active browser tab found.');
       }
 
-      // Check credits/license limit
-      const trialActive = ((window as any).__dfTrialDays || 0) > 0;
-      if (!isPro && !trialActive && syncCount >= FREE_LIMIT) {
-        throw new Error(`Daily limit (${FREE_LIMIT} fills/day) reached! Upgrade to DropFill Core ($9/mo).`);
+      // Mandatory Server-Side Quota & License Gate (prevents DevTools/offline tampering)
+      if (!licenseKey) {
+        throw new Error("Activate your License Key first.");
+      }
+      const gateRes = await fetch("https://getdropfill.vercel.app/api/sync-log", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ licenseKey, portal: tab.url || "web-form" }),
+      });
+      const gateData = await gateRes.json();
+      if (!gateRes.ok || !gateData.success) {
+        if (gateRes.status === 401) {
+          setIsActivated(false);
+          setIsPro(false);
+          chrome.storage.local.remove(["licenseKey", "isPro", "isActivated"]);
+        }
+        throw new Error(gateData.error || "License or daily limit check failed.");
+      }
+      setIsPro(!!gateData.isCore);
+      if (typeof gateData.usedToday === "number") {
+        setSyncCount(gateData.usedToday);
+        chrome.storage.local.set({ isPro: !!gateData.isCore, syncCount: gateData.usedToday });
       }
 
       const defaultsPayload = {

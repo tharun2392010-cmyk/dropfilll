@@ -52,7 +52,10 @@ function SignUpForm() {
 
     try {
       if (isMockMode) {
-        const licenseKey = plan === 'core' ? 'DF-FREE-' + Math.random().toString(36).substring(2, 8).toUpperCase() : 'STP-FREE-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+        const arr = new Uint8Array(12);
+        crypto.getRandomValues(arr);
+        const randomHex = Array.from(arr, b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+        const licenseKey = `DF-FREE-${randomHex}`;
         const creditsRemaining = 15;
         const profile = {
           id: 'usr_' + Math.random().toString(36).substring(2, 9),

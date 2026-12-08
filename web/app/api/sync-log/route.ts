@@ -3,17 +3,30 @@ import { createClient } from '@supabase/supabase-js';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-const DAILY_FREE_LIMIT = 15;
-const TRIAL_DAYS = 3;
+const SITE_ORIGIN = 'https://' + 'getdropfill' + '.vercel.app';
+
+// Sliding window rate limiter (30 requests / 60s per IP)
+const rateMap = new Map<string, { count: number; resetAt: number }>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateMap.set(ip, { count: 1, resetAt: now + 60_000 });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > 30;
+}
 
 function corsHeaders(origin: string | null) {
   const allowed =
     origin &&
-    (origin === 'https://vercel.app' || origin.startsWith('chrome-extension://'));
+    (origin === SITE_ORIGIN || origin.startsWith('chrome-extension://'));
   return {
-    'Access-Control-Allow-Origin': allowed ? origin : 'https://vercel.app',
+    'Access-Control-Allow-Origin': allowed ? origin : SITE_ORIGIN,
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Access-Control-Allow-Headers': 'Content-Type',
   };
 }
 
@@ -23,71 +36,40 @@ export async function OPTIONS(req: Request) {
 
 export async function POST(req: Request) {
   const headers = corsHeaders(req.headers.get('origin'));
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+
+  if (isRateLimited(ip)) {
+    return NextResponse.json({ success: false, error: 'Rate limit exceeded. Slow down.' }, { status: 429, headers });
+  }
+
   try {
     if (!supabaseUrl || !serviceKey) {
-      return NextResponse.json({ error: 'Server security misconfigured.' }, { status: 500, headers });
+      return NextResponse.json({ success: false, error: 'Server security misconfigured.' }, { status: 500, headers });
     }
 
     const body = await req.json();
-    const cleanKey = (body.licenseKey || '').trim();
-    if (!cleanKey || cleanKey.length < 12) {
-      return NextResponse.json({ error: 'Unauthorized: Valid license key required.' }, { status: 401, headers });
+    const cleanKey = String(body.licenseKey || '').trim();
+    if (!cleanKey || cleanKey.length < 10 || cleanKey.length > 80) {
+      return NextResponse.json({ success: false, error: 'Unauthorized: Valid license key required.' }, { status: 401, headers });
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
 
-    // 1. Lookup profile strictly via Service Role
-    const { data: profile, error: profErr } = await supabase
-      .from('profiles')
-      .select('id, plan, created_at')
-      .eq('license_key', cleanKey)
-      .single();
-
-    if (profErr || !profile) {
-      return NextResponse.json({ error: 'Invalid or revoked license key.' }, { status: 401, headers });
-    }
-
-    const isCore = profile.plan === 'core' || profile.plan === 'pro';
-    const createdAtMs = profile.created_at ? new Date(profile.created_at).getTime() : Date.now();
-    const trialActive = !isCore && Date.now() < createdAtMs + TRIAL_DAYS * 86400000;
-
-    // 2. Count today's fills strictly from database (UTC day)
-    const startOfDay = new Date();
-    startOfDay.setUTCHours(0, 0, 0, 0);
-
-    const { count } = await supabase
-      .from('sync_logs')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', profile.id)
-      .gte('created_at', startOfDay.toISOString());
-
-    const usedToday = count || 0;
-
-    if (!isCore && !trialActive && usedToday >= DAILY_FREE_LIMIT) {
-      return NextResponse.json(
-        { error: `Daily limit (${DAILY_FREE_LIMIT} fills/day) reached. Upgrade to DropFill Core ($9/mo).` },
-        { status: 403, headers }
-      );
-    }
-
-    // 3. Record verified fill log
-    await supabase.from('sync_logs').insert({
-      user_id: profile.id,
-      portal: String(body.portal || 'web-form').slice(0, 80),
-      status: 'success',
+    // Execute atomic row-locked quota deduction in Postgres
+    const { data, error } = await supabase.rpc('consume_autofill_credit', {
+      p_license_key: cleanKey,
+      p_portal: String(body.portal || 'web-form').slice(0, 80),
+      p_daily_limit: 15,
+      p_trial_days: 3,
     });
 
-    return NextResponse.json(
-      {
-        success: true,
-        isCore,
-        trialActive,
-        usedToday: usedToday + 1,
-        remainingToday: isCore || trialActive ? 9999 : Math.max(0, DAILY_FREE_LIMIT - (usedToday + 1)),
-      },
-      { status: 200, headers }
-    );
+    if (error || !data) {
+      return NextResponse.json({ success: false, error: 'Authorization check failed.' }, { status: 500, headers });
+    }
+
+    const status = Number(data.status || (data.success ? 200 : 403));
+    return NextResponse.json(data, { status, headers });
   } catch {
-    return NextResponse.json({ error: 'Request rejected.' }, { status: 400, headers });
+    return NextResponse.json({ success: false, error: 'Malformed request.' }, { status: 400, headers });
   }
 }
