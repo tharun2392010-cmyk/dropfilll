@@ -1,4 +1,3 @@
-import DemoWalkthrough from "./demo/DemoWalkthrough";
 import Link from 'next/link';
 import { CheckCircle, Zap, Shield, ArrowRight, Download, Database, Layers, RefreshCw } from 'lucide-react';
 
@@ -72,8 +71,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl font-bold tracking-tight">How DropFill Works</h2>
-          <div className="max-w-3xl mx-auto mt-6"><DemoWalkthrough /></div>
-          <div className="max-w-3xl mx-auto mt-6"><DemoWalkthrough /></div>
+          <div className="max-w-3xl mx-auto mt-6"></div>
+          <div className="max-w-3xl mx-auto mt-6"></div>
             <p className="mt-4 text-slate-400">
               Seamlessly bridge your order spreadsheets to legacy and modern vendor portals without custom APIs.
             </p>

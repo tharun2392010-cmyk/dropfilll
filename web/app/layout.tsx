@@ -2,7 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 
 export const metadata = {
-  title: "DropFill — Autofill Anything, From Anywhere",
+  title: "DropFill - Autofill Anything, From Anywhere",
   description: 'Instantly sync Google Sheets rows into vendor portals with automated Chrome extension and SaaS management.',
 };
 
