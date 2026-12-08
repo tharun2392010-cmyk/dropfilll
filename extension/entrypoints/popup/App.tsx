@@ -685,25 +685,6 @@ export default function App() {
             )}
           </div>
 
-          {orders.length > 0 && (
-            <div className="card" style={{ background: "#f8fafc", border: "1px solid #cbd5e1", padding: "10px 12px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "4px" }}>
-                <span style={{ fontSize: "12px", fontWeight: 800, color: "#0f172a" }}>
-                  {currentOrder.customerName || "Customer"}
-                </span>
-                <span style={{ fontSize: "10.5px", fontWeight: 700, padding: "2px 7px", borderRadius: "999px", background: currentOrder.paymentMode === "Prepaid" ? "#dcfce7" : "#dbeafe", color: currentOrder.paymentMode === "Prepaid" ? "#166534" : "#1e40af" }}>
-                  {currentOrder.paymentMode || "COD"} {currentOrder.price ? `• ₹${currentOrder.price}` : ""}
-                </span>
-              </div>
-              <div style={{ fontSize: "11px", color: "#334155", fontWeight: 600 }}>
-                {currentOrder.phone || "No phone"} {currentOrder.pincode ? `• PIN ${currentOrder.pincode}` : ""}
-              </div>
-              <div style={{ fontSize: "11px", color: "#64748b", marginTop: "3px", lineHeight: 1.35 }}>
-                {[currentOrder.address, currentOrder.city, currentOrder.state].filter(Boolean).join(", ")}
-              </div>
-            </div>
-          )}
-
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             
             <button className="btn btn-primary" onClick={handleLoadFromClipboard} disabled={isLoading}>
