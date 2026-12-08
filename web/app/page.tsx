@@ -15,7 +15,7 @@ export default function LandingPage() {
           </div>
           <nav className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600">
             <a href="#features" className="hover:text-indigo-600 transition-colors">Features</a>
-            <a href="#demo" className="hover:text-indigo-600 transition-colors">Demo</a>
+            <a href="/demo" className="hover:text-indigo-600 transition-colors">Setup Guide</a>
             <a href="#pricing" className="hover:text-indigo-600 transition-colors">Pricing</a>
           </nav>
           <div className="flex items-center space-x-4">
@@ -56,10 +56,10 @@ export default function LandingPage() {
               Start Free Trial <ArrowRight className="ml-2 w-5 h-5" />
             </Link>
             <a
-              href="#demo"
+              href="/demo"
               className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-3.5 text-base font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl transition-all"
             >
-              View Live Demo
+              Test Autofill Live
             </a>
           </div>
           <p className="mt-4 text-xs text-slate-500">No credit card required • Free tier includes 15 monthly syncs</p>
@@ -67,7 +67,7 @@ export default function LandingPage() {
       </section>
 
       {/* Demo Preview Section */}
-      <section id="demo" className="py-20 bg-slate-900 text-white">
+      <section id="setup" className="py-20 bg-slate-900 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl font-bold tracking-tight">How DropFill Works</h2>
