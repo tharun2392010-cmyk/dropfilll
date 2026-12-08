@@ -1,3 +1,4 @@
+import DemoWalkthrough from "./demo/DemoWalkthrough";
 import Link from 'next/link';
 import { CheckCircle, Zap, Shield, ArrowRight, Download, Database, Layers, RefreshCw } from 'lucide-react';
 
@@ -8,7 +9,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <img src="/logo.png" alt="DropFill Logo" className="w-12 h-12 rounded-xl shadow-sm object-contain" />
+            <img src="/logo.png" alt="DropFill Logo" className="w-12 h-12 rounded-xl shadow-md object-contain" />
             <span className="text-xl font-extrabold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">
               DropFill
             </span>
@@ -40,13 +41,13 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <div className="inline-flex items-center space-x-2 bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-semibold mb-6">
             <Zap className="w-3.5 h-3.5" />
-            <span>Chrome Extension + SaaS Order Automation</span>
+            <span>WhatsApp DMs • Google Sheets • CSVs → Any Web Form</span>
           </div>
           <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-900 tracking-tight max-w-4xl mx-auto leading-tight">
-            Sync Google Sheets to Any <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">Order Portal</span> in 1-Click
+            Turn WhatsApp Orders, Sheets & CSVs Into <span className="bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent">1-Click Form Fills</span>
           </h1>
           <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto">
-            Eliminate tedious manual data entry. Paste orders from your spreadsheet, map columns automatically, and let our Chrome extension fill vendor portals with 100% accuracy.
+            Stop copy-pasting field by field. Paste messy WhatsApp/Instagram DMs, Shopify exports, or Google Sheets—DropFill smart-detects names, phones, addresses, and SKUs to autofill courier portals (Shiprocket, Delhivery), CRMs, invoices, and any web form.
           </p>
           <div className="mt-10 flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
             <Link
@@ -71,6 +72,8 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl font-bold tracking-tight">How DropFill Works</h2>
+          <div className="max-w-3xl mx-auto mt-6"><DemoWalkthrough /></div>
+          <div className="max-w-3xl mx-auto mt-6"><DemoWalkthrough /></div>
             <p className="mt-4 text-slate-400">
               Seamlessly bridge your order spreadsheets to legacy and modern vendor portals without custom APIs.
             </p>
@@ -80,9 +83,9 @@ export default function LandingPage() {
               <div className="w-12 h-12 bg-indigo-500/20 text-indigo-400 rounded-xl flex items-center justify-center font-bold text-xl mb-6">
                 1
               </div>
-              <h3 className="text-xl font-semibold mb-3">Copy Spreadsheet Data</h3>
+              <h3 className="text-xl font-semibold mb-3">Copy From Anywhere</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Highlight your orders in Google Sheets or Excel and copy to clipboard. Our parser automatically detects headers like Order ID, Customer Name, and SKU.
+                Copy messy WhatsApp/Instagram DM orders, Shopify/WooCommerce CSVs, or Google Sheets rows—even without column headers.
               </p>
             </div>
             <div className="bg-slate-800/80 border border-slate-700 p-8 rounded-2xl relative">
@@ -98,9 +101,9 @@ export default function LandingPage() {
               <div className="w-12 h-12 bg-indigo-500/20 text-indigo-400 rounded-xl flex items-center justify-center font-bold text-xl mb-6">
                 3
               </div>
-              <h3 className="text-xl font-semibold mb-3">1-Click Portal Fill</h3>
+              <h3 className="text-xl font-semibold mb-3">Fill Any Web Portal</h3>
               <p className="text-slate-400 text-sm leading-relaxed">
-                Click "Fill Current Order" on any supplier portal. Every sync is logged in your SaaS dashboard with instant verification.
+                Works on Shiprocket, Delhivery, India Post, vendor portals, billing forms, and CRMs using fuzzy label matching.
               </p>
             </div>
           </div>
