@@ -33,6 +33,34 @@ export default defineContentScript({
       'uttar pradesh': ['up'], 'west bengal': ['wb'], 'punjab': ['pb'], 'haryana': ['hr'],
     };
 
+    let lastActiveOrder: Record<string, string> = {};
+    let learnedMap: Record<string, string> = {};
+    const hostKey = `df_learned_${window.location.hostname}`;
+
+    if (typeof chrome !== "undefined" && chrome.storage?.local) {
+      chrome.storage.local.get([hostKey], (res) => {
+        if (res[hostKey]) learnedMap = res[hostKey];
+      });
+    }
+
+    document.addEventListener("change", (e) => {
+      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (!target || !("value" in target) || !Object.keys(lastActiveOrder).length) return;
+      const typed = String(target.value || "").trim().toLowerCase();
+      if (typed.length < 3) return;
+      const sig = getFieldLabel(target);
+      if (!sig || learnedMap[sig]) return;
+      for (const [canonicalKey, orderVal] of Object.entries(lastActiveOrder)) {
+        if (orderVal && orderVal.toLowerCase() === typed) {
+          learnedMap[sig] = canonicalKey;
+          if (typeof chrome !== "undefined" && chrome.storage?.local) {
+            chrome.storage.local.set({ [hostKey]: learnedMap });
+          }
+          break;
+        }
+      }
+    }, true);
+
     const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
 
     function getFieldLabel(el: HTMLElement): string {
@@ -116,23 +144,37 @@ export default defineContentScript({
         if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
         if (v === undefined || v === null || sanitize(v) === "") continue;
         if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
-        let bestKey = '', bestScore = 0;
-        for (const [ck, kws] of Object.entries(SYNONYMS)) {
+        lastActiveOrder = { ...data };
+        let bestKey = learnedMap[labels[i]] || '';
+        let bestScore = bestKey && data[bestKey] ? 100 : 0;
+        if (!bestScore) {
+          for (const [ck, kws] of Object.entries(SYNONYMS)) {
           const s = scoreMatch(norm(k), kws);
           if (s > bestScore) { bestScore = s; bestKey = ck; }
+          }
         }
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = String(v).trim();
       }
 
-      const docs: Document[] = [document];
-      document.querySelectorAll("iframe").forEach((f) => {
-        try { if (f.contentDocument) docs.push(f.contentDocument); } catch {}
-      });
-      const inputs = docs.flatMap((d) =>
-        Array.from(d.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
-          'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select'
-        ))
-      );
+      function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
+        const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
+        root.querySelectorAll("*").forEach((node) => {
+          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
+            found.push(node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement);
+          }
+          if ((node as HTMLElement).shadowRoot) {
+            found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
+          }
+          if (node.tagName === "IFRAME") {
+            try {
+              const doc = (node as HTMLIFrameElement).contentDocument;
+              if (doc) found.push(...collectDeepInputs(doc));
+            } catch {}
+          }
+        });
+        return found;
+      }
+      const inputs = collectDeepInputs(document);
       const labels = inputs.map(getFieldLabel);
       if (!labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72) && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
       if (!labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72) && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
@@ -162,6 +204,20 @@ export default defineContentScript({
         }
         if (bestKey && bestScore >= 48) { setNativeValue(el, data[bestKey]); filled++; }
       });
+      // Stage 2 Cascade: Re-apply City & State after 380ms in case Pincode lookup overwrote or unlocked them
+      if (data.pincode && (data.city || data.state)) {
+        setTimeout(() => {
+          inputs.forEach((el, i) => {
+            if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
+            if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) {
+              setNativeValue(el, data.city);
+            }
+            if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) {
+              setNativeValue(el, data.state);
+            }
+          });
+        }, 380);
+      }
       return filled;
     }
 

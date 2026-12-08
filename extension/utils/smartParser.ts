@@ -1,5 +1,42 @@
 import { parseClipboardData, OrderRow } from './parser';
 
+const pinCache: Record<string, { city: string; state: string }> = {};
+
+async function resolveIndianPinLive(pin: string): Promise<{ city: string; state: string } | null> {
+  const clean = (pin || "").replace(/\D/g, "");
+  if (clean.length !== 6) return null;
+  if (pinCache[clean]) return pinCache[clean];
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 1400);
+    const res = await fetch(`https://api.postalpincode.in/pincode/${clean}`, { signal: controller.signal });
+    clearTimeout(timer);
+    const json = await res.json();
+    const po = json?.[0]?.PostOffice?.[0];
+    if (po?.District && po?.State) {
+      const resolved = { city: po.District, state: po.State };
+      pinCache[clean] = resolved;
+      return resolved;
+    }
+  } catch {}
+  return null;
+}
+
+const CITY_SHORTCUTS: Record<string, string> = {
+  cbe: "Coimbatore", chn: "Chennai", mdu: "Madurai", try: "Tiruchirappalli", slm: "Salem",
+  erd: "Erode", tup: "Tiruppur", vlr: "Vellore", tnj: "Thanjavur", tin: "Tirunelveli",
+  blr: "Bengaluru", mys: "Mysuru", mng: "Mangaluru", hyd: "Hyderabad", sec: "Secunderabad",
+  mum: "Mumbai", pun: "Pune", ngp: "Nagpur", ahm: "Ahmedabad", srt: "Surat",
+  del: "New Delhi", ndls: "New Delhi", ggn: "Gurugram", noi: "Noida", jpr: "Jaipur",
+  kol: "Kolkata", lko: "Lucknow", koc: "Kochi", tvm: "Thiruvananthapuram", clt: "Kozhikode"
+};
+
+function expandCityShortcut(rawCity: string): string {
+  const clean = (rawCity || "").trim();
+  const mapped = CITY_SHORTCUTS[clean.toLowerCase().replace(/[^a-z]/g, "")];
+  return mapped || clean;
+}
+
 const PIN_PREFIX_TO_STATE: Record<string, string> = {
   '11': 'Delhi', '12': 'Haryana', '13': 'Haryana', '14': 'Punjab', '15': 'Punjab', '16': 'Chandigarh',
   '17': 'Himachal Pradesh', '18': 'Jammu and Kashmir', '19': 'Jammu and Kashmir',
@@ -97,12 +134,25 @@ export async function parseAnyClipboardData(text: string): Promise<{ headers: st
     }
   }
 
-  return { headers, rows: parseUnstructuredTextToRows(trimmed) };
+  const rows = parseUnstructuredTextToRows(trimmed);
+  for (const r of rows) {
+    if (r.pincode && (!r.city || !r.state)) {
+      const live = await resolveIndianPinLive(r.pincode);
+      if (live) {
+        if (!r.city) r.city = live.city;
+        if (!r.state) r.state = live.state;
+      }
+    }
+  }
+  return { headers, rows };
 }
 
 function parseUnstructuredTextToRows(text: string): OrderRow[] {
   // Split multiple forwarded WhatsApp orders separated by blank lines, ---/=== dividers, or numbered headers (1. Name: / Order 1)
-  const normalizedText = text
+  const cleanedRaw = text
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, " ")
+    .replace(/^[\s•▪▸►*\-✓✔➤➜]+/gm, "");
+  const normalizedText = cleanedRaw
     .replace(/\r\n/g, "\n")
     .replace(/\n[-=*_]{3,}\n/g, "\n\n")
     .replace(/\n(?=(?:\d+[\).]|order\s*#?\d+|(?:customer\s*)?name\s*[:\-]))/gi, "\n\n");
@@ -164,7 +214,7 @@ function parseUnstructuredTextToRows(text: string): OrderRow[] {
       phone: phones.at(0) || '', altPhone: phones.at(1) || '',
       email: (block.match(/[\w.-]+@[\w.-]+\.\w+/)?.at(0)) || '',
       address: split.line1, address2: split.line2, landmark: split.landmark,
-      city, state, pincode,
+      city: expandCityShortcut(city), state, pincode,
       sku: (block.match(/(?:sku|item\s*code|article)[:-\s]*([A-Za-z0-9-_]+)/i)?.at(1)) || 'SKU-DEFAULT',
       productName: (block.match(/(?:product|item|goods)[:-\s]+([^\n,]+)/i)?.at(1) || '').trim(),
       quantity: qtyMatch ? qtyMatch.at(1)! : '1',
