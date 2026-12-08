@@ -101,7 +101,12 @@ export async function parseAnyClipboardData(text: string): Promise<{ headers: st
 }
 
 function parseUnstructuredTextToRows(text: string): OrderRow[] {
-  const blocks = text.split(/\n\s*\n/).filter(b => b.trim().length > 0);
+  // Split multiple forwarded WhatsApp orders separated by blank lines, ---/=== dividers, or numbered headers (1. Name: / Order 1)
+  const normalizedText = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\n[-=*_]{3,}\n/g, "\n\n")
+    .replace(/\n(?=(?:\d+[\).]|order\s*#?\d+|(?:customer\s*)?name\s*[:\-]))/gi, "\n\n");
+  const blocks = normalizedText.split(/\n\s*\n/).filter(b => b.trim().length > 0);
   return (blocks.length > 0 ? blocks : [text]).map(block => {
     const phones = Array.from(block.matchAll(/(?:\+91[\s-]?|91[\s-]?|0)?([6-9]\d{4}[\s-]?\d{5})\b/g))
       .map(m => m.at(1)!.replace(/\D/g, '')).filter((v, i, a) => v.length === 10 && a.indexOf(v) === i);
@@ -123,8 +128,15 @@ function parseUnstructuredTextToRows(text: string): OrderRow[] {
     const nameMatch = block.match(/(?:to|customer|buyer|consignee|receiver|name)[:-\s]+([A-Za-z.\s]{2,45}?)(?:,|\n|\bmob|\bphone|\bph\b|\baddress|\bpin|\d|$)/i);
     let customerName = nameMatch ? nameMatch.at(1)!.trim() : '';
     if (!customerName) {
+      const firstSegment = block.split(/,|\n/)[0]?.trim() || "";
+      const cleanSeg = firstSegment.replace(/^(?:send\s*to|deliver\s*to|to|mr\.?|mrs\.?|ms\.?)[:\-\s]*/i, "").trim();
+      if (/^[A-Za-z][A-Za-z.\s]{1,35}$/.test(cleanSeg) && !/\b(cod|prepaid|gpay|upi|order|pin|near|road|street|nagar|plot|no)\b/i.test(cleanSeg)) {
+        customerName = cleanSeg;
+      }
+    }
+    if (!customerName) {
       for (const line of block.split(/\r?\n/).map(l => l.trim())) {
-        const s = line.replace(/^(?:send\s*to|deliver\s*to|to|mr\.?|mrs\.?|ms\.?)[:-\s]*/i, '').trim();
+        const s = line.replace(/^(?:send\s*to|deliver\s*to|to|mr\.?|mrs\.?|ms\.?)[:\-\s]*/i, '').replace(/\b(?:s\/o|w\/o|d\/o|c\/o)\b.*$/i, '').trim();
         if (/^[A-Za-z][A-Za-z.\s]{2,40}$/.test(s) && !/\b(cod|prepaid|gpay|upi|order|pin|near|road|street|nagar)\b/i.test(s)) {
           customerName = s; break;
         }
@@ -140,13 +152,15 @@ function parseUnstructuredTextToRows(text: string): OrderRow[] {
 
     rawAddr = rawAddr.replace(/(?:\+91[\s-]?|91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}/g, '').replace(/\b[1-9]\d{5}\b/g, '').replace(/(?:pin(?:code)?|mob(?:ile)?|phone)[:-\s]*/gi, '').replace(/\s*,\s*,+/g, ',').replace(/^[,-\s]+|[,-\s]+$/g, '').trim();
     const split = splitAddressParts(rawAddr);
-    const priceMatch = block.match(/(?:price|amount|cod|total|rs\.?|₹|inr|\$)\s*[:-]?\s*([\d,]+(?:\.\d{1,2})?)/i);
+    const priceMatch = block.match(/(?:price|amount|cod|collectable|total|rs\.?|₹|inr|\$)\s*[:\-]?\s*([\d,]+(?:\.\d{1,2})?)(?:\/-)?/i);
     const price = priceMatch ? priceMatch.at(1)!.replace(/,/g, '') : '';
     const qtyMatch = block.match(/(\d+)\s*(?:pcs|pieces|qty|units|items|nos|x\b)/i) || block.match(/(?:qty|quantity)[:-\s]*(\d+)/i);
 
     return {
       orderId: (block.match(/(?:order\s*#?|inv(?:oice)?\s*#?|ref\s*#?)\s*[:-]?\s*([A-Za-z0-9-_]+)/i)?.at(1)) || ('ORD-' + Math.floor(1000 + Math.random() * 9000)),
       customerName: customerName || 'Valued Customer',
+      firstName: (customerName || 'Valued Customer').split(/\s+/)[0] || '',
+      lastName: (customerName || '').split(/\s+/).slice(1).join(' ') || '.',
       phone: phones.at(0) || '', altPhone: phones.at(1) || '',
       email: (block.match(/[\w.-]+@[\w.-]+\.\w+/)?.at(0)) || '',
       address: split.line1, address2: split.line2, landmark: split.landmark,

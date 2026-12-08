@@ -3,6 +3,8 @@ export default defineContentScript({
   main() {
     const SYNONYMS: Record<string, string[]> = {
       orderId: ['order id', 'orderid', 'order no', 'order number', 'awb', 'tracking', 'waybill', 'shipment id', 'dispatch', 'reference', 'ref', 'invoice', 'docket'],
+      firstName: ['first name', 'firstname', 'given name', 'fname'],
+      lastName: ['last name', 'lastname', 'surname', 'family name', 'lname'],
       customerName: ['customer name', 'consignee name', 'consignee', 'receiver name', 'receiver', 'recipient', 'buyer name', 'buyer', 'customer', 'client', 'full name', 'contact person', 'shipping name', 'billing name', 'drop name', 'name'],
       email: ['email', 'email id', 'e mail', 'mail'],
       phone: ['phone', 'phone no', 'mobile', 'mobile no', 'mob', 'tel', 'telephone', 'contact', 'contact no', 'whatsapp', 'cell', 'ph no'],
@@ -74,11 +76,23 @@ export default defineContentScript({
       } else {
         const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-        if (setter) setter.call(el, val); else el.value = val;
+        let finalVal = val;
+        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ""))) {
+          finalVal = val.replace(/\D/g, "").slice(-10);
+        }
+        if (setter) setter.call(el, finalVal); else el.value = finalVal;
         if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(val);
       }
+      el.dispatchEvent(new Event('focus', { bubbles: true }));
       el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: "Enter" }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
+      if (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete")) {
+        setTimeout(() => {
+          const opt = document.querySelector('[role="option"], .MuiAutocomplete-option, [class*="option"]') as HTMLElement | null;
+          if (opt && opt.textContent?.toLowerCase().includes(val.toLowerCase())) opt.click();
+        }, 180);
+      }
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       const prevOutline = el.style.outline;
       const prevBg = el.style.backgroundColor;
@@ -110,13 +124,27 @@ export default defineContentScript({
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = String(v).trim();
       }
 
-      const inputs = Array.from(document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select'));
+      const docs: Document[] = [document];
+      document.querySelectorAll("iframe").forEach((f) => {
+        try { if (f.contentDocument) docs.push(f.contentDocument); } catch {}
+      });
+      const inputs = docs.flatMap((d) =>
+        Array.from(d.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>(
+          'input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select'
+        ))
+      );
       const labels = inputs.map(getFieldLabel);
       if (!labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72) && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
       if (!labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72) && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
 
       let filled = 0;
-      inputs.forEach((el, i) => {
+      const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => {
+        const aPin = scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1;
+        const bPin = scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1;
+        return aPin - bPin;
+      });
+      orderedIndices.forEach((i) => {
+        const el = inputs[i];
         if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
         if (el instanceof HTMLInputElement && el.type === 'radio') {
           const mode = (data.paymentMode || 'COD').toLowerCase();
