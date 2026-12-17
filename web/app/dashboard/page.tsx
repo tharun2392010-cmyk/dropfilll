@@ -8,8 +8,8 @@ import { Key, Copy, Check, LogOut, Download, Sparkles, CheckCircle2, Activity } 
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [logs, setLogs] = useState<SyncLogEntry[]>([]);
+  const [profile, setProfile] = useState<any>(null);
+  const [logs, setLogs] = useState<any[]>([]);
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(true);
 
@@ -57,7 +57,7 @@ export default function DashboardPage() {
             plan: isCore ? 'pro' : 'free',
             syncs_used: isCore ? 0 : Math.max(0, 15 - (dbProf.credits_remaining ?? 15)),
             sync_limit: isCore ? 999999 : 15,
-          });
+          } as any);
         }
 
         const { data: dbLogs } = await supabase
@@ -68,7 +68,7 @@ export default function DashboardPage() {
           .limit(10);
 
         if (dbLogs && active) {
-          setLogs(dbLogs as SyncLogEntry[]);
+          setLogs(dbLogs as any[]);
         }
       } finally {
         if (active) setLoading(false);
@@ -79,8 +79,8 @@ export default function DashboardPage() {
   }, [router]);
 
   const handleCopyKey = () => {
-    if (!profile?.license_key) return;
-    navigator.clipboard.writeText(profile.license_key);
+    if (!(profile?.licenseKey || profile?.license_key)) return;
+    navigator.clipboard.writeText((profile.licenseKey || profile.license_key));
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -133,7 +133,7 @@ export default function DashboardPage() {
             </p>
             <div className="flex items-center gap-2.5">
               <code className="flex-1 bg-[#f5f5f7] text-[#1d1d1f] font-mono text-xs sm:text-sm px-4 py-3 rounded-2xl border border-black/[0.06] overflow-x-auto">
-                {profile?.license_key || 'DF-LOADING...'}
+                {(profile?.licenseKey || profile?.license_key) || 'DF-LOADING...'}
               </code>
               <button onClick={handleCopyKey} className="inline-flex items-center gap-1.5 px-5 py-3 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-xs shrink-0 transition">
                 {copied ? <><Check className="w-4 h-4" /> Copied</> : <><Copy className="w-4 h-4" /> Copy Key</>}
@@ -193,7 +193,7 @@ export default function DashboardPage() {
             <div className="divide-y divide-black/[0.06] text-xs">
               {logs.map((log, i) => (
                 <div key={log.id || i} className="py-3 flex items-center justify-between">
-                  <span className="font-medium text-[#1d1d1f] truncate max-w-xs">{log.portal || 'Web Form'}</span>
+                  <span className="font-medium text-[#1d1d1f] truncate max-w-xs">{(log.portal || log.portal_name) || 'Web Form'}</span>
                   <span className="text-[#86868b]">{new Date(log.created_at).toLocaleString()}</span>
                 </div>
               ))}
