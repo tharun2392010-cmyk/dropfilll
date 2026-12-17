@@ -12,8 +12,16 @@
       "static/chunks/fd9d1056-9e075b64004453d8.js",
       "static/chunks/117-c675517aee78a957.js",
       "static/chunks/main-app-9aa01316f69be7e2.js",
-      "static/css/842074a81cebf69f.css",
+      "static/css/0ae9729563f9ee0f.css",
       "static/chunks/app/layout-eaa25d7663361222.js"
+    ],
+    "/demo/page": [
+      "static/chunks/webpack-03f7c6bc932ce1e3.js",
+      "static/chunks/fd9d1056-9e075b64004453d8.js",
+      "static/chunks/117-c675517aee78a957.js",
+      "static/chunks/main-app-9aa01316f69be7e2.js",
+      "static/chunks/648-db26ffe1f6bc300c.js",
+      "static/chunks/app/demo/page-fd3749adf387a45b.js"
     ],
     "/dashboard/page": [
       "static/chunks/webpack-03f7c6bc932ce1e3.js",
@@ -25,14 +33,6 @@
       "static/chunks/137-e0af4a31356da260.js",
       "static/chunks/app/dashboard/page-f3c6cd024a5afe2a.js"
     ],
-    "/demo/page": [
-      "static/chunks/webpack-03f7c6bc932ce1e3.js",
-      "static/chunks/fd9d1056-9e075b64004453d8.js",
-      "static/chunks/117-c675517aee78a957.js",
-      "static/chunks/main-app-9aa01316f69be7e2.js",
-      "static/chunks/648-db26ffe1f6bc300c.js",
-      "static/chunks/app/demo/page-fd3749adf387a45b.js"
-    ],
     "/login/page": [
       "static/chunks/webpack-03f7c6bc932ce1e3.js",
       "static/chunks/fd9d1056-9e075b64004453d8.js",
@@ -43,13 +43,12 @@
       "static/chunks/137-e0af4a31356da260.js",
       "static/chunks/app/login/page-7061a62cfc304e68.js"
     ],
-    "/page": [
+    "/privacy/page": [
       "static/chunks/webpack-03f7c6bc932ce1e3.js",
       "static/chunks/fd9d1056-9e075b64004453d8.js",
       "static/chunks/117-c675517aee78a957.js",
       "static/chunks/main-app-9aa01316f69be7e2.js",
-      "static/chunks/648-db26ffe1f6bc300c.js",
-      "static/chunks/app/page-fbe35d7519ce8486.js"
+      "static/chunks/app/privacy/page-bae5f34f8257f497.js"
     ],
     "/signup/page": [
       "static/chunks/webpack-03f7c6bc932ce1e3.js",
@@ -61,12 +60,13 @@
       "static/chunks/137-e0af4a31356da260.js",
       "static/chunks/app/signup/page-a235ab1c00adf352.js"
     ],
-    "/privacy/page": [
+    "/page": [
       "static/chunks/webpack-03f7c6bc932ce1e3.js",
       "static/chunks/fd9d1056-9e075b64004453d8.js",
       "static/chunks/117-c675517aee78a957.js",
       "static/chunks/main-app-9aa01316f69be7e2.js",
-      "static/chunks/app/privacy/page-bae5f34f8257f497.js"
+      "static/chunks/648-db26ffe1f6bc300c.js",
+      "static/chunks/app/page-d97eb1c9a3168f43.js"
     ]
   }
 }

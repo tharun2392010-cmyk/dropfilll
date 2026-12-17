@@ -76,7 +76,7 @@ export default function PricingSection() {
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <div className="inline-flex rounded-lg bg-white p-1 border border-slate-200 shadow-sm">
-              <button onClick={() => setCurrency('INR')} className={`px-3 py-1.5 text-xs font-bold rounded-md ${currency === 'INR' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>INR (₹)</button>
+              <button onClick={() => setCurrency('INR')} className={`px-3 py-1.5 text-xs font-bold rounded-md ${currency === 'INR' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>USD ($)</button>
               <button onClick={() => setCurrency('USD')} className={`px-3 py-1.5 text-xs font-bold rounded-md ${currency === 'USD' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>USD ($)</button>
             </div>
             <div className="inline-flex rounded-lg bg-white p-1 border border-slate-200 shadow-sm">
@@ -117,7 +117,7 @@ export default function PricingSection() {
 
         <div className="mt-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>UPI, Cards & NetBanking supported · GST Invoice available for Business Input Tax Credit</span>
+          <span>All major cards supported · Instant digital tax receipt</span>
         </div>
       </div>
     </section>
