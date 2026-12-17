@@ -4,14 +4,14 @@
   "/api/sync-log/route": "app/api/sync-log/route.js",
   "/api/verify-license/route": "app/api/verify-license/route.js",
   "/apple-icon.png/route": "app/apple-icon.png/route.js",
-  "/dashboard/page": "app/dashboard/page.js",
   "/demo/page": "app/demo/page.js",
+  "/dashboard/page": "app/dashboard/page.js",
   "/icon.png/route": "app/icon.png/route.js",
   "/icon.svg/route": "app/icon.svg/route.js",
   "/login/page": "app/login/page.js",
+  "/page": "app/page.js",
   "/playground/page": "app/playground/page.js",
-  "/signup/page": "app/signup/page.js",
   "/privacy/page": "app/privacy/page.js",
   "/uninstall/page": "app/uninstall/page.js",
-  "/page": "app/page.js"
+  "/signup/page": "app/signup/page.js"
 }

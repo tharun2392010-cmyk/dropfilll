@@ -35,15 +35,31 @@ export default defineContentScript({
 
     let lastActiveOrder: Record<string, string> = {};
     let learnedMap: Record<string, string> = {};
+    let undoSnapshot: Array<{ el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement; prevVal: string; prevChecked?: boolean }> = [];
     const hostKey = `df_learned_${window.location.hostname}`;
-    if (typeof chrome !== "undefined" && chrome.storage?.local) {
+    if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       chrome.storage.local.get([hostKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; });
     }
+    function showToast(msg: string) {
+      const existing = document.getElementById('df-toast');
+      if (existing) existing.remove();
+      const div = document.createElement('div');
+      div.id = 'df-toast';
+      div.textContent = msg;
+      Object.assign(div.style, {
+        position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
+        background: '#1d1d1f', color: '#fff', padding: '10px 16px', borderRadius: '999px',
+        fontSize: '12px', fontWeight: '600', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'opacity 0.2s ease'
+      });
+      document.body.appendChild(div);
+      setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 250); }, 2400);
+    }
 
-    document.addEventListener("change", (e) => {
+    document.addEventListener('change', (e) => {
       const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (!target || !("value" in target) || !Object.keys(lastActiveOrder).length) return;
-      const typed = String(target.value || "").trim().toLowerCase();
+      if (!target || !('value' in target) || !Object.keys(lastActiveOrder).length) return;
+      const typed = String(target.value || '').trim().toLowerCase();
       if (typed.length < 3) return;
       const sig = getFieldLabel(target);
       if (!sig || learnedMap[sig]) return;
@@ -51,17 +67,17 @@ export default defineContentScript({
         if (ov && ov.toLowerCase() === typed) {
           learnedMap[sig] = ck;
           chrome.storage?.local?.set({ [hostKey]: learnedMap });
+          showToast(`✓ DropFill learned "${sig.slice(0, 22)}" → ${ck}`);
           break;
         }
       }
     }, true);
 
     const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
-
-    function isVisible(el: HTMLElement): boolean {
-      const style = window.getComputedStyle(el);
-      return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetParent !== null;
-    }
+    const isVisible = (el: HTMLElement) => {
+      const st = window.getComputedStyle(el);
+      return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetParent !== null;
+    };
 
     function isPickupOrSenderSection(el: HTMLElement): boolean {
       let cur: HTMLElement | null = el.parentElement;
@@ -70,9 +86,7 @@ export default defineContentScript({
         if (heading?.textContent) {
           const ht = norm(heading.textContent);
           if (/\b(pickup|sender|origin|from address|warehouse|return address|seller details|shipper)\b/.test(ht) &&
-              !/\b(buyer|receiver|consignee|customer|delivery|destination|drop|shipping to|to address)\b/.test(ht)) {
-            return true;
-          }
+              !/\b(buyer|receiver|consignee|customer|delivery|destination|drop|shipping to|to address)\b/.test(ht)) return true;
         }
       }
       return false;
@@ -93,7 +107,6 @@ export default defineContentScript({
       }
       return norm(parts.join(' '));
     }
-
     function inferByAttributes(el: HTMLElement, label: string): string {
       const type = (el.getAttribute('type') || '').toLowerCase();
       const maxLen = (el as HTMLInputElement).maxLength;
@@ -105,6 +118,7 @@ export default defineContentScript({
       if (el instanceof HTMLTextAreaElement && !label) return 'address';
       return '';
     }
+
     function scoreMatch(label: string, keywords: string[]): number {
       let best = 0;
       const tokens = label.split(' ').filter(t => t.length >= 2);
@@ -119,7 +133,10 @@ export default defineContentScript({
       return best;
     }
 
-    function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string) {
+    function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string, recordUndo = true) {
+      if (recordUndo) {
+        undoSnapshot.push({ el, prevVal: el.value, prevChecked: el instanceof HTMLInputElement ? el.checked : undefined });
+      }
       if (el instanceof HTMLSelectElement) {
         const target = val.toLowerCase().trim();
         const aliases = [target, ...(STATE_CODES[target] || [])];
@@ -129,8 +146,8 @@ export default defineContentScript({
         const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
         let finalVal = val;
-        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ""))) finalVal = val.replace(/\D/g, "").slice(-10);
-        if (el instanceof HTMLInputElement && el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ""))) finalVal = val.replace(/\D/g, "").slice(0, 6);
+        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(-10);
+        if (el instanceof HTMLInputElement && el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(0, 6);
         if (setter) setter.call(el, finalVal); else el.value = finalVal;
         if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(finalVal);
       }
@@ -139,7 +156,7 @@ export default defineContentScript({
       el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }));
       el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
-      if (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.closest('[class*="select"], [class*="Select"]')) {
+      if (el.getAttribute('role') === 'combobox' || el.getAttribute('aria-autocomplete') || el.closest('[class*="select"], [class*="Select"]')) {
         setTimeout(() => {
           const opts = Array.from(document.querySelectorAll('[role="option"], .MuiAutocomplete-option, [class*="option"], [class*="menu"] div')) as HTMLElement[];
           const match = opts.find(o => o.textContent && o.textContent.toLowerCase().includes(val.toLowerCase()) && o.textContent.length < 60);
@@ -148,13 +165,55 @@ export default defineContentScript({
       }
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
-      el.style.transition = "outline 0.2s ease, background-color 0.3s ease";
-      el.style.outline = "2px solid #16a34a";
-      el.style.backgroundColor = "#f0fdf4";
+      el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
+      el.style.outline = '2px solid #0071e3';
+      el.style.backgroundColor = '#eff6ff';
       setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
 
+    function undoLastFill(): number {
+      if (!undoSnapshot.length) return 0;
+      const count = undoSnapshot.length;
+      for (const item of undoSnapshot) {
+        if (item.el instanceof HTMLInputElement && item.prevChecked !== undefined) {
+          item.el.checked = item.prevChecked;
+          item.el.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          setNativeValue(item.el, item.prevVal, false);
+        }
+      }
+      undoSnapshot = [];
+      showToast(`↺ Restored ${count} field(s)`);
+      return count;
+    }
+    function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
+      const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
+      root.querySelectorAll('*').forEach((node) => {
+        if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
+          if (isVisible(node as HTMLElement)) found.push(node as any);
+        }
+        if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
+        if (node.tagName === 'IFRAME') { try { const doc = (node as HTMLIFrameElement).contentDocument; if (doc) found.push(...collectDeepInputs(doc)); } catch {} }
+      });
+      return found.filter(el => !isPickupOrSenderSection(el));
+    }
+
+    function scanMatchingFields(): number {
+      const inputs = collectDeepInputs(document);
+      let count = 0;
+      for (const el of inputs) {
+        if (el.disabled || ('readOnly' in el && el.readOnly)) continue;
+        const lbl = getFieldLabel(el);
+        if (learnedMap[lbl] || inferByAttributes(el, lbl)) { count++; continue; }
+        for (const kws of Object.values(SYNONYMS)) {
+          if (scoreMatch(lbl, kws) >= 48) { count++; break; }
+        }
+      }
+      return count;
+    }
+
     function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
+      undoSnapshot = [];
       const merged = { ...(defaults || {}), ...(order || {}) };
       if (!merged.weight && defaults?.defaultWeight) merged.weight = defaults.defaultWeight;
       if (!merged.length && defaults?.defaultLength) merged.length = defaults.defaultLength;
@@ -163,10 +222,10 @@ export default defineContentScript({
       if (!merged.paymentMode && defaults?.defaultPaymentMode) merged.paymentMode = defaults.defaultPaymentMode;
 
       const data: Record<string, string> = {};
-      const sanitize = (v: any) => String(v ?? "").replace(/[<>\x00-\x1F\x7F]/g, "").trim().slice(0, 300);
+      const sanitize = (v: any) => String(v ?? '').replace(/[<>\x00-\x1F\x7F]/g, '').trim().slice(0, 300);
       for (const [k, v] of Object.entries(merged)) {
-        if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
-        if (v === undefined || v === null || sanitize(v) === "") continue;
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+        if (v === undefined || v === null || sanitize(v) === '') continue;
         if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
         let bestKey = '', bestScore = 0;
         for (const [ck, kws] of Object.entries(SYNONYMS)) {
@@ -177,24 +236,24 @@ export default defineContentScript({
       }
       lastActiveOrder = { ...data };
 
-      function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
-        const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
-        root.querySelectorAll("*").forEach((node) => {
-          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
-            if (isVisible(node as HTMLElement)) found.push(node as any);
-          }
-          if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
-          if (node.tagName === "IFRAME") { try { const doc = (node as HTMLIFrameElement).contentDocument; if (doc) found.push(...collectDeepInputs(doc)); } catch {} }
-        });
-        return found;
-      }
-
-      const inputs = collectDeepInputs(document).filter(el => !isPickupOrSenderSection(el));
+      const inputs = collectDeepInputs(document);
       const labels = inputs.map(getFieldLabel);
+      const addr1Idx = inputs.findIndex((_, idx) => scoreMatch(labels[idx], SYNONYMS.address) >= 65);
       const hasAddr2 = labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72);
       const hasLandmark = labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72);
       const hasCity = labels.some(l => scoreMatch(l, SYNONYMS.city) >= 65);
       const hasPin = labels.some(l => scoreMatch(l, SYNONYMS.pincode) >= 60);
+
+      if (addr1Idx !== -1 && data.address && hasAddr2) {
+        const maxLen = (inputs[addr1Idx] as HTMLInputElement).maxLength;
+        if (maxLen > 10 && maxLen < 120 && data.address.length > maxLen) {
+          const cut = data.address.lastIndexOf(' ', maxLen);
+          const splitAt = cut > 10 ? cut : maxLen;
+          const overflow = data.address.slice(splitAt).trim();
+          data.address = data.address.slice(0, splitAt).trim();
+          data.address2 = [overflow, data.address2].filter(Boolean).join(', ');
+        }
+      }
 
       if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
       if (!hasLandmark && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
@@ -213,6 +272,7 @@ export default defineContentScript({
           const mode = (data.paymentMode || 'COD').toLowerCase();
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
           if ((mode === 'cod' && (rt.includes('cod') || rt.includes('cash on delivery'))) || (mode === 'prepaid' && (rt.includes('prepaid') || rt.includes('online')))) {
+            undoSnapshot.push({ el, prevVal: el.value, prevChecked: el.checked });
             el.click(); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); filled++;
           }
           return;
@@ -246,11 +306,14 @@ export default defineContentScript({
           });
         }, 250);
       }
+      if (filled > 0) showToast(`⚡ DropFill filled ${filled} fields`);
       return filled;
     }
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
+      if (msg?.action === 'UNDO_FILL') sendResponse({ success: true, restoredCount: undoLastFill() });
+      else if (msg?.action === 'SCAN_FIELDS') sendResponse({ success: true, detectedCount: scanMatchingFields() });
+      else if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
         sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });
       }
       return true;
