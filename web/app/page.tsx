@@ -58,9 +58,9 @@ export default function HomePage() {
               <span>Start 3-Day Free Trial</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <a href="#pricing" className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-50 text-[#1d1d1f] border border-black/10 font-semibold text-sm transition">
-              View Pricing
-            </a>
+            <Link href="/playground" className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-50 text-[#1d1d1f] border border-black/10 font-semibold text-sm transition">
+              Try Free Test Lab
+            </Link>
           </div>
 
           <div className="mt-5 flex items-center justify-center gap-5 text-xs text-[#6e6e73] font-medium">
