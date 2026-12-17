@@ -1,8 +1,8 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/api/profile/route": "app/api/profile/route.js",
-  "/api/verify-license/route": "app/api/verify-license/route.js",
   "/api/sync-log/route": "app/api/sync-log/route.js",
+  "/api/verify-license/route": "app/api/verify-license/route.js",
   "/apple-icon.png/route": "app/apple-icon.png/route.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/demo/page": "app/demo/page.js",

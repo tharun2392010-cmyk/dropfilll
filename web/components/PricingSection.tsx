@@ -1,123 +1,115 @@
 'use client';
+
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Check, Sparkles, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 
 export default function PricingSection() {
   const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
-  const [annual, setAnnual] = useState<boolean>(true);
+  const [yearly, setYearly] = useState<boolean>(true);
 
   const plans = [
     {
-      name: 'Starter Freemium',
-      badge: 'Up to 15 orders/day',
-      desc: 'For early sellers validating daily orders. Includes a 3-day full Core trial—no card needed.',
+      name: 'Free Starter',
+      tag: 'Under 15 orders/day',
+      desc: 'Test right away with 15 free fills, then sign up free to unlock a 3-Day Unlimited Trial.',
       price: currency === 'INR' ? '₹0' : '$0',
-      period: '/ forever',
-      cta: 'Start 3-Day Free Trial',
-      href: '/signup?plan=starter',
-      highlight: false,
-      features: [
-        '3-day full Core access on signup',
-        '15 autofills/day free forever after trial',
-        'Single-order paste & live PIN lookup',
-        '1 saved courier portal & 1 browser seat',
+      period: 'forever',
+      cta: 'Start Free Trial',
+      href: '/signup',
+      featured: false,
+      bullets: [
+        '15 free autofills right after install (no sign-up)',
+        '3-Day Unlimited Trial when you create a free account',
+        '15 autofills/day free forever after trial ends',
+        'Automatic PIN-to-City & State lookup',
       ],
     },
     {
       name: 'Core Business',
-      badge: 'Most Popular · 15–60+ orders/day',
-      desc: 'Built for growing D2C & dropship brands. Pays for itself if it prevents just 1 RTO per month.',
-      price: currency === 'INR' ? (annual ? '₹649' : '₹799') : (annual ? '$9' : '$12'),
+      tag: 'Most Popular · Growing Stores',
+      desc: 'For daily order dispatch. Saves 90+ minutes every afternoon and prevents wrong-address returns.',
+      price: currency === 'INR' ? (yearly ? '₹649' : '₹799') : (yearly ? '$9' : '$12'),
       period: '/ month',
       cta: 'Get Core Business',
       href: '/signup?plan=core',
-      highlight: true,
-      features: [
-        'Unlimited daily autofills (zero row caps)',
-        'Bulk multi-order WhatsApp/DM paste',
-        '1-click WhatsApp confirmation + tracking',
-        'Self-learning memory across unlimited portals',
-        '2 browser seats (Owner + Packing Desk)',
+      featured: true,
+      bullets: [
+        'Unlimited daily autofills with zero caps',
+        'Paste 20+ orders at once into a 1-by-1 queue',
+        'Use on 2 computers (Owner + Packing Desk)',
+        'Remembers custom fields across all portals',
       ],
     },
     {
-      name: 'Team / Agency',
-      badge: '60–250+ orders/day',
-      desc: 'For multi-packer fulfillment teams & agencies managing high-volume daily dispatches.',
-      price: currency === 'INR' ? (annual ? '₹1,999' : '₹2,499') : (annual ? '$29' : '$39'),
+      name: 'Team Operations',
+      tag: 'High-Volume Fulfillment',
+      desc: 'For busy warehouses and agencies running multiple packing desks every day.',
+      price: currency === 'INR' ? (yearly ? '₹1,999' : '₹2,499') : (yearly ? '$29' : '$39'),
       period: '/ month',
       cta: 'Start Team Plan',
       href: '/signup?plan=team',
-      highlight: false,
-      features: [
-        'Everything in Core Business',
-        'Up to 10 team browser seats',
-        'Shared portal presets & package defaults',
-        'GST-compliant business invoice (ITC)',
-        'Priority WhatsApp onboarding & support',
+      featured: false,
+      bullets: [
+        'Everything included in Core Business',
+        'Use on up to 10 computers across your team',
+        'Download full dispatch history as CSV anytime',
+        'Priority direct support & GST tax invoice',
       ],
     },
   ];
 
   return (
-    <section id="pricing" className="py-20 bg-slate-50 border-t border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Free Under 15 Orders/Day · Scale Without Hiring
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-            Start Free. Upgrade Only When Your Order Volume Demands It.
+    <section id="pricing" className="py-20 px-5">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center max-w-xl mx-auto mb-10">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0071e3] mb-2">Simple, Honest Pricing</p>
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#1d1d1f]">
+            Free to start. Upgrade only when orders scale.
           </h2>
-          <p className="mt-3 text-slate-600 text-base">
-            Every business starts with a <strong>3-day unrestricted Core trial</strong>, then keeps 15 fills/day free forever.
+          <p className="mt-2.5 text-sm text-[#6e6e73]">
+            Try 15 fills without an account, or sign up free for 3 full days of unlimited access.
           </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <div className="inline-flex rounded-lg bg-white p-1 border border-slate-200 shadow-sm">
-              <button onClick={() => setCurrency('INR')} className={`px-3 py-1.5 text-xs font-bold rounded-md ${currency === 'INR' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>USD ($)</button>
-              <button onClick={() => setCurrency('USD')} className={`px-3 py-1.5 text-xs font-bold rounded-md ${currency === 'USD' ? 'bg-slate-900 text-white' : 'text-slate-600'}`}>USD ($)</button>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
+            <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.08]">
+              <button onClick={() => setCurrency('INR')} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${currency === 'INR' ? 'bg-[#1d1d1f] text-white' : 'text-[#6e6e73]'}`}>INR (₹)</button>
+              <button onClick={() => setCurrency('USD')} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${currency === 'USD' ? 'bg-[#1d1d1f] text-white' : 'text-[#6e6e73]'}`}>USD ($)</button>
             </div>
-            <div className="inline-flex rounded-lg bg-white p-1 border border-slate-200 shadow-sm">
-              <button onClick={() => setAnnual(false)} className={`px-3 py-1.5 text-xs font-bold rounded-md ${!annual ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>Monthly</button>
-              <button onClick={() => setAnnual(true)} className={`px-3 py-1.5 text-xs font-bold rounded-md ${annual ? 'bg-blue-600 text-white' : 'text-slate-600'}`}>Yearly (Save 20%)</button>
+            <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.08]">
+              <button onClick={() => setYearly(false)} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${!yearly ? 'bg-[#0071e3] text-white' : 'text-[#6e6e73]'}`}>Monthly</button>
+              <button onClick={() => setYearly(true)} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${yearly ? 'bg-[#0071e3] text-white' : 'text-[#6e6e73]'}`}>Yearly · Save 20%</button>
             </div>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 items-stretch">
+        <div className="grid md:grid-cols-3 gap-5 items-stretch">
           {plans.map((p) => (
-            <div key={p.name} className={`rounded-2xl p-6 flex flex-col justify-between bg-white ${p.highlight ? 'border-2 border-blue-600 shadow-xl relative' : 'border border-slate-200 shadow-sm'}`}>
+            <div key={p.name} className={`rounded-[26px] p-7 flex flex-col justify-between bg-white transition ${p.featured ? 'border-2 border-[#0071e3] shadow-[0_20px_50px_rgba(0,113,227,0.12)]' : 'border border-black/[0.08] shadow-[0_4px_20px_rgba(0,0,0,0.03)]'}`}>
               <div>
-                <span className={`inline-block text-xs font-bold px-2.5 py-1 rounded-full mb-3 ${p.highlight ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}`}>
-                  {p.badge}
+                <span className={`inline-block text-[11px] font-semibold px-3 py-1 rounded-full mb-3 ${p.featured ? 'bg-[#0071e3] text-white' : 'bg-[#f5f5f7] text-[#424245]'}`}>
+                  {p.tag}
                 </span>
-                <h3 className="text-xl font-extrabold text-slate-900">{p.name}</h3>
-                <p className="text-xs text-slate-500 mt-1 min-h-[34px]">{p.desc}</p>
-                <div className="mt-4 flex items-baseline gap-1">
-                  <span className="text-4xl font-extrabold text-slate-900">{p.price}</span>
-                  <span className="text-sm font-semibold text-slate-500">{p.period}</span>
+                <h3 className="text-xl font-bold text-[#1d1d1f]">{p.name}</h3>
+                <p className="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">{p.desc}</p>
+                <div className="mt-5 flex items-baseline gap-1.5">
+                  <span className="text-4xl font-bold tracking-tight text-[#1d1d1f]">{p.price}</span>
+                  <span className="text-xs font-medium text-[#86868b]">{p.period}</span>
                 </div>
-                <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
-                  {p.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{f}</span>
+                <ul className="mt-6 space-y-3 text-xs text-[#424245]">
+                  {p.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-2">
+                      <Check className="w-4 h-4 text-[#0071e3] shrink-0 mt-0.5" />
+                      <span>{b}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <Link href={p.href} className={`mt-8 block text-center py-3 px-4 rounded-xl text-sm font-bold transition ${p.highlight ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md' : 'bg-slate-900 hover:bg-slate-800 text-white'}`}>
+              <Link href={p.href} className={`mt-8 block text-center py-3 px-5 rounded-full text-xs font-semibold transition ${p.featured ? 'bg-[#0071e3] hover:bg-[#0077ed] text-white' : 'bg-[#1d1d1f] hover:bg-black text-white'}`}>
                 {p.cta}
               </Link>
             </div>
           ))}
-        </div>
-
-        <div className="mt-8 text-center text-xs text-slate-500 flex items-center justify-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>All major cards supported · Instant digital tax receipt</span>
         </div>
       </div>
     </section>

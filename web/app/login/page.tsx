@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, isMockMode, updateMockProfile, getMockProfile } from '@/lib/supabase';
@@ -8,6 +8,15 @@ import { ArrowLeft, ShieldCheck, Zap } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
+  useEffect(() => {
+    if (isMockMode) {
+      if (localStorage.getItem("dropfill_mock_profile")) router.replace("/dashboard");
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) router.replace("/dashboard");
+    });
+  }, [router]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);

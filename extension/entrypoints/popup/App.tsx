@@ -17,7 +17,7 @@ export default function App() {
   const [licenseKey, setLicenseKey] = useState('');
   const [showKeyModal, setShowKeyModal] = useState(false);
   const [isPro, setIsPro] = useState(false);
-  const [trialDaysLeft, setTrialDaysLeft] = useState(TRIAL_DAYS);
+  const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
   const [manualText, setManualText] = useState('');
 
@@ -33,17 +33,9 @@ export default function App() {
       }
       if (r.isPro) setIsPro(true);
 
-      let installedAt = r.installedAt;
-      if (!installedAt) {
-        installedAt = Date.now();
-        chrome.storage.local.set({ installedAt });
-      }
-      const left = Math.max(0, Math.ceil((installedAt + TRIAL_DAYS * 86400000 - Date.now()) / 86400000));
-      setTrialDaysLeft(left);
+      setTrialDaysLeft(0);
 
-      const today = new Date().toISOString().slice(0, 10);
-      if (r.syncDate !== today) chrome.storage.local.set({ syncCount: 0, syncDate: today });
-      else if (typeof r.syncCount === 'number') setSyncCount(r.syncCount);
+      if (typeof r.syncCount === 'number') setSyncCount(r.syncCount);
     });
   }, []);
 
@@ -64,6 +56,7 @@ export default function App() {
       const data = await res.json();
       if (res.ok && data.valid) {
         setIsPro(!!data.isCore);
+        setTrialDaysLeft(Number(data.trialDaysLeft ?? 0));
         chrome.storage?.local?.set({ licenseKey: clean, isPro: !!data.isCore });
         setShowKeyModal(false);
         setStatus({ message: data.isCore ? 'Core Business License Activated!' : 'License Key Linked!', type: 'success' });
@@ -103,7 +96,8 @@ export default function App() {
     const isSandbox = (tab.url || '').includes('/playground') || (tab.url || '').includes('localhost');
     const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox;
     if (!hasUnlimited && syncCount >= FREE_LIMIT) {
-      setStatus({ message: 'Daily 15/15 free limit reached. Click Key to upgrade!', type: 'error' });
+      setStatus({ message: '15/15 guest fills used. Sign up free to unlock 3-Day Unlimited Trial!', type: 'error' });
+      setShowKeyModal(true);
       return;
     }
 
@@ -150,7 +144,7 @@ export default function App() {
         <div className="title"><img src="/icon/48.png" alt="DropFill" style={{ width: 20, height: 20 }} /><span>DropFill</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className="badge">
-            {isPro ? 'CORE' : trialDaysLeft > 0 ? `TRIAL · ${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/${FREE_LIMIT} left`}
+            {isPro ? 'CORE' : trialDaysLeft > 0 ? `3D TRIAL · ${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 free`}
           </span>
           <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(!showKeyModal)} title="Enter or change License Key">
             🔑 {licenseKey ? 'Key ✓' : 'Key'}
@@ -161,7 +155,7 @@ export default function App() {
       {showKeyModal && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, fontSize: '12px' }}>License Key (Optional during 3-Day Trial)</span>
+            <span style={{ fontWeight: 700, fontSize: '12px' }}>Unlock 3-Day Unlimited Trial</span>
             <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
           </div>
           <input value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} placeholder="Paste DF-FREE-... or Core Key" style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px' }} />

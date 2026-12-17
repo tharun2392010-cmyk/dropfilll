@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, Suspense } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { supabase, isMockMode } from '@/lib/supabase';
@@ -8,6 +8,15 @@ import { ArrowLeft, Check } from 'lucide-react';
 
 function SignUpForm() {
   const router = useRouter();
+  useEffect(() => {
+    if (isMockMode) {
+      if (localStorage.getItem("dropfill_mock_profile")) router.replace("/dashboard");
+      return;
+    }
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session?.user) router.replace("/dashboard");
+    });
+  }, [router]);
   const searchParams = useSearchParams();
   const initialPlan = searchParams.get('plan') === 'core' ? 'core' : 'free';
 
