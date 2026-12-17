@@ -26,7 +26,7 @@ function SignUpForm() {
         const profile = { id: 'mock-id', email: 'google-user@example.com', license_key: 'DROPFILL-DEMO-KEY', plan: 'free', syncs_used: 0, sync_limit: 15 };
         localStorage.setItem('dropfill_mock_profile', JSON.stringify(profile));
         setTimeout(() => {
-          router.push(wantsCoreCheckout || plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
+          router.push(plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
         }, 500);
         return;
       }
@@ -66,7 +66,7 @@ function SignUpForm() {
         };
         localStorage.setItem('dropfill_mock_profile', JSON.stringify(profile));
         setTimeout(() => {
-          router.push(wantsCoreCheckout || plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
+          router.push(plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
         }, 500);
         return;
       }
@@ -77,7 +77,7 @@ function SignUpForm() {
       });
 
       if (error) throw error;
-      router.push(wantsCoreCheckout || plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
+      router.push(plan === 'core' ? '/dashboard?upgrade=core' : '/dashboard');
     } catch (err: any) {
       setError(err.message || 'Failed to create account.');
     } finally {
