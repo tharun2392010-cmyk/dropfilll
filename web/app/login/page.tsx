@@ -61,7 +61,7 @@ export default function LoginPage() {
 
         <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-7 sm:p-8">
           <div className="flex items-center gap-2.5 mb-6">
-            <img src="/boxlogo.png" alt="DropFill" className="w-8 h-8 rounded-lg" />
+            <img src="/boxlogo.png" alt="DropFill" className="w-8 h-8 rounded-lg object-contain [image-rendering:-webkit-optimize-contrast]" />
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Welcome back</h1>
               <p className="text-xs text-slate-500">Sign in to access your license key &amp; usage</p>

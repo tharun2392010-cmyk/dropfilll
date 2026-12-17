@@ -18,7 +18,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/[0.08]">
         <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 font-bold text-[17px] tracking-tight text-[#1d1d1f]">
-            <img src="/boxlogo.png" alt="DropFill" className="w-6 h-6 rounded-md" />
+            <img src="/boxlogo.png" alt="DropFill" className="w-6 h-6 rounded-md object-contain [image-rendering:-webkit-optimize-contrast]" />
             <span>DropFill</span>
           </Link>
 
