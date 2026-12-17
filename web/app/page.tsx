@@ -1,114 +1,111 @@
 import PricingSection from '../components/PricingSection';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, MapPin, Brain, Layers, MessageSquare, Lock, Zap } from 'lucide-react';
+import { ArrowRight, Check, MapPin, Brain, Layers, MessageSquare, Lock, Zap } from 'lucide-react';
 
 export default function HomePage() {
   const features = [
-    { icon: MapPin, title: 'Auto Postal Lookup', desc: 'Fills missing city and state from any postal code automatically.' },
+    { icon: MapPin, title: 'Auto Postal Lookup', desc: 'Resolves city and state from any postal code automatically.' },
     { icon: Layers, title: '2-Stage Cascade Fill', desc: 'Locks in address lines after carrier postal lookups settle.' },
-    { icon: Brain, title: 'Self-Healing Memory', desc: 'Fix a weird portal box once—DropFill remembers it forever.' },
-    { icon: MessageSquare, title: 'Bulk Order Splitter', desc: 'Paste 20 messy DMs or rows at once into a 1-by-1 queue.' },
-    { icon: Lock, title: '100% Local Speed', desc: 'Runs in 15ms inside Chrome. Customer data never leaves your PC.' },
-    { icon: Zap, title: '1-Click Confirmation', desc: 'Copies a formatted order + tracking message for your buyer.' },
+    { icon: Brain, title: 'Self-Healing Memory', desc: 'Fix a custom field once—DropFill remembers it permanently.' },
+    { icon: MessageSquare, title: 'Bulk Order Splitter', desc: 'Turns 20 messy messages or rows into a clean 1-by-1 queue.' },
+    { icon: Lock, title: '100% Local Privacy', desc: 'Runs in 15ms inside Chrome. Customer data never leaves your device.' },
+    { icon: Zap, title: '1-Click Confirmation', desc: 'Copies a clean order & tracking summary for your customer.' },
   ];
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
-      <header className="sticky top-0 z-50 bg-slate-950/95 backdrop-blur border-b border-slate-800 text-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 font-extrabold text-lg">
-            <img src="/boxlogo.png" alt="DropFill" className="w-7 h-7 rounded-md" />
+    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f]">
+      {/* Frosted Apple-Style Glass Navbar */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-black/[0.08]">
+        <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 font-bold text-[17px] tracking-tight text-[#1d1d1f]">
+            <img src="/boxlogo.png" alt="DropFill" className="w-6 h-6 rounded-md" />
             <span>DropFill</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8 text-sm font-semibold text-slate-300">
-            <a href="#features" className="hover:text-white transition">Features</a>
-            <a href="#how-it-works" className="hover:text-white transition">How It Works</a>
-            <a href="#pricing" className="hover:text-white transition">Pricing</a>
+          <nav className="hidden md:flex items-center gap-8 text-[13px] font-medium text-[#424245]">
+            <a href="#features" className="hover:text-[#1d1d1f] transition">Capabilities</a>
+            <a href="#workflow" className="hover:text-[#1d1d1f] transition">How It Works</a>
+            <a href="#pricing" className="hover:text-[#1d1d1f] transition">Pricing</a>
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-xs sm:text-sm font-semibold text-slate-300 hover:text-white px-2.5 py-1.5">
+            <Link href="/login" className="text-[13px] font-medium text-[#424245] hover:text-[#1d1d1f] px-2.5 py-1">
               Sign In
             </Link>
-            <Link href="/signup?plan=core" className="text-xs sm:text-sm font-bold bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition">
-              Start Free
+            <Link href="/signup?plan=core" className="text-[13px] font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white px-4 py-1.5 rounded-full transition">
+              Get Started
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Hero with Visual Input -> Output Map */}
-      <section className="bg-slate-950 text-white pt-14 pb-20 border-b border-slate-800">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="inline-block px-3 py-1 rounded-full bg-blue-500/15 border border-blue-400/30 text-blue-300 text-xs font-bold mb-5">
-              Chrome Extension for E-Commerce &amp; Ops Teams
-            </span>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.1]">
-              Paste Any Order. <br />
-              <span className="text-blue-400">Autofill Any Portal</span> in 1 Click.
-            </h1>
-            <p className="mt-4 text-base text-slate-300 max-w-lg leading-relaxed">
-              Stop copy-pasting names, phones, and addresses line by line from WhatsApp DMs, CSVs, or Google Sheets.
-            </p>
+      {/* Clean Apple-Style Hero + Live Connected Preview */}
+      <section className="pt-16 pb-20 px-5">
+        <div className="max-w-5xl mx-auto text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0071e3] mb-3">
+            Designed for High-Speed Fulfillment
+          </p>
+          <h1 className="text-4xl sm:text-6xl font-bold tracking-[-0.03em] text-[#1d1d1f] leading-[1.06]">
+            Paste any order. <br />
+            <span className="text-[#86868b]">Autofill any portal.</span>
+          </h1>
+          <p className="mt-5 text-base sm:text-xl text-[#6e6e73] max-w-2xl mx-auto font-normal leading-relaxed">
+            Turn messy messages, CSVs, and spreadsheets into verified, 1-click form fills—all locally inside your browser.
+          </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <Link href="/signup?plan=core" className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-extrabold text-sm shadow-lg shadow-blue-600/30 transition">
-                <span>Start 3-Day Free Core Trial</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a href="#pricing" className="px-5 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-sm font-bold text-slate-200 transition">
-                View Pricing
-              </a>
-            </div>
-
-            <div className="mt-5 flex flex-wrap gap-4 text-xs text-slate-400 font-medium">
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> No card required</span>
-              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-400" /> 15 fills/day free forever</span>
-            </div>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <Link href="/signup?plan=core" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-sm shadow-sm transition">
+              <span>Start 3-Day Free Trial</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <a href="#pricing" className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-50 text-[#1d1d1f] border border-black/10 font-semibold text-sm transition">
+              View Pricing
+            </a>
           </div>
 
-          {/* Visual 2-Step Map Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-2xl space-y-4">
-            <div className="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">1. Paste Messy Order Message</div>
-              <p className="font-mono text-xs text-slate-300 leading-relaxed">
+          <div className="mt-5 flex items-center justify-center gap-5 text-xs text-[#6e6e73] font-medium">
+            <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#0071e3]" /> No card required</span>
+            <span className="flex items-center gap-1"><Check className="w-3.5 h-3.5 text-[#0071e3]" /> 15 fills/day free forever</span>
+          </div>
+
+          {/* Connected Hardware-Style Showcase Card */}
+          <div className="mt-12 bg-white rounded-[28px] border border-black/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.06)] p-6 sm:p-8 text-left grid md:grid-cols-2 gap-6 items-center">
+            <div className="bg-[#f5f5f7] rounded-2xl p-5 border border-black/[0.05]">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#86868b]">1 · Raw Order Message</span>
+              <p className="mt-2 font-mono text-xs text-[#1d1d1f] leading-relaxed">
                 Alex Morgan, 9840123456<br />
                 42 Oak Street, Apt 4B, 641402 · COD $49
               </p>
             </div>
-
-            <div className="flex items-center justify-center text-xs font-extrabold text-blue-400">
-              ↓ 1-Click DropFill Engine (15ms) ↓
-            </div>
-
-            <div className="bg-white text-slate-900 rounded-xl p-4 grid grid-cols-2 gap-2.5 text-xs">
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"><span className="text-slate-400 block text-[10px]">Full Name</span><strong>Alex Morgan</strong></div>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5"><span className="text-slate-400 block text-[10px]">Phone</span><strong>9840123456</strong></div>
-              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-2.5 py-1.5 col-span-2"><span className="text-slate-400 block text-[10px]">Verified Address &amp; Postal</span><strong>42 Oak Street, Apt 4B · 641402</strong></div>
+            <div className="bg-[#f5f5f7] rounded-2xl p-5 border border-black/[0.05] space-y-2">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071e3]">2 · Autofilled in 15ms</span>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="bg-white rounded-xl px-3 py-2 border border-black/[0.06]"><span className="text-[10px] text-[#86868b] block">Recipient</span><strong>Alex Morgan</strong></div>
+                <div className="bg-white rounded-xl px-3 py-2 border border-black/[0.06]"><span className="text-[10px] text-[#86868b] block">Phone</span><strong>9840123456</strong></div>
+                <div className="bg-white rounded-xl px-3 py-2 border border-black/[0.06] col-span-2"><span className="text-[10px] text-[#86868b] block">Verified Street &amp; Postal</span><strong>42 Oak Street, Apt 4B · 641402</strong></div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Special Features First */}
-      <section id="features" className="py-16 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-xl mx-auto mb-12">
-            <h2 className="text-3xl font-extrabold tracking-tight">Built for Fast Fulfillment</h2>
-            <p className="mt-2 text-sm text-slate-500">Six smart capabilities designed to eliminate manual typing mistakes.</p>
+      {/* Capabilities Grid */}
+      <section id="features" className="py-16 px-5">
+        <div className="max-w-5xl mx-auto">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em]">Built for effortless speed.</h2>
+            <p className="mt-2 text-sm text-[#6e6e73]">Everything works together automatically—zero setup required.</p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {features.map((f) => {
               const Icon = f.icon;
               return (
-                <div key={f.title} className="rounded-2xl border border-slate-200 p-5 hover:border-blue-300 hover:shadow-md transition">
-                  <div className="w-9 h-9 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                <div key={f.title} className="bg-white rounded-[22px] border border-black/[0.07] p-6 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_30px_rgba(0,0,0,0.06)] transition">
+                  <div className="w-9 h-9 rounded-full bg-[#0071e3]/10 text-[#0071e3] flex items-center justify-center mb-4">
                     <Icon className="w-4 h-4" />
                   </div>
-                  <h3 className="font-extrabold text-base text-slate-900">{f.title}</h3>
-                  <p className="mt-1.5 text-xs text-slate-600 leading-relaxed">{f.desc}</p>
+                  <h3 className="font-bold text-base text-[#1d1d1f]">{f.title}</h3>
+                  <p className="mt-1.5 text-xs text-[#6e6e73] leading-relaxed">{f.desc}</p>
                 </div>
               );
             })}
@@ -116,20 +113,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Simple 3-Step Visual Map */}
-      <section id="how-it-works" className="py-14 bg-slate-50 border-y border-slate-200">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6">
-          <h2 className="text-2xl font-extrabold text-center mb-8">How It Works in 30 Seconds</h2>
-          <div className="grid md:grid-cols-3 gap-5 text-center">
+      {/* 3-Step Visual Strip */}
+      <section id="workflow" className="py-14 px-5">
+        <div className="max-w-5xl mx-auto bg-white rounded-[28px] border border-black/[0.07] p-8 sm:p-10 shadow-[0_4px_20px_rgba(0,0,0,0.03)]">
+          <h2 className="text-2xl font-bold tracking-tight text-center mb-8">Three steps. Thirty seconds.</h2>
+          <div className="grid md:grid-cols-3 gap-6 text-center">
             {[
-              { num: '1', title: 'Copy Orders', text: 'Copy DMs, CSV rows, or spreadsheet cells.' },
-              { num: '2', title: 'Click Parse', text: 'DropFill cleans fields & verifies postal codes.' },
-              { num: '3', title: 'Click Autofill', text: 'Fills your carrier or vendor form instantly.' },
+              { n: '1', t: 'Copy Orders', d: 'Copy any chat order, CSV, or sheet row.' },
+              { n: '2', t: 'Parse & Verify', d: 'DropFill cleans fields & checks postal data.' },
+              { n: '3', t: '1-Click Autofill', d: 'Fills your carrier or vendor portal instantly.' },
             ].map((s) => (
-              <div key={s.num} className="bg-white rounded-2xl border border-slate-200 p-6">
-                <div className="w-8 h-8 rounded-full bg-slate-950 text-white font-extrabold text-sm flex items-center justify-center mx-auto mb-3">{s.num}</div>
-                <h3 className="font-extrabold text-base">{s.title}</h3>
-                <p className="mt-1 text-xs text-slate-500">{s.text}</p>
+              <div key={s.n} className="p-4">
+                <div className="w-8 h-8 rounded-full bg-[#1d1d1f] text-white text-xs font-bold flex items-center justify-center mx-auto mb-3">{s.n}</div>
+                <h3 className="font-bold text-sm text-[#1d1d1f]">{s.t}</h3>
+                <p className="mt-1 text-xs text-[#6e6e73]">{s.d}</p>
               </div>
             ))}
           </div>
