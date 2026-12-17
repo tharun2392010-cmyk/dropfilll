@@ -70,7 +70,7 @@ export default function LoginPage() {
 
         <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 p-7 sm:p-8">
           <div className="flex items-center gap-2.5 mb-6">
-            <img src="/boxlogo.png" alt="DropFill" className="w-8 h-8 rounded-lg object-contain [image-rendering:-webkit-optimize-contrast]" />
+            <span className="inline-flex items-center justify-center bg-white rounded-xl p-1 shadow-sm"><img src="/boxlogo.png" alt="DropFill" className="w-8 h-8 rounded-lg object-contain [image-rendering:-webkit-optimize-contrast]" /></span>
             <div>
               <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Welcome back</h1>
               <p className="text-xs text-slate-500">Sign in to access your license key &amp; usage</p>
@@ -145,7 +145,7 @@ export default function LoginPage() {
 
         <div className="mt-5 flex items-center justify-center gap-4 text-[11px] text-slate-400 font-medium">
           <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Encrypted Auth</span>
-          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-blue-400" /> Instant License Key</span>
+          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-[#5ce1e6]" /> Instant License Key</span>
         </div>
       </div>
     </div>

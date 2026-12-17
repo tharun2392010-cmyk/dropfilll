@@ -5,12 +5,12 @@
 html {
   scroll-behavior: smooth;
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", sans-serif;
-  background-color: #f1f5f9;
+  background-color: #f4fafc;
   color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
-  background-color: #f1f5f9;
+  background-color: #f4fafc;
   color: #0f172a;
 }

@@ -23,9 +23,9 @@ export default function UninstallPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-[#f4fafc] text-[#162852] flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-lg">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] mb-6 transition">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-[#162852] mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> Back to DropFill
         </Link>
 
@@ -37,7 +37,7 @@ export default function UninstallPage() {
               className="w-10 h-10 rounded-xl object-contain [image-rendering:-webkit-optimize-contrast] shadow-sm"
             />
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0071e3]">10-Second Feedback</span>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#09b4d2]">10-Second Feedback</span>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Sorry to see you go.</h1>
             </div>
           </div>
@@ -50,7 +50,7 @@ export default function UninstallPage() {
                 Your free account (15 autofills/day) and saved license key remain active anytime you want to come back.
               </p>
               <div className="pt-3">
-                <Link href="/dashboard" className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-xs transition">
+                <Link href="/dashboard" className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#09b4d2] hover:bg-[#089eb8] text-white font-semibold text-xs transition">
                   Reinstall Anytime from Dashboard
                 </Link>
               </div>
@@ -69,12 +69,12 @@ export default function UninstallPage() {
                     onClick={() => setSelected(r.id)}
                     className={`w-full text-left px-4 py-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-between ${
                       selected === r.id
-                        ? 'bg-[#0071e3]/10 border-[#0071e3] text-[#0071e3]'
-                        : 'bg-[#f5f5f7] border-transparent text-[#1d1d1f] hover:bg-[#ebebf0]'
+                        ? 'bg-[#09b4d2]/10 border-[#09b4d2] text-[#09b4d2]'
+                        : 'bg-[#f4fafc] border-transparent text-[#162852] hover:bg-[#ebebf0]'
                     }`}
                   >
                     <span>{r.label}</span>
-                    <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${selected === r.id ? 'border-[#0071e3] bg-[#0071e3]' : 'border-black/20'}`}>
+                    <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${selected === r.id ? 'border-[#09b4d2] bg-[#09b4d2]' : 'border-black/20'}`}>
                       {selected === r.id && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </span>
                   </button>
@@ -93,7 +93,7 @@ export default function UninstallPage() {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder={selected === 'portal' ? 'e.g. app.shiprocket.in or custom portal URL...' : 'Tell us in one short line...'}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#f5f5f7] border border-black/10 text-xs focus:bg-white focus:border-[#0071e3] outline-none"
+                    className="w-full px-4 py-2.5 rounded-xl bg-[#f4fafc] border border-black/10 text-xs focus:bg-white focus:border-[#09b4d2] outline-none"
                   />
                 </div>
               )}
@@ -101,13 +101,13 @@ export default function UninstallPage() {
               <button
                 type="submit"
                 disabled={!selected}
-                className="w-full py-3 px-5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition disabled:opacity-40"
+                className="w-full py-3 px-5 rounded-full bg-[#09b4d2] hover:bg-[#089eb8] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition disabled:opacity-40"
               >
                 <Send className="w-3.5 h-3.5" /> Send Feedback
               </button>
 
               <div className="pt-3 border-t border-black/[0.06] flex items-center justify-center gap-1.5 text-[11px] text-[#86868b]">
-                <HeartHandshake className="w-3.5 h-3.5 text-[#0071e3]" />
+                <HeartHandshake className="w-3.5 h-3.5 text-[#09b4d2]" />
                 <span>Your 15 fills/day free account stays saved if you ever return.</span>
               </div>
             </form>

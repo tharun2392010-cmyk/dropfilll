@@ -23,7 +23,7 @@ export default function AuthNav() {
 
   if (signedIn) {
     return (
-      <Link href="/dashboard" className="text-[13px] font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white px-4 py-1.5 rounded-full transition">
+      <Link href="/dashboard" className="text-[13px] font-semibold bg-[#09b4d2] hover:bg-[#089eb8] text-white px-4 py-1.5 rounded-full transition">
         Open Dashboard →
       </Link>
     );
@@ -34,7 +34,7 @@ export default function AuthNav() {
       <Link href="/login" className="text-[13px] font-medium text-[#424245] hover:text-[#1d1d1f] px-2.5 py-1">
         Sign In
       </Link>
-      <Link href="/signup" className="text-[13px] font-semibold bg-[#0071e3] hover:bg-[#0077ed] text-white px-4 py-1.5 rounded-full transition">
+      <Link href="/signup" className="text-[13px] font-semibold bg-[#09b4d2] hover:bg-[#089eb8] text-white px-4 py-1.5 rounded-full transition">
         Get 3-Day Trial
       </Link>
     </div>

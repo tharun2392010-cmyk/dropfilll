@@ -50,7 +50,7 @@ export default defineContentScript({
       div.textContent = msg;
       Object.assign(div.style, {
         position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-        background: '#1d1d1f', color: '#fff', padding: '10px 16px', borderRadius: '999px',
+        background: '#274488', color: '#fff', padding: '10px 16px', borderRadius: '999px',
         fontSize: '12px', fontWeight: '600', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
         boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'opacity 0.2s ease'
       });
@@ -174,9 +174,9 @@ export default defineContentScript({
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
-      el.style.outline = '2px solid #0071e3';
+      el.style.outline = '2px solid #09b4d2';
       el.dataset.dfFilled = '1';
-      el.style.backgroundColor = '#eff6ff';
+      el.style.backgroundColor = '#e6f8fb';
       setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
 

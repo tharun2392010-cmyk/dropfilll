@@ -67,7 +67,7 @@ function SignUpForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-900 flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-[#274488] text-slate-900 flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-[400px]">
         <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-slate-900 mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> DropFill Home
@@ -75,7 +75,7 @@ function SignUpForm() {
 
         <div className="bg-white rounded-[28px] border border-black/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-8">
           <div className="flex flex-col items-center text-center mb-6">
-            <img src="/boxlogo.png" alt="DropFill" className="w-14 h-14 rounded-2xl mb-3 shadow-sm object-contain [image-rendering:-webkit-optimize-contrast]" />
+            <span className="inline-flex items-center justify-center bg-white rounded-xl p-1 shadow-sm"><img src="/boxlogo.png" alt="DropFill" className="w-14 h-14 rounded-2xl mb-3 shadow-sm object-contain [image-rendering:-webkit-optimize-contrast]" /></span>
             <h1 className="text-2xl font-bold tracking-tight">Create your DropFill ID</h1>
             <p className="text-xs text-[#6e6e73] mt-1">3-day full Core trial · No card needed</p>
           </div>
@@ -90,7 +90,7 @@ function SignUpForm() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full border border-black/15 bg-white hover:bg-[#0b1120] text-slate-900 font-semibold text-sm transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full border border-black/15 bg-white hover:bg-[#274488] text-slate-900 font-semibold text-sm transition disabled:opacity-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -113,7 +113,7 @@ function SignUpForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Work email"
-              className="w-full px-4 py-3 rounded-2xl bg-[#0b1120] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
+              className="w-full px-4 py-3 rounded-2xl bg-[#274488] border border-transparent focus:bg-white focus:border-[#09b4d2] text-sm outline-none transition"
             />
             <input
               type="password"
@@ -122,25 +122,25 @@ function SignUpForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create password (6+ chars)"
-              className="w-full px-4 py-3 rounded-2xl bg-[#0b1120] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
+              className="w-full px-4 py-3 rounded-2xl bg-[#274488] border border-transparent focus:bg-white focus:border-[#09b4d2] text-sm outline-none transition"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-full bg-[#2563eb] hover:bg-[#0077ed] text-white font-semibold text-sm transition disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-full bg-[#09b4d2] hover:bg-[#089eb8] text-white font-semibold text-sm transition disabled:opacity-50"
             >
               {loading ? 'Creating ID...' : 'Create Free Account'}
             </button>
           </form>
 
           <div className="mt-5 pt-4 border-t border-black/[0.06] space-y-1.5 text-[11px] text-[#6e6e73]">
-            <div className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-[#0071e3]" /> 15 autofills/day free forever after trial</div>
-            <div className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-[#0071e3]" /> Instant license key ready in your dashboard</div>
+            <div className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-[#09b4d2]" /> 15 autofills/day free forever after trial</div>
+            <div className="flex items-center gap-1.5"><Check className="w-3.5 h-3.5 text-[#09b4d2]" /> Instant license key ready in your dashboard</div>
           </div>
 
           <p className="mt-5 text-center text-xs text-[#6e6e73]">
             Already have a DropFill ID?{' '}
-            <Link href="/login" className="font-semibold text-[#0071e3] hover:underline">
+            <Link href="/login" className="font-semibold text-[#09b4d2] hover:underline">
               Sign in
             </Link>
           </p>
@@ -152,7 +152,7 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0b1120]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#274488]" />}>
       <SignUpForm />
     </Suspense>
   );
