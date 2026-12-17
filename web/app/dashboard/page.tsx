@@ -26,8 +26,8 @@ export default function DashboardPage() {
         let { data: dbProf } = await supabase.from("profiles").select("id, email, license_key, plan, credits_remaining").eq("id", session.user.id).single();
         if (!dbProf) {
           const hex = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-          const { data: created } = await supabase.from("profiles").insert({ id: session.user.id, email: session.user.email, license_key: "DF-FREE-" + hex, plan: "free", credits_remaining: 15 }).select("id, email, license_key, plan, credits_remaining").single();
-          dbProf = created;
+          const fallbackKey = "DF-FREE-" + hex; const { data: created } = await supabase.from("profiles").upsert({ id: session.user.id, email: session.user.email, license_key: fallbackKey, plan: "free", credits_remaining: 15 }).select("id, email, license_key, plan, credits_remaining").single(); dbProf = created || { id: session.user.id, email: session.user.email, license_key: fallbackKey, plan: "free", credits_remaining: 15 };
+          
         }
         if (dbProf && active) {
           const isCore = ["core", "pro", "team"].includes(dbProf.plan);
