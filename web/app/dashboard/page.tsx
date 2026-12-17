@@ -193,7 +193,7 @@ export default function DashboardPage() {
             <div className="divide-y divide-black/[0.06] text-xs">
               {logs.map((log, i) => (
                 <div key={log.id || i} className="py-3 flex items-center justify-between">
-                  <span className="font-medium text-[#1d1d1f] truncate max-w-xs">{(log.portal || log.portal_name) || 'Web Form'}</span>
+                  <span className="font-medium text-[#1d1d1f] truncate max-w-xs">{((log.portal || log.portal_name) || log.portal_name) || 'Web Form'}</span>
                   <span className="text-[#86868b]">{new Date(log.created_at).toLocaleString()}</span>
                 </div>
               ))}
