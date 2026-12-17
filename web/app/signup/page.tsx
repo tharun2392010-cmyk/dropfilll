@@ -75,7 +75,7 @@ function SignUpForm() {
 
         <div className="bg-white rounded-[28px] border border-black/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-8">
           <div className="flex flex-col items-center text-center mb-6">
-            <img src="/boxlogo.png" alt="DropFill" className="w-10 h-10 rounded-xl mb-3 shadow-sm object-contain [image-rendering:-webkit-optimize-contrast]" />
+            <img src="/boxlogo.png" alt="DropFill" className="w-14 h-14 rounded-2xl mb-3 shadow-sm object-contain [image-rendering:-webkit-optimize-contrast]" />
             <h1 className="text-2xl font-bold tracking-tight">Create your DropFill ID</h1>
             <p className="text-xs text-[#6e6e73] mt-1">3-day full Core trial · No card needed</p>
           </div>

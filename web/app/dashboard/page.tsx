@@ -66,8 +66,8 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-[#f1f5f9] text-[#0f172a]">
       <header className="sticky top-0 z-50 bg-[#0b1120] border-b border-slate-800 text-white">
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5 font-extrabold text-lg tracking-tight">
-            <img src="/boxlogo.png" alt="DropFill" className="w-7 h-7 rounded-lg object-contain" />
+          <Link href="/" className="flex items-center gap-3 font-black text-xl sm:text-2xl tracking-wide">
+            <img src="/boxlogo.png" alt="DropFill" className="w-9 h-9 rounded-xl object-contain shadow-sm" />
             <span>DropFill</span>
             <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30">Workspace</span>
           </Link>

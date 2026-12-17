@@ -141,7 +141,7 @@ export default function App() {
   return (
     <div className="container">
       <div className="header">
-        <div className="title"><img src="/icon/48.png" alt="DropFill" style={{ width: 20, height: 20 }} /><span>DropFill</span></div>
+        <div className="title"><img src="/icon/48.png" alt="DropFill" style={{ width: 28, height: 28, borderRadius: 6 }} /><span>DropFill</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className="badge">
             {isPro ? 'CORE' : trialDaysLeft > 0 ? `3D TRIAL · ${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 free`}

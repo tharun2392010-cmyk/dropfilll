@@ -14,7 +14,7 @@ body {
   background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(16px);
   border: 1px solid rgba(0, 0, 0, 0.08); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
 }
-.title { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #1d1d1f; }
+.title { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; letter-spacing: 0.01em; color: #1d1d1f; }
 .badge {
   font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
   background: rgba(0, 113, 227, 0.1); color: #0071e3;
