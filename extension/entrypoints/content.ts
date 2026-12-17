@@ -35,10 +35,12 @@ export default defineContentScript({
 
     let lastActiveOrder: Record<string, string> = {};
     let learnedMap: Record<string, string> = {};
+    let learnedValues: Record<string, string> = {};
+    const valKey = `df_vals_${window.location.hostname}`;
     let undoSnapshot: Array<{ el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement; prevVal: string; prevChecked?: boolean }> = [];
     const hostKey = `df_learned_${window.location.hostname}`;
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      chrome.storage.local.get([hostKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; });
+      chrome.storage.local.get([hostKey, valKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; if (res[valKey]) learnedValues = res[valKey]; });
     }
     function showToast(msg: string) {
       const existing = document.getElementById('df-toast');
@@ -58,18 +60,24 @@ export default defineContentScript({
 
     document.addEventListener('change', (e) => {
       const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (!target || !('value' in target) || !Object.keys(lastActiveOrder).length) return;
-      const typed = String(target.value || '').trim().toLowerCase();
-      if (typed.length < 3) return;
+      if (!target || !('value' in target) || target.dataset.dfFilled === "1") return;
+      const rawVal = String(target.value || '').trim();
+      const typed = rawVal.toLowerCase();
+      if (typed.length < 2) return;
       const sig = getFieldLabel(target);
-      if (!sig || learnedMap[sig]) return;
+      if (!sig) return;
+      let matchedOrderKey = "";
       for (const [ck, ov] of Object.entries(lastActiveOrder)) {
-        if (ov && ov.toLowerCase() === typed) {
-          learnedMap[sig] = ck;
-          chrome.storage?.local?.set({ [hostKey]: learnedMap });
-          showToast(`✓ DropFill learned "${sig.slice(0, 22)}" → ${ck}`);
-          break;
-        }
+        if (ov && ov.toLowerCase() === typed) { matchedOrderKey = ck; break; }
+      }
+      if (matchedOrderKey) {
+        learnedMap[sig] = matchedOrderKey;
+        chrome.storage?.local?.set({ [hostKey]: learnedMap });
+        showToast(`✓ Learned field "${sig.slice(0, 20)}" → ${matchedOrderKey}`);
+      } else if (Object.keys(lastActiveOrder).length > 0) {
+        learnedValues[sig] = rawVal;
+        chrome.storage?.local?.set({ [valKey]: learnedValues });
+        showToast(`✓ Saved default "${rawVal.slice(0, 18)}" for "${sig.slice(0, 18)}"`);
       }
     }, true);
 
@@ -167,6 +175,7 @@ export default defineContentScript({
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
       el.style.outline = '2px solid #0071e3';
+      el.dataset.dfFilled = '1';
       el.style.backgroundColor = '#eff6ff';
       setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
@@ -293,6 +302,9 @@ export default defineContentScript({
         if (bestKey && bestScore >= 48 && data[bestKey]) {
           setNativeValue(el, data[bestKey]);
           usedKeys.add(bestKey);
+          filled++;
+        } else if (labels[i] && learnedValues[labels[i]] && !el.value) {
+          setNativeValue(el, learnedValues[labels[i]]);
           filled++;
         }
       });

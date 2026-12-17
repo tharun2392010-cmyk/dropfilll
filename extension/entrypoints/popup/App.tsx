@@ -24,7 +24,13 @@ export default function App() {
   useEffect(() => {
     chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount', 'syncDate', 'installedAt'], (r) => {
       if (r.orders?.length) { setOrders(r.orders); setHeaders(r.headers || []); setCurrentIndex(r.currentIndex || 0); setMapping(r.mapping || {}); }
-      if (r.licenseKey) setLicenseKey(r.licenseKey);
+      if (r.licenseKey) {
+        setLicenseKey(r.licenseKey);
+        fetch(`${SITE}/api/verify-license`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ licenseKey: r.licenseKey, deviceId: "DEV-" + r.licenseKey.slice(-8) }) })
+          .then(res => res.json())
+          .then(d => { if (d.valid) { setIsPro(!!d.isCore); setTrialDaysLeft(Number(d.trialDaysLeft ?? 0)); chrome.storage.local.set({ isPro: !!d.isCore }); } })
+          .catch(() => {});
+      }
       if (r.isPro) setIsPro(true);
 
       let installedAt = r.installedAt;
