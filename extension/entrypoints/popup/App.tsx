@@ -153,6 +153,34 @@ export default function App() {
     }
   };
 
+  const handleInstantFreeStart = async () => {
+    setIsLoading(true);
+    try {
+      const devId = await getOrCreateDeviceId();
+      const raw = devId.replace(/[^A-Za-z0-9]/g, "").toUpperCase().padEnd(20, "X").slice(0, 20);
+      const guestKey = "DF-FREE-" + raw;
+      setLicenseKey(guestKey);
+      setIsActivated(true);
+      setIsPro(false);
+      if (typeof chrome !== "undefined" && chrome.storage?.local) {
+        chrome.storage.local.set({ licenseKey: guestKey, isPro: false, isActivated: true });
+      }
+      setStatus({ message: "✓ Free Starter active (15 fills/day)!", type: "success" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleUndoFill = async () => {
+    if (typeof chrome === "undefined" || !chrome.tabs) return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    const res: any = await chrome.tabs.sendMessage(tab.id, { action: "UNDO_FILL" }).catch(() => null);
+    if (res?.restoredCount) {
+      setStatus({ message: "↺ Restored " + res.restoredCount + " field(s).", type: "info" });
+    }
+  };
+
   const handleActivateLicense = async () => {
     const cleanKey = licenseKey.trim();
     if (!cleanKey) {

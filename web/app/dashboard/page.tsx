@@ -21,7 +21,7 @@ export default function DashboardPage() {
           if (active) { setProfile(getMockProfile()); setLogs(getMockLogs()); }
           return;
         }
-        const { data: { session } } = await supabase.auth.getSession();
+        let { data: { session } } = await supabase.auth.getSession(); if (!session?.user) { await new Promise(r => setTimeout(r, 450)); session = (await supabase.auth.getSession()).data.session; }
         if (!session?.user) { router.push("/login"); return; }
         const res = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + session.access_token }, body: JSON.stringify({ email: session.user.email, userId: session.user.id }) }); const json = await res.json(); const dbProf = json.profile; if (dbProf && active) {
           const isCore = ["core", "pro", "team"].includes(dbProf.plan);
@@ -44,6 +44,7 @@ export default function DashboardPage() {
     setFlag(true); setTimeout(() => setFlag(false), 2000);
   };
 
+  const handleExportCSV = () => { if (!logs.length) return; const csv = ["Date,Portal,Status", ...logs.map(l => [new Date(l.created_at).toISOString(), l.portal || l.portal_name || "Web Form", "Filled"].join(","))].join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "dropfill-activity.csv"; a.click(); };
   if (loading) return <div className="min-h-screen bg-[#f5f5f7] flex items-center justify-center text-[#6e6e73] text-sm">Loading workspace...</div>;
   const isCore = profile?.plan === "pro";
   const fullKey = profile?.license_key || profile?.licenseKey || "DF-LOADING...";
@@ -90,7 +91,7 @@ export default function DashboardPage() {
           </div>
         </div>
         <div className="bg-white rounded-[24px] border border-black/[0.07] p-6 shadow-sm">
-          <div className="flex items-center gap-2 text-sm font-bold mb-4"><Activity className="w-4 h-4 text-[#0071e3]" /> Recent Activity</div>
+          <div className="flex items-center gap-2 text-sm font-bold mb-4"><Activity className="w-4 h-4 text-[#0071e3]" /> Recent Activity {logs.length > 0 && <button onClick={handleExportCSV} className="ml-auto px-3 py-1 rounded-full bg-[#f5f5f7] text-xs font-semibold">Export CSV</button>}</div>
           {logs.length === 0 ? <div className="text-center py-8 text-xs text-[#6e6e73]"><CheckCircle2 className="w-6 h-6 text-[#86868b] mx-auto mb-2" />No autofills recorded yet.</div> : (
             <div className="divide-y divide-black/[0.06] text-xs">{logs.map((log, i) => (<div key={log.id || i} className="py-3 flex items-center justify-between"><span className="font-medium truncate max-w-xs">{log.portal || log.portal_name || "Web Form"}</span><span className="text-[#86868b]">{new Date(log.created_at).toLocaleString()}</span></div>))}</div>
           )}
