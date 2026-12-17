@@ -93,7 +93,7 @@ export default function App() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) { setStatus({ message: 'No active tab found.', type: 'error' }); return; }
 
-    const isSandbox = (tab.url || '').includes('/playground') || (tab.url || '').includes('localhost');
+    const isSandbox = (tab.url || '').includes('/dashboard') || (tab.url || '').includes('localhost');
     const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox;
     if (!hasUnlimited && syncCount >= FREE_LIMIT) {
       setStatus({ message: '15/15 guest fills used. Sign up free to unlock 3-Day Unlimited Trial!', type: 'error' });

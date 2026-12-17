@@ -67,9 +67,9 @@ function SignUpForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f5f7] text-[#1d1d1f] flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-[#0b1120] text-slate-900 flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-[400px]">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-[#1d1d1f] mb-6 transition">
+        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-slate-900 mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> DropFill Home
         </Link>
 
@@ -90,7 +90,7 @@ function SignUpForm() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full border border-black/15 bg-white hover:bg-[#f5f5f7] text-[#1d1d1f] font-semibold text-sm transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-full border border-black/15 bg-white hover:bg-[#0b1120] text-slate-900 font-semibold text-sm transition disabled:opacity-50"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.79-.07-1.54-.19-2.27h-11.3v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
@@ -113,7 +113,7 @@ function SignUpForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Work email"
-              className="w-full px-4 py-3 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
+              className="w-full px-4 py-3 rounded-2xl bg-[#0b1120] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
             />
             <input
               type="password"
@@ -122,12 +122,12 @@ function SignUpForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Create password (6+ chars)"
-              className="w-full px-4 py-3 rounded-2xl bg-[#f5f5f7] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
+              className="w-full px-4 py-3 rounded-2xl bg-[#0b1120] border border-transparent focus:bg-white focus:border-[#0071e3] text-sm outline-none transition"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-sm transition disabled:opacity-50"
+              className="w-full py-3 px-4 rounded-full bg-[#2563eb] hover:bg-[#0077ed] text-white font-semibold text-sm transition disabled:opacity-50"
             >
               {loading ? 'Creating ID...' : 'Create Free Account'}
             </button>
@@ -152,7 +152,7 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f5f5f7]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0b1120]" />}>
       <SignUpForm />
     </Suspense>
   );
