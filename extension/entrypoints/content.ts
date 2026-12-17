@@ -27,16 +27,15 @@ export default defineContentScript({
     };
 
     const STATE_CODES: Record<string, string[]> = {
-      'tamil nadu': ['tn', 'tamilnadu'], 'karnataka': ['ka'], 'maharashtra': ['mh'],
-      'delhi': ['dl', 'new delhi'], 'kerala': ['kl'], 'telangana': ['ts', 'tg'],
-      'andhra pradesh': ['ap'], 'gujarat': ['gj'], 'rajasthan': ['rj'],
-      'uttar pradesh': ['up'], 'west bengal': ['wb'], 'punjab': ['pb'], 'haryana': ['hr'],
+      'tamil nadu': ['tn', 'tamilnadu', '33'], 'karnataka': ['ka', '29'], 'maharashtra': ['mh', '27'],
+      'delhi': ['dl', 'new delhi', '07'], 'kerala': ['kl', '32'], 'telangana': ['ts', 'tg', '36'],
+      'andhra pradesh': ['ap', '37'], 'gujarat': ['gj', '24'], 'rajasthan': ['rj', '08'],
+      'uttar pradesh': ['up', '09'], 'west bengal': ['wb', '19'], 'punjab': ['pb', '03'], 'haryana': ['hr', '06'],
     };
 
     let lastActiveOrder: Record<string, string> = {};
     let learnedMap: Record<string, string> = {};
     const hostKey = `df_learned_${window.location.hostname}`;
-
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
       chrome.storage.local.get([hostKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; });
     }
@@ -48,10 +47,10 @@ export default defineContentScript({
       if (typed.length < 3) return;
       const sig = getFieldLabel(target);
       if (!sig || learnedMap[sig]) return;
-      for (const [canonicalKey, orderVal] of Object.entries(lastActiveOrder)) {
-        if (orderVal && orderVal.toLowerCase() === typed) {
-          learnedMap[sig] = canonicalKey;
-          if (typeof chrome !== "undefined" && chrome.storage?.local) chrome.storage.local.set({ [hostKey]: learnedMap });
+      for (const [ck, ov] of Object.entries(lastActiveOrder)) {
+        if (ov && ov.toLowerCase() === typed) {
+          learnedMap[sig] = ck;
+          chrome.storage?.local?.set({ [hostKey]: learnedMap });
           break;
         }
       }
@@ -59,20 +58,52 @@ export default defineContentScript({
 
     const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
 
+    function isVisible(el: HTMLElement): boolean {
+      const style = window.getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && el.offsetParent !== null;
+    }
+
+    function isPickupOrSenderSection(el: HTMLElement): boolean {
+      let cur: HTMLElement | null = el.parentElement;
+      for (let depth = 0; cur && depth < 6; depth++, cur = cur.parentElement) {
+        const heading = cur.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > legend, :scope > .card-header, :scope > [class*="title"], :scope > [class*="header"]');
+        if (heading?.textContent) {
+          const ht = norm(heading.textContent);
+          if (/\b(pickup|sender|origin|from address|warehouse|return address|seller details|shipper)\b/.test(ht) &&
+              !/\b(buyer|receiver|consignee|customer|delivery|destination|drop|shipping to|to address)\b/.test(ht)) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
     function getFieldLabel(el: HTMLElement): string {
       const parts: string[] = [];
-      for (const a of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid']) {
+      for (const a of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid', 'autocomplete']) {
         const v = el.getAttribute(a); if (v) parts.push(v);
       }
       if (el.id) { try { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l?.textContent) parts.push(l.textContent); } catch {} }
       const pLbl = el.closest('label'); if (pLbl?.textContent) parts.push(pLbl.textContent);
       const prev = el.previousElementSibling; if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
-      const wrap = el.closest('div, td, li, fieldset');
+      const wrap = el.closest('div, td, li, fieldset, .form-group, .MuiFormControl-root');
       if (wrap) {
         const near = wrap.querySelector('label, span, legend, th');
         if (near && near !== el && (near.textContent || '').length < 60) parts.push(near.textContent || '');
       }
       return norm(parts.join(' '));
+    }
+
+    function inferByAttributes(el: HTMLElement, label: string): string {
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      const maxLen = (el as HTMLInputElement).maxLength;
+      const inputMode = (el.getAttribute('inputmode') || '').toLowerCase();
+      if (type === 'email') return 'email';
+      if (type === 'tel') return 'phone';
+      if (maxLen === 6 && (inputMode === 'numeric' || type === 'number' || !label)) return 'pincode';
+      if (maxLen === 10 && (inputMode === 'tel' || inputMode === 'numeric')) return 'phone';
+      if (el instanceof HTMLTextAreaElement && !label) return 'address';
+      return '';
     }
     function scoreMatch(label: string, keywords: string[]): number {
       let best = 0;
@@ -99,25 +130,28 @@ export default defineContentScript({
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
         let finalVal = val;
         if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ""))) finalVal = val.replace(/\D/g, "").slice(-10);
+        if (el instanceof HTMLInputElement && el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ""))) finalVal = val.replace(/\D/g, "").slice(0, 6);
         if (setter) setter.call(el, finalVal); else el.value = finalVal;
-        if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(val);
+        if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(finalVal);
       }
       el.dispatchEvent(new Event('focus', { bubbles: true }));
       el.dispatchEvent(new Event('input', { bubbles: true }));
-      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: "Enter" }));
+      el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }));
+      el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }));
       el.dispatchEvent(new Event('change', { bubbles: true }));
-      if (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete")) {
+      if (el.getAttribute("role") === "combobox" || el.getAttribute("aria-autocomplete") || el.closest('[class*="select"], [class*="Select"]')) {
         setTimeout(() => {
-          const opt = document.querySelector('[role="option"], .MuiAutocomplete-option, [class*="option"]') as HTMLElement | null;
-          if (opt && opt.textContent?.toLowerCase().includes(val.toLowerCase())) opt.click();
-        }, 180);
+          const opts = Array.from(document.querySelectorAll('[role="option"], .MuiAutocomplete-option, [class*="option"], [class*="menu"] div')) as HTMLElement[];
+          const match = opts.find(o => o.textContent && o.textContent.toLowerCase().includes(val.toLowerCase()) && o.textContent.length < 60);
+          if (match) match.click();
+        }, 120);
       }
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = "outline 0.2s ease, background-color 0.3s ease";
-      el.style.outline = "2px solid #2563eb";
-      el.style.backgroundColor = "#eff6ff";
-      setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1600);
+      el.style.outline = "2px solid #16a34a";
+      el.style.backgroundColor = "#f0fdf4";
+      setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
 
     function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
@@ -146,23 +180,35 @@ export default defineContentScript({
       function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
         const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
         root.querySelectorAll("*").forEach((node) => {
-          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) found.push(node as any);
+          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
+            if (isVisible(node as HTMLElement)) found.push(node as any);
+          }
           if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
           if (node.tagName === "IFRAME") { try { const doc = (node as HTMLIFrameElement).contentDocument; if (doc) found.push(...collectDeepInputs(doc)); } catch {} }
         });
         return found;
       }
 
-      const inputs = collectDeepInputs(document);
+      const inputs = collectDeepInputs(document).filter(el => !isPickupOrSenderSection(el));
       const labels = inputs.map(getFieldLabel);
-      if (!labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72) && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
-      if (!labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72) && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
+      const hasAddr2 = labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72);
+      const hasLandmark = labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72);
+      const hasCity = labels.some(l => scoreMatch(l, SYNONYMS.city) >= 65);
+      const hasPin = labels.some(l => scoreMatch(l, SYNONYMS.pincode) >= 60);
+
+      if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
+      if (!hasLandmark && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
+      if (!hasCity && !hasPin && (data.city || data.state || data.pincode)) {
+        data.address = [data.address, data.city, data.state, data.pincode].filter(Boolean).join(', ');
+      }
 
       let filled = 0;
+      const usedKeys = new Set<string>();
       const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => (scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1) - (scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1));
+
       orderedIndices.forEach((i) => {
         const el = inputs[i];
-        if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
+        if (el.disabled || ('readOnly' in el && el.readOnly)) return;
         if (el instanceof HTMLInputElement && el.type === 'radio') {
           const mode = (data.paymentMode || 'COD').toLowerCase();
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
@@ -173,14 +219,22 @@ export default defineContentScript({
         }
         let bestKey = learnedMap[labels[i]] || '';
         let bestScore = bestKey && data[bestKey] ? 100 : 0;
-        if (!bestScore) {
+        if (!bestScore && labels[i]) {
           for (const [ck, kws] of Object.entries(SYNONYMS)) {
-            if (!data[ck]) continue;
+            if (!data[ck] || usedKeys.has(ck)) continue;
             const s = scoreMatch(labels[i], kws);
             if (s > bestScore) { bestScore = s; bestKey = ck; }
           }
         }
-        if (bestKey && bestScore >= 48 && data[bestKey]) { setNativeValue(el, data[bestKey]); filled++; }
+        if (!bestScore) {
+          const attrKey = inferByAttributes(el, labels[i]);
+          if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
+        }
+        if (bestKey && bestScore >= 48 && data[bestKey]) {
+          setNativeValue(el, data[bestKey]);
+          usedKeys.add(bestKey);
+          filled++;
+        }
       });
 
       if (data.pincode && (data.city || data.state)) {
@@ -190,7 +244,7 @@ export default defineContentScript({
             if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city);
             if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) setNativeValue(el, data.state);
           });
-        }, 380);
+        }, 250);
       }
       return filled;
     }
