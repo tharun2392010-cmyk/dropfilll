@@ -15,30 +15,75 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
     async function loadData() {
       try {
         if (isMockMode) {
-          const p = getMockProfile();
-          const l = getMockLogs();
-          setProfile(p);
-          setLogs(l);
-        } else {
-          const { data: { user } } = await supabase.auth.getUser();
-          if (!user) {
-            router.push('/login');
-            return;
-          }
-          const p = getMockProfile(user.email || 'user@example.com');
-          setProfile(p);
+          if (!active) return;
+          setProfile(getMockProfile());
           setLogs(getMockLogs());
+          return;
+        }
+        const { data: { session } } = await supabase.auth.getSession();
+        const user = session?.user;
+        if (!user) {
+          router.push('/login');
+          return;
+        }
+        let { data: dbProf } = await supabase
+          .from('profiles')
+          .select('id, email, license_key, plan, credits_remaining')
+          .eq('id', user.id)
+          .single();
+
+        if (!dbProf) {
+          const arr = new Uint8Array(12);
+          crypto.getRandomValues(arr);
+          const hex = Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+          const newKey = `DF-FREE-${hex}`;
+          const { data: created } = await supabase
+            .from('profiles')
+            .insert({ id: user.id, email: user.email, license_key: newKey, plan: 'free', credits_remaining: 15 })
+            .select('id, email, license_key, plan, credits_remaining')
+            .single();
+          dbProf = created;
+        }
+
+        if (dbProf && active) {
+          setProfile({
+            id: dbProf.id,
+            email: dbProf.email || user.email || '',
+            licenseKey: dbProf.license_key,
+            plan: (dbProf.plan === 'core' || dbProf.plan === 'pro') ? 'pro' : 'free',
+            creditsRemaining: dbProf.credits_remaining ?? 15,
+          });
+        }
+
+        const { data: dbLogs } = await supabase
+          .from('sync_logs')
+          .select('id, user_id, portal, status, created_at')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false })
+          .limit(20);
+
+        if (dbLogs && active) {
+          setLogs(dbLogs.map((l: any) => ({
+            id: l.id,
+            userId: l.user_id,
+            orderId: l.id.slice(0, 8).toUpperCase(),
+            portalUrl: l.portal || 'web-form',
+            status: l.status === 'failed' ? 'failed' : 'success',
+            timestamp: l.created_at,
+          })));
         }
       } catch (err) {
         console.error('Error loading dashboard:', err);
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     }
     loadData();
+    return () => { active = false; };
   }, [router]);
 
   const handleCopyKey = () => {

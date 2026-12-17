@@ -1,1 +1,3 @@
-// Component code for pricing section with INR/USD support
+export default function PricingSection() {
+  return null;
+}

@@ -38,9 +38,7 @@ export default defineContentScript({
     const hostKey = `df_learned_${window.location.hostname}`;
 
     if (typeof chrome !== "undefined" && chrome.storage?.local) {
-      chrome.storage.local.get([hostKey], (res) => {
-        if (res[hostKey]) learnedMap = res[hostKey];
-      });
+      chrome.storage.local.get([hostKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; });
     }
 
     document.addEventListener("change", (e) => {
@@ -53,9 +51,7 @@ export default defineContentScript({
       for (const [canonicalKey, orderVal] of Object.entries(lastActiveOrder)) {
         if (orderVal && orderVal.toLowerCase() === typed) {
           learnedMap[sig] = canonicalKey;
-          if (typeof chrome !== "undefined" && chrome.storage?.local) {
-            chrome.storage.local.set({ [hostKey]: learnedMap });
-          }
+          if (typeof chrome !== "undefined" && chrome.storage?.local) chrome.storage.local.set({ [hostKey]: learnedMap });
           break;
         }
       }
@@ -68,9 +64,7 @@ export default defineContentScript({
       for (const a of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid']) {
         const v = el.getAttribute(a); if (v) parts.push(v);
       }
-      if (el.id) {
-        try { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l?.textContent) parts.push(l.textContent); } catch {}
-      }
+      if (el.id) { try { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l?.textContent) parts.push(l.textContent); } catch {} }
       const pLbl = el.closest('label'); if (pLbl?.textContent) parts.push(pLbl.textContent);
       const prev = el.previousElementSibling; if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
       const wrap = el.closest('div, td, li, fieldset');
@@ -80,7 +74,6 @@ export default defineContentScript({
       }
       return norm(parts.join(' '));
     }
-
     function scoreMatch(label: string, keywords: string[]): number {
       let best = 0;
       const tokens = label.split(' ').filter(t => t.length >= 2);
@@ -105,9 +98,7 @@ export default defineContentScript({
         const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
         let finalVal = val;
-        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ""))) {
-          finalVal = val.replace(/\D/g, "").slice(-10);
-        }
+        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ""))) finalVal = val.replace(/\D/g, "").slice(-10);
         if (setter) setter.call(el, finalVal); else el.value = finalVal;
         if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(val);
       }
@@ -122,8 +113,7 @@ export default defineContentScript({
         }, 180);
       }
       el.dispatchEvent(new Event('blur', { bubbles: true }));
-      const prevOutline = el.style.outline;
-      const prevBg = el.style.backgroundColor;
+      const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = "outline 0.2s ease, background-color 0.3s ease";
       el.style.outline = "2px solid #2563eb";
       el.style.backgroundColor = "#eff6ff";
@@ -144,47 +134,32 @@ export default defineContentScript({
         if (k === "__proto__" || k === "constructor" || k === "prototype") continue;
         if (v === undefined || v === null || sanitize(v) === "") continue;
         if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
-        lastActiveOrder = { ...data };
-        let bestKey = learnedMap[labels[i]] || '';
-        let bestScore = bestKey && data[bestKey] ? 100 : 0;
-        if (!bestScore) {
-          for (const [ck, kws] of Object.entries(SYNONYMS)) {
+        let bestKey = '', bestScore = 0;
+        for (const [ck, kws] of Object.entries(SYNONYMS)) {
           const s = scoreMatch(norm(k), kws);
           if (s > bestScore) { bestScore = s; bestKey = ck; }
-          }
         }
-        if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = String(v).trim();
+        if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
       }
+      lastActiveOrder = { ...data };
 
       function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
         const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
         root.querySelectorAll("*").forEach((node) => {
-          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
-            found.push(node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement);
-          }
-          if ((node as HTMLElement).shadowRoot) {
-            found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
-          }
-          if (node.tagName === "IFRAME") {
-            try {
-              const doc = (node as HTMLIFrameElement).contentDocument;
-              if (doc) found.push(...collectDeepInputs(doc));
-            } catch {}
-          }
+          if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) found.push(node as any);
+          if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
+          if (node.tagName === "IFRAME") { try { const doc = (node as HTMLIFrameElement).contentDocument; if (doc) found.push(...collectDeepInputs(doc)); } catch {} }
         });
         return found;
       }
+
       const inputs = collectDeepInputs(document);
       const labels = inputs.map(getFieldLabel);
       if (!labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72) && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
       if (!labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72) && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
 
       let filled = 0;
-      const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => {
-        const aPin = scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1;
-        const bPin = scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1;
-        return aPin - bPin;
-      });
+      const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => (scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1) - (scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1));
       orderedIndices.forEach((i) => {
         const el = inputs[i];
         if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
@@ -196,25 +171,24 @@ export default defineContentScript({
           }
           return;
         }
-        let bestKey = '', bestScore = 0;
-        for (const [ck, kws] of Object.entries(SYNONYMS)) {
-          if (!data[ck]) continue;
-          const s = scoreMatch(labels[i], kws);
-          if (s > bestScore) { bestScore = s; bestKey = ck; }
+        let bestKey = learnedMap[labels[i]] || '';
+        let bestScore = bestKey && data[bestKey] ? 100 : 0;
+        if (!bestScore) {
+          for (const [ck, kws] of Object.entries(SYNONYMS)) {
+            if (!data[ck]) continue;
+            const s = scoreMatch(labels[i], kws);
+            if (s > bestScore) { bestScore = s; bestKey = ck; }
+          }
         }
-        if (bestKey && bestScore >= 48) { setNativeValue(el, data[bestKey]); filled++; }
+        if (bestKey && bestScore >= 48 && data[bestKey]) { setNativeValue(el, data[bestKey]); filled++; }
       });
-      // Stage 2 Cascade: Re-apply City & State after 380ms in case Pincode lookup overwrote or unlocked them
+
       if (data.pincode && (data.city || data.state)) {
         setTimeout(() => {
           inputs.forEach((el, i) => {
             if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
-            if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) {
-              setNativeValue(el, data.city);
-            }
-            if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) {
-              setNativeValue(el, data.state);
-            }
+            if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city);
+            if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) setNativeValue(el, data.state);
           });
         }, 380);
       }

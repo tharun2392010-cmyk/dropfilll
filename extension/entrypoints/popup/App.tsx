@@ -326,7 +326,7 @@ export default function App() {
       if (!response || response.filledCount === undefined) {
         const injectionResults = await chrome.scripting.executeScript({
           target: { tabId: tab.id },
-          func: (row, map, defs) => {
+          func: (row: any, map: any, defs: any) => {
             // Fallback inline execution if content script didn't respond
             function getFieldContextText(el: HTMLElement): string {
               const inputEl = el as HTMLInputElement;
@@ -408,7 +408,7 @@ export default function App() {
                 const val = augmentedRow[orderHeader] || (category === 'weight' ? augmentedRow['weight'] : '') || (category === 'paymentMode' ? augmentedRow['paymentMode'] : '');
                 if (!val || !String(val).trim()) continue;
 
-                const cleanCat = category.toLowerCase().trim();
+                const cleanCat = String(category).toLowerCase().trim();
                 const cleanHeader = orderHeader.toLowerCase().trim();
                 const keywords = [cleanCat, cleanHeader];
 
@@ -637,7 +637,7 @@ export default function App() {
           <div className="card" style={{ padding: '8px', marginBottom: '8px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div style={{ fontSize: '12px', color: '#059669', fontWeight: 600 }}>
-                ◆ Core Active ({licenseKey})
+                {hasCoreAccess ? `◆ Core Active (${licenseKey})` : `● Starter Active (${licenseKey})`}
               </div>
               <button
                 className="btn btn-secondary btn-sm"
@@ -737,6 +737,7 @@ export default function App() {
 
           <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
             
+            <textarea rows={3} value={manualText} onChange={(e) => setManualText(e.target.value)} placeholder="Paste WhatsApp DM, CSV, or Sheets rows here..." style={{ width: "100%", padding: "7px", fontSize: "11.5px", border: "1px solid #cbd5e1", borderRadius: "8px" }} />
             <button className="btn btn-primary" onClick={handleLoadFromClipboard} disabled={isLoading}>
               {isLoading ? 'Parsing...' : 'Load Orders'}
             </button>
@@ -781,6 +782,10 @@ export default function App() {
                     </div>
                   ))
                 )}
+                <div style={{ borderTop: "1px solid #e2e8f0", paddingTop: "8px", marginTop: "8px", display: "flex", flexDirection: "column", gap: "6px" }}>
+                  <input type="text" value={trackingDetails} onChange={(e) => setTrackingDetails(e.target.value)} placeholder="Optional AWB / Tracking link..." style={{ width: "100%", padding: "5px 8px", fontSize: "11px", border: "1px solid #cbd5e1", borderRadius: "6px" }} />
+                  <button className="btn btn-secondary btn-sm" style={{ width: "100%", padding: "7px" }} onClick={handleCopyWhatsApp}>Copy WhatsApp Confirmation</button>
+                </div>
               </div>
             ) : (
               <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', padding: '10px 0' }}>

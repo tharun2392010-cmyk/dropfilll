@@ -5,10 +5,10 @@
   "/apple-icon.png/route": "app/apple-icon.png/route.js",
   "/dashboard/page": "app/dashboard/page.js",
   "/demo/page": "app/demo/page.js",
-  "/icon.png/route": "app/icon.png/route.js",
   "/icon.svg/route": "app/icon.svg/route.js",
+  "/page": "app/page.js",
   "/login/page": "app/login/page.js",
   "/privacy/page": "app/privacy/page.js",
   "/signup/page": "app/signup/page.js",
-  "/page": "app/page.js"
+  "/icon.png/route": "app/icon.png/route.js"
 }
