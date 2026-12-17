@@ -23,13 +23,7 @@ export default function DashboardPage() {
         }
         const { data: { session } } = await supabase.auth.getSession();
         if (!session?.user) { router.push("/login"); return; }
-        let { data: dbProf } = await supabase.from("profiles").select("id, email, license_key, plan, credits_remaining").eq("id", session.user.id).single();
-        if (!dbProf) {
-          const hex = Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
-          const fallbackKey = "DF-FREE-" + hex; const { data: created } = await supabase.from("profiles").upsert({ id: session.user.id, email: session.user.email, license_key: fallbackKey, plan: "free", credits_remaining: 15 }).select("id, email, license_key, plan, credits_remaining").single(); dbProf = created || { id: session.user.id, email: session.user.email, license_key: fallbackKey, plan: "free", credits_remaining: 15 };
-          
-        }
-        if (dbProf && active) {
+        const res = await fetch("/api/profile", { method: "POST", headers: { Authorization: "Bearer " + session.access_token } }); const json = await res.json(); const dbProf = json.profile; if (dbProf && active) {
           const isCore = ["core", "pro", "team"].includes(dbProf.plan);
           setProfile({ id: dbProf.id, email: dbProf.email || session.user.email || "", license_key: dbProf.license_key, plan: isCore ? "pro" : "free", syncs_used: isCore ? 0 : Math.max(0, 15 - (dbProf.credits_remaining ?? 15)), sync_limit: isCore ? 999999 : 15 });
         }
