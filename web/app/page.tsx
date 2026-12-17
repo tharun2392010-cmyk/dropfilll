@@ -89,6 +89,9 @@ export default function HomePage() {
         </div>
       </section>
 
+      
+      <section className="px-5 pb-12"><div className="max-w-5xl mx-auto bg-white rounded-[28px] border border-black/[0.08] p-6 sm:p-8 shadow-sm"><div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5 border-b border-black/[0.06]"><div><span className="text-[11px] font-bold uppercase tracking-wider text-[#0071e3]">Easy Setup · No Tech Skills Needed</span><h2 className="text-lg sm:text-xl font-bold tracking-tight">Install in 30 Seconds After Downloading</h2></div><Link href="/playground" className="text-xs font-semibold text-[#0071e3] hover:underline">Open Unlimited Test Lab →</Link></div><div className="grid sm:grid-cols-3 gap-4 pt-5 text-xs"><div className="bg-[#f5f5f7] rounded-2xl p-4"><div className="font-bold text-[#1d1d1f] mb-1">1. Extract the ZIP</div><p className="text-[#6e6e73] leading-relaxed">Right-click <strong>DropFill-Extension.zip</strong> in Downloads and click <strong>Extract</strong>.</p></div><div className="bg-[#f5f5f7] rounded-2xl p-4"><div className="font-bold text-[#1d1d1f] mb-1">2. Open chrome://extensions</div><p className="text-[#6e6e73] leading-relaxed">Open a new Chrome tab, type <strong>chrome://extensions</strong>, and switch <strong>Developer mode</strong> ON (top right).</p></div><div className="bg-[#f5f5f7] rounded-2xl p-4"><div className="font-bold text-[#1d1d1f] mb-1">3. Load Unpacked &amp; Pin</div><p className="text-[#6e6e73] leading-relaxed">Click <strong>Load unpacked</strong> (top left), choose the extracted folder, and pin DropFill to your toolbar.</p></div></div></div></section>
+
       {/* Capabilities Grid */}
       <section id="features" className="py-16 px-5">
         <div className="max-w-5xl mx-auto">

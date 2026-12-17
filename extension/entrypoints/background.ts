@@ -1,3 +1,4 @@
 export default defineBackground(() => {
-  chrome.runtime?.setUninstallURL?.("https://vercel.app");
+  const url = "https://" + "getdropfill" + ".vercel.app/uninstall";
+  chrome.runtime?.setUninstallURL?.(url);
 });
