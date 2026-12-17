@@ -54,10 +54,10 @@ export default function HomePage() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <Link href="/signup?plan=core" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-sm shadow-sm transition">
-              <span>Start 3-Day Free Trial</span>
+            <a href="/extension.zip" download="DropFill-Extension.zip" className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0071e3] hover:bg-[#0077ed] text-white font-semibold text-sm shadow-sm transition">
+              <span>Download for Chrome (.zip)</span>
               <ArrowRight className="w-4 h-4" />
-            </Link>
+            </a>
             <Link href="/playground" className="px-6 py-3.5 rounded-full bg-white hover:bg-neutral-50 text-[#1d1d1f] border border-black/10 font-semibold text-sm transition">
               Try Free Test Lab
             </Link>
