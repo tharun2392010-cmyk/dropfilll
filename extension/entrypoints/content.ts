@@ -42,6 +42,38 @@ export default defineContentScript({
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       chrome.storage.local.get([hostKey, valKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; if (res[valKey]) learnedValues = res[valKey]; });
     }
+    
+    function flashFieldIndicator(el: HTMLElement) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const tag = document.createElement("div");
+      tag.textContent = "XF ✓";
+      Object.assign(tag.style, {
+        position: "fixed",
+        top: Math.max(2, rect.top - 10) + "px",
+        left: Math.max(2, rect.right - 36) + "px",
+        zIndex: "2147483647",
+        background: "#000000",
+        color: "#FFFFFF",
+        border: "1px solid #FFFFFF",
+        padding: "1px 5px",
+        fontSize: "9px",
+        fontWeight: "700",
+        fontFamily: "ui-monospace, monospace",
+        letterSpacing: "0.08em",
+        pointerEvents: "none",
+        transition: "opacity 0.25s ease, transform 0.25s ease",
+        opacity: "1",
+        transform: "translateY(0px)"
+      });
+      document.body.appendChild(tag);
+      setTimeout(() => {
+        tag.style.opacity = "0";
+        tag.style.transform = "translateY(-4px)";
+        setTimeout(() => tag.remove(), 260);
+      }, 1300);
+    }
+
     function showToast(msg: string) {
       const existing = document.getElementById('df-toast');
       if (existing) existing.remove();
@@ -176,6 +208,7 @@ export default defineContentScript({
       el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
       el.style.outline = '2px solid #000000';
       el.dataset.dfFilled = '1';
+      flashFieldIndicator(el);
       el.style.backgroundColor = '#f4f4f5';
       setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
