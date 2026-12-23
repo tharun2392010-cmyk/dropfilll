@@ -17,9 +17,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, error: 'Invalid session' }, { status: 401 });
     }
 
-    // Clear bound device arrays/rows for this user
-    await admin.from('profiles').update({ device_ids: [] }).eq('id', user.id).catch(() => {});
-    await admin.from('license_devices').delete().eq('user_id', user.id).catch(() => {});
+    try { await admin.from('profiles').update({ device_ids: [] }).eq('id', user.id); } catch {}
+    try { await admin.from('license_devices').delete().eq('user_id', user.id); } catch {}
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch {
