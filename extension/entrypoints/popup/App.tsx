@@ -336,7 +336,7 @@ export default function App() {
                     style={{
                       width: '64px',
                       fontFamily: 'ui-monospace, monospace',
-                      color: isBad ? '#f87171' : '#666666',
+                      color: isBad ? '#fca5a5' : '#e2e8f0',
                       fontWeight: 700,
                       letterSpacing: '0.08em',
                       flexShrink: 0,
@@ -354,7 +354,7 @@ export default function App() {
                     style={{
                       flex: 1,
                       padding: '4px 7px',
-                      border: isBad ? '1px solid #ef4444' : '1px solid #222222',
+                      border: isBad ? '1px solid #ef4444' : '1px solid rgba(255,255,255,0.22)',
                       color: isBad ? '#f87171' : '#ffffff',
                       fontSize: '11px',
                     }}
@@ -364,7 +364,7 @@ export default function App() {
             })}
           </div>
         ) : (
-          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10.5px', color: '#555555', textAlign: 'center', padding: '10px 0', letterSpacing: '0.06em' }}>
+          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10.5px', color: '#cbd5e1', textAlign: 'center', padding: '10px 0', letterSpacing: '0.06em' }}>
             AWAITING RAW PAYLOAD. PASTE ABOVE AND CLICK 1. PARSE.
           </div>
         )}

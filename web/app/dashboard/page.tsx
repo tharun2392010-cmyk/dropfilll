@@ -86,24 +86,24 @@ export default function DashboardPage() {
     if (w) { w.document.write(html); w.document.close(); }
   };
 
-  if (loading) return <div className="min-h-screen bg-[#0b0d10] flex items-center justify-center font-mono-tech text-xs uppercase tracking-widest text-[#94a3b8]">INITIALIZING WORKSPACE...</div>;
+  if (loading) return <div className="min-h-screen bg-[#0b0d10] flex items-center justify-center font-mono-tech text-xs uppercase tracking-widest text-[#cbd5e1]">INITIALIZING WORKSPACE...</div>;
   const isCore = profile?.plan === 'pro';
   const fullKey = profile?.license_key || 'XF-FREE-ACTIVE';
   const maxDevices = profile?.rawPlan === 'team' ? 10 : 2;
 
   return (
-    <div className="min-h-screen bg-[#0b0d10] text-[#f1f5f9]">
-      <header className="sticky top-0 z-50 bg-[#0b0d10]/90 backdrop-blur-md border-b border-white/15">
+    <div className="min-h-screen bg-[#0b0d10] text-white">
+      <header className="sticky top-0 z-50 bg-[#0b0d10]/90 backdrop-blur-md border-b border-white/20">
         <div className="max-w-5xl mx-auto px-5 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 font-display font-bold text-lg tracking-[0.2em] uppercase">
             <img src="/boxlogo.svg" alt="XFill" className="w-7 h-7 border border-white/20" />
             <span>XFILL</span>
-            <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-white/20 text-[#94a3b8]">COMMAND</span>
+            <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-white/20 text-[#cbd5e1]">COMMAND</span>
           </Link>
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline font-mono-tech text-xs text-[#7c8798]">{profile?.email}</span>
-            <a href="/extension.zip" download="XFill-Extension.zip" className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] px-4 py-2 transition"><Download className="w-3.5 h-3.5" /> EXTENSION (.ZIP)</a>
-            <button onClick={async () => { if (!isMockMode) await supabase.auth.signOut(); router.push('/login'); }} className="inline-flex items-center gap-1 font-mono-tech text-xs uppercase text-[#94a3b8] hover:text-[#f1f5f9] border border-white/20 px-3 py-2"><LogOut className="w-3.5 h-3.5" /> EXIT</button>
+            <span className="hidden sm:inline font-mono-tech text-xs text-[#cbd5e1]">{profile?.email}</span>
+            <a href="/extension.zip" download="XFill-Extension.zip" className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider bg-white hover:bg-[#cbd5e1] text-[#0f172a] px-4 py-2 transition"><Download className="w-3.5 h-3.5" /> EXTENSION (.ZIP)</a>
+            <button onClick={async () => { if (!isMockMode) await supabase.auth.signOut(); router.push('/login'); }} className="inline-flex items-center gap-1 font-mono-tech text-xs uppercase text-[#cbd5e1] hover:text-white border border-white/20 px-3 py-2"><LogOut className="w-3.5 h-3.5" /> EXIT</button>
           </div>
         </div>
       </header>
@@ -113,17 +113,17 @@ export default function DashboardPage() {
           <div className="md:col-span-2 bg-[#12151b] border border-white/20 p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between mb-3">
-                <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-wider text-[#f1f5f9]"><Key className="w-3.5 h-3.5" /> LICENSE KEY</span>
-                <span className="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-[#e2e8f0] text-[#0f172a] font-bold">{isCore ? 'PRO ACTIVE' : '3-DAY TRIAL ACTIVE'}</span>
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-wider text-white"><Key className="w-3.5 h-3.5" /> LICENSE KEY</span>
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-white text-[#0f172a] font-bold">{isCore ? 'PRO ACTIVE' : '3-DAY TRIAL ACTIVE'}</span>
               </div>
-              <p className="text-xs text-[#94a3b8] mb-4">Open the <strong className="text-[#f1f5f9]">XFill</strong> Chrome extension, click <strong className="text-[#f1f5f9]">KEY</strong>, and paste this string.</p>
+              <p className="text-xs text-[#cbd5e1] mb-4">Open the <strong className="text-white">XFill</strong> Chrome extension, click <strong className="text-white">KEY</strong>, and paste this string.</p>
               <div className="flex items-center gap-3">
-                <code className="flex-1 bg-[#0b0d10] text-[#f1f5f9] font-mono-tech text-xs sm:text-sm px-4 py-3 border border-white/20 overflow-x-auto select-all">{fullKey}</code>
-                <button onClick={() => copyText(fullKey, () => { setCopied(true); setTimeout(() => setCopied(false), 2000); })} className="inline-flex items-center gap-1.5 px-5 py-3 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider shrink-0 transition">{copied ? <><Check className="w-4 h-4" /> COPIED</> : <><Copy className="w-4 h-4" /> COPY KEY</>}</button>
+                <code className="flex-1 bg-[#0b0d10] text-white font-mono-tech text-xs sm:text-sm px-4 py-3 border border-white/20 overflow-x-auto select-all">{fullKey}</code>
+                <button onClick={() => copyText(fullKey, () => { setCopied(true); setTimeout(() => setCopied(false), 2000); })} className="inline-flex items-center gap-1.5 px-5 py-3 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider shrink-0 transition">{copied ? <><Check className="w-4 h-4" /> COPIED</> : <><Copy className="w-4 h-4" /> COPY KEY</>}</button>
               </div>
             </div>
-            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] text-[#7c8798]">
-              <span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5 text-[#f1f5f9]" /> WORKSTATION LIMIT: {maxDevices} COMPUTERS</span>
+            <div className="mt-4 pt-3 border-t border-white/20 flex items-center justify-between font-mono-tech text-[11px] text-[#cbd5e1]">
+              <span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5 text-white" /> WORKSTATION LIMIT: {maxDevices} COMPUTERS</span>
               <button
                 type="button"
                 onClick={async () => {
@@ -135,7 +135,7 @@ export default function DashboardPage() {
                   });
                   alert("All bound workstations cleared. You can now activate XFill on your new computer.");
                 }}
-                className="underline text-[#f1f5f9] hover:text-[#CCCCCC] uppercase"
+                className="underline text-white hover:text-[#CCCCCC] uppercase"
               >
                 RESET DEVICES
               </button>
@@ -144,13 +144,13 @@ export default function DashboardPage() {
 
           <div className="bg-[#12151b] border border-white/20 p-6 flex flex-col justify-between">
             <div>
-              <span className="font-mono-tech text-[10px] text-[#64748b] uppercase tracking-widest">TIER &amp; BILLING</span>
-              <div className="mt-1.5 font-display text-2xl font-bold uppercase text-[#f1f5f9]">{isCore ? 'UNLIMITED PRO' : '3-DAY TRIAL'}</div>
-              <p className="text-xs text-[#94a3b8] mt-1.5">{isCore ? `Licensed for ${maxDevices} workstations.` : 'Unlimited fills for 3 days, then 15/day free forever.'}</p>
+              <span className="font-mono-tech text-[10px] text-[#94a3b8] uppercase tracking-widest">TIER &amp; BILLING</span>
+              <div className="mt-1.5 font-display text-2xl font-bold uppercase text-white">{isCore ? 'UNLIMITED PRO' : '3-DAY TRIAL'}</div>
+              <p className="text-xs text-[#cbd5e1] mt-1.5">{isCore ? `Licensed for ${maxDevices} workstations.` : 'Unlimited fills for 3 days, then 15/day free forever.'}</p>
             </div>
             <div className="mt-4 space-y-2">
-              {!isCore && <Link href="/#pricing" className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 bg-[#e2e8f0] text-[#0f172a] hover:bg-[#cbd5e1] font-display font-bold text-xs uppercase tracking-wider transition"><Sparkles className="w-3.5 h-3.5" /> UPGRADE PLAN</Link>}
-              <button type="button" onClick={() => setShowGstModal(!showGstModal)} className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-4 border border-white/25 hover:border-white text-[#f1f5f9] font-mono-tech text-[11px] uppercase tracking-wider transition">
+              {!isCore && <Link href="/#pricing" className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 bg-white text-[#0f172a] hover:bg-[#cbd5e1] font-display font-bold text-xs uppercase tracking-wider transition"><Sparkles className="w-3.5 h-3.5" /> UPGRADE PLAN</Link>}
+              <button type="button" onClick={() => setShowGstModal(!showGstModal)} className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-4 border border-white/25 hover:border-white text-white font-mono-tech text-[11px] uppercase tracking-wider transition">
                 <FileText className="w-3.5 h-3.5" /> GST TAX INVOICE
               </button>
             </div>
@@ -161,12 +161,12 @@ export default function DashboardPage() {
           <div className="bg-[#12151b] border border-white p-6 space-y-4">
             <div className="flex items-center justify-between">
               <span className="font-display text-sm font-bold uppercase tracking-wider">GENERATE GST TAX INVOICE (18% GST)</span>
-              <button onClick={() => setShowGstModal(false)} className="font-mono-tech text-xs text-[#94a3b8] hover:text-[#f1f5f9]">✕ CLOSE</button>
+              <button onClick={() => setShowGstModal(false)} className="font-mono-tech text-xs text-[#cbd5e1] hover:text-white">✕ CLOSE</button>
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
-              <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Company / Legal Name" className="px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-xs" />
-              <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN (e.g. 33AABCU9603R1ZM)" maxLength={15} className="px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-xs uppercase font-mono-tech" />
-              <button type="button" onClick={handleDownloadGSTInvoice} className="py-2.5 px-4 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider">
+              <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Company / Legal Name" className="px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white text-xs" />
+              <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN (e.g. 33AABCU9603R1ZM)" maxLength={15} className="px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white text-xs uppercase font-mono-tech" />
+              <button type="button" onClick={handleDownloadGSTInvoice} className="py-2.5 px-4 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider">
                 DOWNLOAD / PRINT INVOICE
               </button>
             </div>
@@ -174,38 +174,38 @@ export default function DashboardPage() {
         )}
 
         <div key={formKey} className="bg-[#12151b] border border-white/20 p-6 space-y-5">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/20">
             <div>
-              <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-widest text-[#94a3b8]"><FlaskConical className="w-3.5 h-3.5 text-[#f1f5f9]" /> SANDBOX // ZERO QUOTA USED</span>
-              <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#f1f5f9] mt-0.5">TEST XFILL INJECTION</h2>
+              <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-widest text-[#cbd5e1]"><FlaskConical className="w-3.5 h-3.5 text-white" /> SANDBOX // ZERO QUOTA USED</span>
+              <h2 className="font-display text-lg font-bold uppercase tracking-wide text-white mt-0.5">TEST XFILL INJECTION</h2>
             </div>
-            <button onClick={() => setFormKey(k => k + 1)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-white/20 hover:border-white font-mono-tech text-xs uppercase text-[#f1f5f9]"><RotateCcw className="w-3.5 h-3.5" /> RESET</button>
+            <button onClick={() => setFormKey(k => k + 1)} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-white/20 hover:border-white font-mono-tech text-xs uppercase text-white"><RotateCcw className="w-3.5 h-3.5" /> RESET</button>
           </div>
           <div className="grid md:grid-cols-2 gap-4">
             {SAMPLES.map((s, idx) => (
-              <div key={s.title} className="bg-[#0b0d10] p-4 border border-white/15 flex flex-col justify-between">
-                <div><div className="font-mono-tech text-[11px] font-bold text-[#f1f5f9] mb-2">{s.title}</div><pre className="text-[11px] font-mono-tech text-[#94a3b8] whitespace-pre-wrap leading-relaxed mb-3">{s.text}</pre></div>
-                <button onClick={() => copyText(s.text, () => { setCopiedSample(idx); setTimeout(() => setCopiedSample(null), 2000); })} className="w-full py-2.5 px-3 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">{copiedSample === idx ? <><Check className="w-3.5 h-3.5" /> COPIED · OPEN EXTENSION</> : <><Copy className="w-3.5 h-3.5" /> COPY SAMPLE</>}</button>
+              <div key={s.title} className="bg-[#0b0d10] p-4 border border-white/20 flex flex-col justify-between">
+                <div><div className="font-mono-tech text-[11px] font-bold text-white mb-2">{s.title}</div><pre className="text-[11px] font-mono-tech text-[#cbd5e1] whitespace-pre-wrap leading-relaxed mb-3">{s.text}</pre></div>
+                <button onClick={() => copyText(s.text, () => { setCopiedSample(idx); setTimeout(() => setCopiedSample(null), 2000); })} className="w-full py-2.5 px-3 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition">{copiedSample === idx ? <><Check className="w-3.5 h-3.5" /> COPIED · OPEN EXTENSION</> : <><Copy className="w-3.5 h-3.5" /> COPY SAMPLE</>}</button>
               </div>
             ))}
           </div>
           <div className="grid sm:grid-cols-4 gap-3 text-xs pt-2">
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">NAME</label><input name="customerName" placeholder="Full Name" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">PHONE</label><input name="phone" maxLength={10} placeholder="10-digit mobile" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">PINCODE</label><input name="pincode" maxLength={6} placeholder="6-digit PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">COD / PRICE</label><input name="price" placeholder="0.00" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div className="sm:col-span-2"><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">STREET ADDRESS</label><input name="address1" placeholder="House / Street" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">CITY</label><input name="city" placeholder="Auto-filled from PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
-            <div><label className="block font-mono-tech text-[10px] uppercase text-[#7c8798] mb-1">STATE</label><input name="state" placeholder="Auto-filled from PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-[#f1f5f9]" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">NAME</label><input name="customerName" placeholder="Full Name" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">PHONE</label><input name="phone" maxLength={10} placeholder="10-digit mobile" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">PINCODE</label><input name="pincode" maxLength={6} placeholder="6-digit PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">COD / PRICE</label><input name="price" placeholder="0.00" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div className="sm:col-span-2"><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">STREET ADDRESS</label><input name="address1" placeholder="House / Street" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">CITY</label><input name="city" placeholder="Auto-filled from PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
+            <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">STATE</label><input name="state" placeholder="Auto-filled from PIN" className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white" /></div>
           </div>
         </div>
 
         <div className="bg-[#12151b] border border-white/20 p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-[#f1f5f9]"><Activity className="w-4 h-4" /> DISPATCH LOGS ({logs.length})</div>
-            <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider transition"><Download className="w-3.5 h-3.5" /> EXPORT CSV</button>
+            <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white"><Activity className="w-4 h-4" /> DISPATCH LOGS ({logs.length})</div>
+            <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider transition"><Download className="w-3.5 h-3.5" /> EXPORT CSV</button>
           </div>
-          {logs.length === 0 ? <div className="text-center py-8 font-mono-tech text-xs text-[#64748b]"><CheckCircle2 className="w-5 h-5 text-[#444444] mx-auto mb-2" />NO EXTERNAL PORTAL INJECTIONS LOGGED YET.</div> : <div className="divide-y divide-white/10 font-mono-tech text-xs">{logs.map((log, i) => (<div key={log.id || i} className="py-3 flex items-center justify-between"><span className="text-[#f1f5f9] truncate max-w-xs">{log.portal || log.portal_name || "Web Form"}</span><span className="text-[#64748b]">{new Date(log.created_at).toLocaleString()}</span></div>))}</div>}
+          {logs.length === 0 ? <div className="text-center py-8 font-mono-tech text-xs text-[#94a3b8]"><CheckCircle2 className="w-5 h-5 text-[#444444] mx-auto mb-2" />NO EXTERNAL PORTAL INJECTIONS LOGGED YET.</div> : <div className="divide-y divide-white/10 font-mono-tech text-xs">{logs.map((log, i) => (<div key={log.id || i} className="py-3 flex items-center justify-between"><span className="text-white truncate max-w-xs">{log.portal || log.portal_name || "Web Form"}</span><span className="text-[#94a3b8]">{new Date(log.created_at).toLocaleString()}</span></div>))}</div>}
         </div>
         <FounderFeedbackBox userEmail={profile?.email || ''} />
       </main>

@@ -63,49 +63,49 @@ export default function PricingSection() {
     <section id="pricing" className="py-20 px-5">
       <div className="max-w-5xl mx-auto">
         <div className="text-center max-w-xl mx-auto mb-12">
-          <p className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#7c8798] mb-2">PRICING</p>
-          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-[#f1f5f9]">
+          <p className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#cbd5e1] mb-2">PRICING</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white">
             FREE TO START. UPGRADE WHEN YOU SCALE.
           </h2>
-          <p className="mt-2.5 text-sm text-[#94a3b8]">
+          <p className="mt-2.5 text-sm text-[#cbd5e1]">
             Test 15 fills without an account, or sign up free for 3 days unlimited.
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono-tech">
             <div className="inline-flex bg-[#0b0d10] border border-white/20">
-              <button onClick={() => setCurrency('INR')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'INR' ? 'bg-[#e2e8f0] text-[#0f172a] font-bold' : 'text-[#94a3b8]'}`}>INR (₹)</button>
-              <button onClick={() => setCurrency('USD')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'USD' ? 'bg-[#e2e8f0] text-[#0f172a] font-bold' : 'text-[#94a3b8]'}`}>USD ($)</button>
+              <button onClick={() => setCurrency('INR')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'INR' ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>INR (₹)</button>
+              <button onClick={() => setCurrency('USD')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'USD' ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>USD ($)</button>
             </div>
             <div className="inline-flex bg-[#0b0d10] border border-white/20">
-              <button onClick={() => setYearly(false)} className={`px-4 py-1.5 text-xs uppercase transition ${!yearly ? 'bg-[#e2e8f0] text-[#0f172a] font-bold' : 'text-[#94a3b8]'}`}>MONTHLY</button>
-              <button onClick={() => setYearly(true)} className={`px-4 py-1.5 text-xs uppercase transition ${yearly ? 'bg-[#e2e8f0] text-[#0f172a] font-bold' : 'text-[#94a3b8]'}`}>YEARLY · -20%</button>
+              <button onClick={() => setYearly(false)} className={`px-4 py-1.5 text-xs uppercase transition ${!yearly ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>MONTHLY</button>
+              <button onClick={() => setYearly(true)} className={`px-4 py-1.5 text-xs uppercase transition ${yearly ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>YEARLY · -20%</button>
             </div>
           </div>
         </div>
 
         <div className="grid md:grid-cols-3 gap-5 items-stretch">
           {plans.map((p) => (
-            <div key={p.name} className={`p-7 flex flex-col justify-between bg-[#12151b] transition ${p.featured ? 'border-2 border-white' : 'border border-white/15'}`}>
+            <div key={p.name} className={`p-7 flex flex-col justify-between bg-[#12151b] transition ${p.featured ? 'border-2 border-white' : 'border border-white/20'}`}>
               <div>
-                <span className={`inline-block font-mono-tech text-[10px] tracking-widest px-2.5 py-1 mb-4 ${p.featured ? 'bg-[#e2e8f0] text-[#0f172a] font-bold' : 'border border-white/20 text-[#94a3b8]'}`}>
+                <span className={`inline-block font-mono-tech text-[10px] tracking-widest px-2.5 py-1 mb-4 ${p.featured ? 'bg-white text-[#0f172a] font-bold' : 'border border-white/20 text-[#cbd5e1]'}`}>
                   {p.tag}
                 </span>
-                <h3 className="font-display text-xl font-bold uppercase tracking-wider text-[#f1f5f9]">{p.name}</h3>
-                <p className="text-xs text-[#94a3b8] mt-2 leading-relaxed">{p.desc}</p>
+                <h3 className="font-display text-xl font-bold uppercase tracking-wider text-white">{p.name}</h3>
+                <p className="text-xs text-[#cbd5e1] mt-2 leading-relaxed">{p.desc}</p>
                 <div className="mt-5 flex items-baseline gap-2">
-                  <span className="font-display text-4xl font-bold tracking-tight text-[#f1f5f9]">{p.price}</span>
-                  <span className="font-mono-tech text-xs text-[#64748b]">{p.period}</span>
+                  <span className="font-display text-4xl font-bold tracking-tight text-white">{p.price}</span>
+                  <span className="font-mono-tech text-xs text-[#94a3b8]">{p.period}</span>
                 </div>
                 <ul className="mt-6 space-y-3 text-xs text-[#CCCCCC]">
                   {p.bullets.map((b) => (
                     <li key={b} className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#f1f5f9] shrink-0 mt-0.5" />
+                      <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <Link href={p.href} className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${p.featured ? 'bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a]' : 'bg-[#0b0d10] hover:bg-[#e2e8f0] text-[#f1f5f9] hover:text-[#0f172a] border border-white'}`}>
+              <Link href={p.href} className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${p.featured ? 'bg-white hover:bg-[#cbd5e1] text-[#0f172a]' : 'bg-[#0b0d10] hover:bg-white text-white hover:text-[#0f172a] border border-white'}`}>
                 {p.cta}
               </Link>
             </div>
