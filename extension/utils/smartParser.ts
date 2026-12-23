@@ -23,6 +23,65 @@ function stripEmojis(s: string): string {
   return s.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
 }
 
+function normalizePhone(raw: string): string {
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 10) return digits;
+  if (digits.length === 11 && digits.startsWith('0') && /^[6-9]\d{9}$/.test(digits.slice(1))) {
+    return digits.slice(1);
+  }
+  if (digits.length === 12 && digits.startsWith('91') && /^[6-9]\d{9}$/.test(digits.slice(2))) {
+    return digits.slice(2);
+  }
+  return raw.trim();
+}
+
+function parseSingleLineWithoutDelimiters(text: string): OrderRow | null {
+  let rem = text;
+  const row: OrderRow = {};
+
+  const payMatch = rem.match(/(?:\b(cod|prepaid)\b|(?:rs\.?|₹|\$|inr))[\s:.-]*(\d+(?:\.\d+)?)?/i);
+  if (payMatch && (payMatch[1] || payMatch[2])) {
+    if (payMatch[1]) row.paymentMode = payMatch[1].toUpperCase() === 'PREPAID' ? 'Prepaid' : 'COD';
+    if (payMatch[2]) row.price = payMatch[2];
+    rem = rem.replace(payMatch[0], ' ').trim();
+  }
+
+  const phoneMatch = rem.match(/(?:(?:\+\d{1,3}[\s\-]?)?[6-9]\d{9}\b|(?:0)?[6-9]\d{9}\b|(?:\+\d{1,3}[\s\-]?)?\(?\d{3}\)?[\s\-]\d{3}[\s\-]\d{4}\b)/);
+  if (phoneMatch) {
+    const d = phoneMatch[0].replace(/\D/g, '');
+    if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
+      row.phone = normalizePhone(phoneMatch[0]);
+      rem = rem.replace(phoneMatch[0], ' ').trim();
+    }
+  }
+
+  const pinMatch = rem.match(/\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?)\b/);
+  if (pinMatch) {
+    row.pincode = pinMatch[0];
+    rem = rem.replace(pinMatch[0], ' ').trim();
+  }
+
+  for (const st of STATES) {
+    const re = new RegExp(`\\b${st}\\b`, 'i');
+    if (re.test(rem)) {
+      row.state = st.replace(/\b\w/g, c => c.toUpperCase());
+      rem = rem.replace(re, ' ').trim();
+      break;
+    }
+  }
+
+  rem = rem.replace(/\s+/g, ' ').trim();
+  const numIdx = rem.search(/\b\d+/);
+  if (numIdx > 1) {
+    row.customerName = rem.slice(0, numIdx).trim();
+    row.address = rem.slice(numIdx).trim();
+  } else if (rem) {
+    row.address = rem;
+  }
+
+  return Object.keys(row).length >= 2 ? row : null;
+}
+
 function parseSingleOrder(block: string): OrderRow | null {
   const clean = stripEmojis(block)
     .replace(/^\d+[\.\)]\s*/, '')
@@ -34,7 +93,6 @@ function parseSingleOrder(block: string): OrderRow | null {
   const row: OrderRow = {};
   const lines = clean.split(/\n+/).map(l => l.trim()).filter(Boolean);
 
-  // Case 1: Key-Value Labeled Lines (Name: ..., Mob: ..., Address: ...)
   if (lines.length >= 2 && lines.filter(l => /^(order|name|customer|consignee|mob|phone|tel|whatsapp|address|addr|landmark|near|pin|pincode|zip|postal|city|state|item|product|sku|cod|price|amount|total|payment)\s*[:\-]/i.test(l)).length >= 2) {
     const addrParts: string[] = [];
     for (const line of lines) {
@@ -44,10 +102,7 @@ function parseSingleOrder(block: string): OrderRow | null {
         const v = m[2].trim();
         if (/order/.test(k)) row.orderId = v.replace(/^#/, '');
         else if (/name|customer|consignee/.test(k)) row.customerName = v;
-        else if (/mob|phone|tel|contact|whatsapp/.test(k)) {
-          const d = v.replace(/\D/g, '');
-          row.phone = d.length >= 10 && /^[6-9]\d{9}$/.test(d.slice(-10)) ? d.slice(-10) : v;
-        }
+        else if (/mob|phone|tel|contact|whatsapp/.test(k)) row.phone = normalizePhone(v);
         else if (/landmark|near/.test(k)) row.landmark = v;
         else if (/address|addr|street|house/.test(k)) addrParts.push(v);
         else if (/pin|zip|postal/.test(k)) {
@@ -78,10 +133,45 @@ function parseSingleOrder(block: string): OrderRow | null {
     return Object.keys(row).length >= 2 ? row : null;
   }
 
-  // Case 2: Tab-separated spreadsheet row OR messy multi-line / comma-separated DM
-  const parts = clean.includes('\t')
-    ? clean.split('\t').map(s => s.trim())
-    : clean.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+  const hasDelims = clean.includes('\t') || /[\n,|;]/.test(clean) || /\s+-\s+/.test(clean);
+  if (!hasDelims) {
+    return parseSingleLineWithoutDelimiters(clean);
+  }
+
+  let parts: string[] = [];
+  if (clean.includes('\t')) {
+    parts = clean.split('\t').map(s => s.trim());
+  } else if (/[\n|;]/.test(clean) || /\s+-\s+/.test(clean)) {
+    parts = clean.split(/(?:[\n|;]+|\s+-\s+)/).map(s => s.trim()).filter(Boolean);
+    const expanded: string[] = [];
+    for (const p of parts) {
+      if (p.includes(',')) {
+        const subs = p.split(',').map(s => s.trim()).filter(Boolean);
+        const streetKeep: string[] = [];
+        for (const sub of subs) {
+          const d = sub.replace(/\D/g, '');
+          const isPin = /\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2})\b/i.test(sub);
+          const isPhone = d.length >= 7 && d.length <= 15 && d.length !== 6 && /^[\+\d\s\-()]+$/.test(sub);
+          const isLandmark = /^(?:near|opp|opposite|behind|beside|next to)\b/i.test(sub);
+          const isPay = /^(?:cod|prepaid|rs\.?|₹|\$|inr|amt|price|total)\b/i.test(sub);
+          const isState = STATES.includes(sub.toLowerCase());
+          const isSku = /^sku[-_\s]?[a-z0-9]+$/i.test(sub);
+          if (isPin || isPhone || isLandmark || isPay || isState || isSku) {
+            if (streetKeep.length) { expanded.push(streetKeep.join(', ')); streetKeep.length = 0; }
+            expanded.push(sub);
+          } else {
+            streetKeep.push(sub);
+          }
+        }
+        if (streetKeep.length) expanded.push(streetKeep.join(', '));
+      } else {
+        expanded.push(p);
+      }
+    }
+    parts = expanded;
+  } else {
+    parts = clean.split(',').map(s => s.trim()).filter(Boolean);
+  }
 
   const addrChunks: string[] = [];
 
@@ -89,17 +179,11 @@ function parseSingleOrder(block: string): OrderRow | null {
     if (!part) continue;
     const digits = part.replace(/\D/g, '');
 
-    // 1. Phone Number (Indian 10-digit or international 7-15 digit, excluding 6-digit PINs)
-    if (!row.phone && digits.length >= 7 && digits.length <= 15 && digits.length !== 6 && !/^(\d)\1+$/.test(digits)) {
-      if (digits.length >= 10 && /^[6-9]\d{9}$/.test(digits.slice(-10))) {
-        row.phone = digits.slice(-10);
-      } else {
-        row.phone = part.trim();
-      }
+    if (!row.phone && digits.length >= 7 && digits.length <= 15 && digits.length !== 6 && /^[\+\d\s\-()]+$/.test(part)) {
+      row.phone = normalizePhone(part);
       continue;
     }
 
-    // 2. Payment & Amount (e.g. "COD 1499", "Prepaid 850", "Rs. 999/-")
     const payMatch = part.match(/(?:\b(cod|prepaid)\b|(?:rs\.?|₹|\$|inr|price|amt|total))[\s:.-]*(\d+(?:\.\d+)?)?/i);
     if (payMatch && (payMatch[1] || payMatch[2])) {
       if (payMatch[1]) row.paymentMode = payMatch[1].toUpperCase() === 'PREPAID' ? 'Prepaid' : 'COD';
@@ -109,7 +193,6 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    // 3. Postal / ZIP / 6-digit PIN
     const pinMatch = part.match(/\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/i);
     if (pinMatch && !row.pincode) {
       row.pincode = pinMatch[0];
@@ -125,44 +208,37 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    // 4. Bare 2-to-5 digit price (only after name & address already started)
-    if (!row.price && /^\d{2,5}(\.\d{1,2})?$/.test(part) && row.customerName) {
+    if (!row.price && /^\d{2,5}(\.\d{1,2})?$/.test(part) && (row.customerName || addrChunks.length > 0)) {
       row.price = part;
       continue;
     }
 
-    // 5. State name
     const matchedState = STATES.find(st => part.toLowerCase() === st);
     if (matchedState && !row.state) {
       row.state = matchedState.replace(/\b\w/g, c => c.toUpperCase());
       continue;
     }
 
-    // 6. SKU code
     if (/^sku[-_\s]?[a-z0-9]+$/i.test(part) && !row.sku) {
       row.sku = part;
       continue;
     }
 
-    // 7. Product / Item line (e.g. "2x Cotton Kurta Set" or "Cotton Kurti (2 pcs)")
     if (!row.productName && (/^\d+\s*x\s+/i.test(part) || /\b(pcs|pieces|set|kurta|kurti|shirt|saree|dress|box|pack|qty)\b/i.test(part))) {
       row.productName = part;
       continue;
     }
 
-    // 8. Landmark ("Near ...", "Opp ...")
     if (!row.landmark && /^(?:near|opp|opposite|behind|beside|next to)\b/i.test(part)) {
       row.landmark = part;
       continue;
     }
 
-    // 9. Customer Name (first clean alphabetic phrase without street numbers)
     if (!row.customerName && !/\d/.test(part) && part.length >= 2 && part.length <= 45) {
       row.customerName = part;
       continue;
     }
 
-    // 10. Remaining chunks -> Address / City
     addrChunks.push(part);
   }
 
