@@ -1,8 +1,9 @@
 import './globals.css';
+import ReportIssueWidget from '../components/ReportIssueWidget';
 
 export const metadata = {
   title: 'XFill — Autofill Anything',
-  description: 'Turn order messages, CSVs, and spreadsheets into 1-click web form autofills.',
+  description: 'Humans should not act as copy-paste robots. Paste raw text, fill any portal in 15ms.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -10,6 +11,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className="dark">
       <body className="min-h-screen bg-black text-white antialiased selection:bg-white selection:text-black">
         {children}
+        <ReportIssueWidget />
       </body>
     </html>
   );
