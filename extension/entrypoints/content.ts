@@ -33,13 +33,12 @@ export default defineContentScript({
       'uttar pradesh': ['up', '09'], 'west bengal': ['wb', '19'], 'punjab': ['pb', '03'], 'haryana': ['hr', '06'],
     };
 
-    
     function isValidPhoneNumber(raw: string): boolean {
-      const digits = String(raw || "").replace(/\D/g, "");
+      const digits = String(raw || '').replace(/\D/g, '');
       if (digits.length < 7 || digits.length > 15) return false;
       if (/^(\d)\1+$/.test(digits)) return false;
       const tail10 = digits.slice(-10);
-      const blocked = new Set(["1234567890", "0123456789", "9876543210", "5555555555"]);
+      const blocked = new Set(['1234567890', '0123456789', '9876543210', '5555555555']);
       if (blocked.has(tail10)) return false;
       return true;
     }
@@ -50,37 +49,41 @@ export default defineContentScript({
     const valKey = `df_vals_${window.location.hostname}`;
     let undoSnapshot: Array<{ el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement; prevVal: string; prevChecked?: boolean }> = [];
     const hostKey = `df_learned_${window.location.hostname}`;
+
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
-      chrome.storage.local.get([hostKey, valKey], (res) => { if (res[hostKey]) learnedMap = res[hostKey]; if (res[valKey]) learnedValues = res[valKey]; });
+      chrome.storage.local.get([hostKey, valKey], (res) => {
+        if (res[hostKey]) learnedMap = res[hostKey];
+        if (res[valKey]) learnedValues = res[valKey];
+      });
     }
-    
+
     function flashFieldIndicator(el: HTMLElement) {
       const rect = el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const tag = document.createElement("div");
-      tag.textContent = "XF ✓";
+      const tag = document.createElement('div');
+      tag.textContent = 'XF ✓';
       Object.assign(tag.style, {
-        position: "fixed",
-        top: Math.max(2, rect.top - 10) + "px",
-        left: Math.max(2, rect.right - 36) + "px",
-        zIndex: "2147483647",
-        background: "#000000",
-        color: "#FFFFFF",
-        border: "1px solid #FFFFFF",
-        padding: "1px 5px",
-        fontSize: "9px",
-        fontWeight: "700",
-        fontFamily: "ui-monospace, monospace",
-        letterSpacing: "0.08em",
-        pointerEvents: "none",
-        transition: "opacity 0.25s ease, transform 0.25s ease",
-        opacity: "1",
-        transform: "translateY(0px)"
+        position: 'fixed',
+        top: Math.max(2, rect.top - 10) + 'px',
+        left: Math.max(2, rect.right - 36) + 'px',
+        zIndex: '2147483647',
+        background: '#000000',
+        color: '#FFFFFF',
+        border: '1px solid #FFFFFF',
+        padding: '1px 5px',
+        fontSize: '9px',
+        fontWeight: '700',
+        fontFamily: 'ui-monospace, monospace',
+        letterSpacing: '0.08em',
+        pointerEvents: 'none',
+        transition: 'opacity 0.25s ease, transform 0.25s ease',
+        opacity: '1',
+        transform: 'translateY(0px)',
       });
       document.body.appendChild(tag);
       setTimeout(() => {
-        tag.style.opacity = "0";
-        tag.style.transform = "translateY(-4px)";
+        tag.style.opacity = '0';
+        tag.style.transform = 'translateY(-4px)';
         setTimeout(() => tag.remove(), 260);
       }, 1300);
     }
@@ -93,9 +96,10 @@ export default defineContentScript({
       div.textContent = msg;
       Object.assign(div.style, {
         position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-        background: '#000000', color: '#fff', padding: '10px 16px', borderRadius: '0px', border: '1px solid #FFFFFF', letterSpacing: '0.08em', textTransform: 'uppercase',
-        fontSize: '12px', fontWeight: '600', fontFamily: 'ui-monospace, monospace',
-        boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'opacity 0.2s ease'
+        background: '#000000', color: '#fff', padding: '10px 16px', borderRadius: '0px',
+        border: '1px solid #FFFFFF', letterSpacing: '0.08em', textTransform: 'uppercase',
+        fontSize: '11px', fontWeight: '700', fontFamily: 'ui-monospace, monospace',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.25)', transition: 'opacity 0.2s ease',
       });
       document.body.appendChild(div);
       setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 250); }, 2400);
@@ -103,24 +107,24 @@ export default defineContentScript({
 
     document.addEventListener('change', (e) => {
       const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (!target || !('value' in target) || target.dataset.dfFilled === "1") return;
+      if (!target || !('value' in target) || target.dataset.dfFilled === '1' || isIgnoredElement(target)) return;
       const rawVal = String(target.value || '').trim();
       const typed = rawVal.toLowerCase();
       if (typed.length < 2) return;
       const sig = getFieldLabel(target);
       if (!sig) return;
-      let matchedOrderKey = "";
+      let matchedOrderKey = '';
       for (const [ck, ov] of Object.entries(lastActiveOrder)) {
         if (ov && ov.toLowerCase() === typed) { matchedOrderKey = ck; break; }
       }
       if (matchedOrderKey) {
         learnedMap[sig] = matchedOrderKey;
         chrome.storage?.local?.set({ [hostKey]: learnedMap });
-        showToast(`XFILL // MAPPED "${sig.slice(0, 20)}" → ${matchedOrderKey}`);
+        showToast(`XFILL // MAPPED "${sig.slice(0, 18)}" → ${matchedOrderKey}`);
       } else if (Object.keys(lastActiveOrder).length > 0) {
         learnedValues[sig] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
-        showToast(`XFILL // LOCKED "${rawVal.slice(0, 18)}" for "${sig.slice(0, 18)}"`);
+        showToast(`XFILL // LOCKED DEFAULT "${rawVal.slice(0, 16)}"`);
       }
     }, true);
 
@@ -130,8 +134,13 @@ export default defineContentScript({
       return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetParent !== null;
     };
 
-    function isPickupOrSenderSection(el: HTMLElement): boolean {
-      if (el.closest("[data-xfill-ignore]")) return true;
+    function isIgnoredElement(el: HTMLElement): boolean {
+      if (el.closest('[data-xfill-ignore], nav, header, footer, [role="search"]')) return true;
+      const type = (el.getAttribute('type') || '').toLowerCase();
+      if (type === 'search') return true;
+      const sig = norm(`${el.getAttribute('name') || ''} ${el.getAttribute('id') || ''} ${el.getAttribute('placeholder') || ''}`);
+      if (/\b(search|filter|query|complaint|feedback|report problem)\b/.test(sig)) return true;
+
       let cur: HTMLElement | null = el.parentElement;
       for (let depth = 0; cur && depth < 3; depth++, cur = cur.parentElement) {
         const heading = cur.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > legend, :scope > .card-header, :scope > [class*="title"], :scope > [class*="header"]');
@@ -147,11 +156,19 @@ export default defineContentScript({
     function getFieldLabel(el: HTMLElement): string {
       const parts: string[] = [];
       for (const a of ['name', 'id', 'placeholder', 'aria-label', 'title', 'data-testid', 'autocomplete']) {
-        const v = el.getAttribute(a); if (v) parts.push(v);
+        const v = el.getAttribute(a);
+        if (v) parts.push(v);
       }
-      if (el.id) { try { const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`); if (l?.textContent) parts.push(l.textContent); } catch {} }
-      const pLbl = el.closest('label'); if (pLbl?.textContent) parts.push(pLbl.textContent);
-      const prev = el.previousElementSibling; if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
+      if (el.id) {
+        try {
+          const l = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+          if (l?.textContent) parts.push(l.textContent);
+        } catch {}
+      }
+      const pLbl = el.closest('label');
+      if (pLbl?.textContent) parts.push(pLbl.textContent);
+      const prev = el.previousElementSibling;
+      if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
       const wrap = el.closest('div, td, li, fieldset, .form-group, .MuiFormControl-root');
       if (wrap) {
         const near = wrap.querySelector('label, span, legend, th');
@@ -159,6 +176,7 @@ export default defineContentScript({
       }
       return norm(parts.join(' '));
     }
+
     function inferByAttributes(el: HTMLElement, label: string): string {
       const type = (el.getAttribute('type') || '').toLowerCase();
       const maxLen = (el as HTMLInputElement).maxLength;
@@ -240,6 +258,7 @@ export default defineContentScript({
       showToast(`XFILL // RESTORED ${count} FIELDS`);
       return count;
     }
+
     function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
       const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
       root.querySelectorAll('*').forEach((node) => {
@@ -247,36 +266,22 @@ export default defineContentScript({
           if (isVisible(node as HTMLElement)) found.push(node as any);
         }
         if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
-        if (node.tagName === 'IFRAME') { try { const doc = (node as HTMLIFrameElement).contentDocument; if (doc) found.push(...collectDeepInputs(doc)); } catch {} }
-      });
-      return found.filter(el => !isPickupOrSenderSection(el));
-    }
-
-    function scanMatchingFields(): number {
-      const inputs = collectDeepInputs(document);
-      let count = 0;
-      for (const el of inputs) {
-        if (el.disabled || ('readOnly' in el && el.readOnly)) continue;
-        const lbl = getFieldLabel(el);
-        if (learnedMap[lbl] || inferByAttributes(el, lbl)) { count++; continue; }
-        for (const kws of Object.values(SYNONYMS)) {
-          if (scoreMatch(lbl, kws) >= 48) { count++; break; }
+        if (node.tagName === 'IFRAME') {
+          try {
+            const doc = (node as HTMLIFrameElement).contentDocument;
+            if (doc) found.push(...collectDeepInputs(doc));
+          } catch {}
         }
-      }
-      return count;
+      });
+      return found.filter(el => !isIgnoredElement(el));
     }
 
     function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
       undoSnapshot = [];
       const merged = { ...(defaults || {}), ...(order || {}) };
-      if (!merged.weight && defaults?.defaultWeight) merged.weight = defaults.defaultWeight;
-      if (!merged.length && defaults?.defaultLength) merged.length = defaults.defaultLength;
-      if (!merged.breadth && defaults?.defaultBreadth) merged.breadth = defaults.defaultBreadth;
-      if (!merged.height && defaults?.defaultHeight) merged.height = defaults.defaultHeight;
-      if (!merged.paymentMode && defaults?.defaultPaymentMode) merged.paymentMode = defaults.defaultPaymentMode;
-
       const data: Record<string, string> = {};
       const sanitize = (v: any) => String(v ?? '').replace(/[<>\x00-\x1F\x7F]/g, '').trim().slice(0, 300);
+
       for (const [k, v] of Object.entries(merged)) {
         if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
         if (v === undefined || v === null || sanitize(v) === '') continue;
@@ -288,7 +293,15 @@ export default defineContentScript({
         }
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
       }
-      let blockedPhone = "";
+
+      // Derive First Name & Last Name automatically from Customer Name
+      if (data.customerName && (!data.firstName || !data.lastName)) {
+        const nameParts = data.customerName.trim().split(/\s+/);
+        if (!data.firstName) data.firstName = nameParts[0] || '';
+        if (!data.lastName) data.lastName = nameParts.slice(1).join(' ') || nameParts[0] || '';
+      }
+
+      let blockedPhone = '';
       if (data.phone && !isValidPhoneNumber(data.phone)) {
         blockedPhone = data.phone;
         delete data.phone;
@@ -296,10 +309,13 @@ export default defineContentScript({
       if (data.altPhone && !isValidPhoneNumber(data.altPhone)) {
         delete data.altPhone;
       }
+
       lastActiveOrder = { ...data };
 
       const inputs = collectDeepInputs(document);
       const labels = inputs.map(getFieldLabel);
+      const hasFirstName = labels.some(l => scoreMatch(l, SYNONYMS.firstName) >= 72);
+      const hasLastName = labels.some(l => scoreMatch(l, SYNONYMS.lastName) >= 72);
       const addr1Idx = inputs.findIndex((_, idx) => scoreMatch(labels[idx], SYNONYMS.address) >= 65);
       const hasAddr2 = labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72);
       const hasLandmark = labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72);
@@ -330,6 +346,7 @@ export default defineContentScript({
       orderedIndices.forEach((i) => {
         const el = inputs[i];
         if (el.disabled || ('readOnly' in el && el.readOnly)) return;
+
         if (el instanceof HTMLInputElement && el.type === 'radio') {
           const mode = (data.paymentMode || 'COD').toLowerCase();
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
@@ -339,19 +356,24 @@ export default defineContentScript({
           }
           return;
         }
+
         let bestKey = learnedMap[labels[i]] || '';
-        let bestScore = bestKey && data[bestKey] ? 100 : 0;
+        let bestScore = bestKey && data[bestKey] && !usedKeys.has(bestKey) ? 100 : 0;
+
         if (!bestScore && labels[i]) {
           for (const [ck, kws] of Object.entries(SYNONYMS)) {
             if (!data[ck] || usedKeys.has(ck)) continue;
+            if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
             const s = scoreMatch(labels[i], kws);
             if (s > bestScore) { bestScore = s; bestKey = ck; }
           }
         }
+
         if (!bestScore) {
           const attrKey = inferByAttributes(el, labels[i]);
           if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
         }
+
         if (bestKey && bestScore >= 48 && data[bestKey]) {
           setNativeValue(el, data[bestKey]);
           usedKeys.add(bestKey);
@@ -362,15 +384,19 @@ export default defineContentScript({
         }
       });
 
+      // Double anti-overwrite lock for slow AJAX PIN lookups (250ms & 700ms)
       if (data.pincode && (data.city || data.state)) {
-        setTimeout(() => {
-          inputs.forEach((el, i) => {
-            if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
-            if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city);
-            if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) setNativeValue(el, data.state);
-          });
-        }, 250);
+        [250, 700].forEach((delay) => {
+          setTimeout(() => {
+            inputs.forEach((el, i) => {
+              if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
+              if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city, false);
+              if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) setNativeValue(el, data.state, false);
+            });
+          }, delay);
+        });
       }
+
       if (blockedPhone && filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS · BLOCKED BAD # (${blockedPhone})`);
       else if (blockedPhone && filled === 0) showToast(`XFILL // KILLSWITCH: INVALID NUMBER (${blockedPhone})`);
       else if (filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS`);
@@ -379,7 +405,6 @@ export default defineContentScript({
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg?.action === 'UNDO_FILL') sendResponse({ success: true, restoredCount: undoLastFill() });
-      else if (msg?.action === 'SCAN_FIELDS') sendResponse({ success: true, detectedCount: scanMatchingFields() });
       else if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
         sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });
       }
