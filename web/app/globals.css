@@ -7,14 +7,81 @@
 html {
   scroll-behavior: smooth;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #0b0d10;
-  color: #f1f5f9;
+  background-color: #ffffff;
+  color: #0f172a;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
+  background-color: #ffffff;
+  color: #0f172a;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+html.dark,
+html.dark body {
   background-color: #0b0d10;
-  color: #f1f5f9;
+  color: #ffffff;
+}
+
+/* Automatic Light Mode Overrides when html does NOT have .dark */
+html:not(.dark) .bg-\[\#0b0d10\],
+html:not(.dark) .bg-\[\#0b0d10\]\/85,
+html:not(.dark) .bg-\[\#0b0d10\]\/90 {
+  background-color: #ffffff !important;
+}
+
+html:not(.dark) .bg-\[\#12151b\],
+html:not(.dark) .bg-\[\#161a22\] {
+  background-color: #f8fafc !important;
+}
+
+html:not(.dark) .hover\:bg-\[\#171b24\]:hover {
+  background-color: #f1f5f9 !important;
+}
+
+html:not(.dark) .text-white {
+  color: #0f172a !important;
+}
+
+html:not(.dark) .text-\[\#cbd5e1\],
+html:not(.dark) .text-\[\#94a3b8\],
+html:not(.dark) .text-\[\#999999\],
+html:not(.dark) .text-\[\#888888\],
+html:not(.dark) .text-\[\#777777\],
+html:not(.dark) .text-\[\#666666\] {
+  color: #475569 !important;
+}
+
+html:not(.dark) .border-white,
+html:not(.dark) .border-white\/40,
+html:not(.dark) .border-white\/30,
+html:not(.dark) .border-white\/25,
+html:not(.dark) .border-white\/20,
+html:not(.dark) .border-white\/15,
+html:not(.dark) .border-white\/10 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Keep primary white buttons inverted cleanly in Light Mode */
+html:not(.dark) a.bg-white,
+html:not(.dark) button.bg-white,
+html:not(.dark) span.bg-white {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+html:not(.dark) a.bg-white:hover,
+html:not(.dark) button.bg-white:hover {
+  background-color: #1e293b !important;
+}
+
+html:not(.dark) input,
+html:not(.dark) textarea,
+html:not(.dark) select {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
 }
 
 .font-display {
