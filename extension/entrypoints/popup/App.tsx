@@ -73,7 +73,7 @@ export default function App() {
   const handleSaveLicenseKey = async () => {
     const clean = licenseKey.trim();
     if (!clean) {
-      setStatus({ message: 'ERR // ENTER VALID LICENSE KEY', type: 'error' });
+      setStatus({ message: 'Please paste a valid license key first.', type: 'error' });
       return;
     }
     setIsLoading(true);
@@ -89,12 +89,12 @@ export default function App() {
         setTrialDaysLeft(Number(data.trialDaysLeft ?? 0));
         chrome.storage?.local?.set({ licenseKey: clean, isPro: !!data.isCore });
         setShowKeyModal(false);
-        setStatus({ message: data.isCore ? 'PRO LICENSE VERIFIED' : 'TRIAL KEY LINKED', type: 'success' });
+        setStatus({ message: data.isCore ? 'Pro license activated.' : '3-Day trial key linked.', type: 'success' });
       } else {
-        setStatus({ message: data?.error || 'ERR // INVALID LICENSE KEY', type: 'error' });
+        setStatus({ message: data?.error || 'Invalid license key.', type: 'error' });
       }
     } catch {
-      setStatus({ message: 'ERR // NETWORK UNREACHABLE', type: 'error' });
+      setStatus({ message: 'Network unreachable. Check connection.', type: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -107,9 +107,9 @@ export default function App() {
       if (!text && navigator.clipboard?.readText) {
         try { text = await navigator.clipboard.readText(); } catch {}
       }
-      if (!text) throw new Error('PASTE RAW PAYLOAD OR COPY FIRST');
+      if (!text) throw new Error('Paste order text above or copy it first.');
       const parsed = await parseAnyClipboardData(text);
-      if (!parsed.rows.length) throw new Error('ERR // ZERO FIELDS DETECTED');
+      if (!parsed.rows.length) throw new Error('No order details detected in text.');
       const det = autoDetectMapping(parsed.headers);
       setOrders(parsed.rows);
       setHeaders(parsed.headers);
@@ -120,12 +120,12 @@ export default function App() {
       const badCount = parsed.rows.filter((r) => isInvalidPhone(r.phone)).length;
       setStatus({
         message: badCount > 0
-          ? `QUEUED ${parsed.rows.length} · ${badCount} BAD # FLAGGED`
-          : `QUEUED ${parsed.rows.length} ORDER(S) · READY`,
+          ? `Loaded ${parsed.rows.length} order(s) — ${badCount} invalid phone number flagged.`
+          : `Loaded ${parsed.rows.length} order(s). Ready to auto-fill.`,
         type: badCount > 0 ? 'error' : 'success',
       });
     } catch (e: any) {
-      setStatus({ message: e.message || 'ERR // PARSE FAILED', type: 'error' });
+      setStatus({ message: e.message || 'Could not parse order.', type: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -136,14 +136,14 @@ export default function App() {
     if (!row) return;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) {
-      setStatus({ message: 'ERR // NO ACTIVE TAB', type: 'error' });
+      setStatus({ message: 'No active browser tab found.', type: 'error' });
       return;
     }
 
     const isSandbox = (tab.url || '').includes('/dashboard') || (tab.url || '').includes('/playground') || (tab.url || '').includes('localhost');
     const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox;
     if (!hasUnlimited && syncCount >= FREE_LIMIT) {
-      setStatus({ message: 'QUOTA 15/15 EXHAUSTED · ACTIVATE KEY', type: 'error' });
+      setStatus({ message: '15 free fills used. Enter your key to continue.', type: 'error' });
       setShowKeyModal(true);
       return;
     }
@@ -160,14 +160,14 @@ export default function App() {
         setSyncCount(nextCount);
         chrome.storage?.local?.set({ syncCount: nextCount });
       }
-      setStatus({ message: `INJECTED ${res.filledCount} FIELDS IN 15MS`, type: 'success' });
+      setStatus({ message: `Filled ${res.filledCount} fields.`, type: 'success' });
       if (currentIndex < orders.length - 1) {
         const next = currentIndex + 1;
         setCurrentIndex(next);
         saveState(orders, headers, next, mapping);
       }
     } else {
-      setStatus({ message: 'ERR // NO MATCHING INPUT NODES', type: 'error' });
+      setStatus({ message: 'No matching form fields found on this page.', type: 'error' });
     }
   };
 
@@ -176,7 +176,7 @@ export default function App() {
     if (!tab?.id) return;
     const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }).catch(() => null);
     setStatus({
-      message: res?.restoredCount ? `RESTORED ${res.restoredCount} FIELDS` : 'NOTHING TO UNDO',
+      message: res?.restoredCount ? `Restored ${res.restoredCount} fields.` : 'Nothing to undo.',
       type: 'info',
     });
   };
@@ -184,17 +184,16 @@ export default function App() {
   const cur = orders[currentIndex] || {};
   const badPhone = isInvalidPhone(cur.phone);
 
-  const fields: Array<[string, string]> = [
-    ['customerName', 'NAME'],
-    ['phone', 'PHONE'],
-    ['address', 'ADDRESS'],
-    ['landmark', 'LANDMARK'],
-    ['city', 'CITY'],
-    ['state', 'STATE'],
-    ['pincode', 'POSTAL'],
-    ['productName', 'ITEM'],
-    ['price', 'AMOUNT'],
-    ['paymentMode', 'MODE'],
+  const fields: Array<{ key: string; label: string; full?: boolean }> = [
+    { key: 'customerName', label: 'Customer Name' },
+    { key: 'phone', label: 'Phone Number' },
+    { key: 'address', label: 'Street Address', full: true },
+    { key: 'city', label: 'City' },
+    { key: 'state', label: 'State / Region' },
+    { key: 'pincode', label: 'Postal / ZIP' },
+    { key: 'price', label: 'Amount / COD' },
+    { key: 'productName', label: 'Item' },
+    { key: 'paymentMode', label: 'Payment Mode' },
   ];
 
   return (
@@ -202,84 +201,89 @@ export default function App() {
       {/* Header */}
       <div className="header">
         <div className="title">
-          <img src="/icon/48.png" alt="XFill" style={{ width: 22, height: 22, border: '1px solid #333' }} />
+          <img src="/icon/48.png" alt="XFill" style={{ width: 24, height: 24 }} />
           <span>XFILL</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <span className={`badge ${isPro ? 'badge-pro' : ''}`}>
-            {isPro ? 'PRO' : trialDaysLeft > 0 ? `TRIAL ${trialDaysLeft}D` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 FREE`}
+            {isPro ? 'Pro' : trialDaysLeft > 0 ? `${trialDaysLeft}d Trial` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 Free`}
           </span>
           <button
             className="btn btn-secondary btn-sm"
             onClick={() => setShowKeyModal(!showKeyModal)}
-            title="License Key"
           >
-            {licenseKey ? 'KEY ✓' : 'KEY'}
+            {licenseKey ? 'Key ✓' : 'License Key'}
           </button>
         </div>
       </div>
 
-      {/* License Key Terminal */}
+      {/* License Key Card */}
       {showKeyModal && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderColor: '#0f172a' }}>
-          <div className="section-label">
-            <span>ACTIVATE LICENSE KEY</span>
-            <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderColor: '#0f172a' }}>
+          <div className="section-label" style={{ marginBottom: 0 }}>
+            <span>Activate License Key</span>
+            <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>Close</button>
           </div>
           <input
             value={licenseKey}
             onChange={(e) => setLicenseKey(e.target.value)}
-            placeholder="PASTE LICENSE KEY..."
-            style={{ padding: '8px 10px', fontSize: '12.5px' }}
+            placeholder="Paste your license key here..."
           />
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', gap: '8px' }}>
             <button className="btn btn-primary" onClick={handleSaveLicenseKey} disabled={isLoading}>
-              {isLoading ? 'VERIFYING...' : 'ACTIVATE'}
+              {isLoading ? 'Checking...' : 'Activate Key'}
             </button>
             <a
               href={`${SITE}/dashboard`}
               target="_blank"
               rel="noreferrer"
               className="btn btn-secondary btn-sm"
-              style={{ textDecoration: 'none', whiteSpace: 'nowrap' }}
+              style={{ textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
             >
-              GET KEY ↗
+              Get Key ↗
             </a>
           </div>
         </div>
       )}
 
-      {/* Raw Input & Execution Controls */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div className="section-label">
-          <span>01 // RAW PAYLOAD INPUT</span>
-          <button type="button" onClick={() => chrome.tabs?.create?.({ url: "chrome://extensions/shortcuts" })} style={{ background: "none", border: "none", color: "#2563eb", fontWeight: 800, fontSize: "10px", cursor: "pointer", textDecoration: "underline" }} title="Click to configure keyboard shortcut">ALT+SHIFT+F ⚙</button>
+      {/* Input Card */}
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+        <div className="section-label" style={{ marginBottom: 0 }}>
+          <span>Paste Order Text</span>
+          <button
+            type="button"
+            onClick={() => chrome.tabs?.create?.({ url: 'chrome://extensions/shortcuts' })}
+            style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}
+            title="Set keyboard shortcut"
+          >
+            Shortcut: Alt+Shift+F ⚙
+          </button>
         </div>
         <textarea
           rows={3}
           value={manualText}
           onChange={(e) => setManualText(e.target.value)}
-          placeholder="Paste raw messages, CSV, or spreadsheet rows..."
-          style={{ width: '100%', padding: '8px', fontSize: '12.5px', resize: 'none', lineHeight: 1.45 }}
+          placeholder="Paste 1 or 20 customer messages, CSV, or sheet rows..."
+          style={{ resize: 'none' }}
         />
-        <div style={{ display: 'flex', gap: '6px' }}>
+        <div style={{ display: 'flex', gap: '8px' }}>
           <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>
-            {isLoading ? 'PARSING...' : '1. PARSE'}
+            {isLoading ? 'Reading...' : '1. Parse'}
           </button>
           <button className="btn btn-inject" onClick={handleAutoFill} disabled={!orders.length}>
-            2. INJECT
+            2. Auto-Fill
           </button>
           <button className="btn btn-secondary btn-sm" onClick={handleUndo} title="Restore previous values">
-            UNDO
+            Undo
           </button>
         </div>
       </div>
 
-      {/* Extracted Payload Queue */}
+      {/* Queue Card */}
       <div className="card">
         <div className="queue-nav">
-          <span>02 // QUEUE {orders.length ? `[${currentIndex + 1}/${orders.length}]` : '[EMPTY]'}</span>
-          <div style={{ display: 'flex', gap: '4px' }}>
+          <span>{orders.length ? `Order ${currentIndex + 1} of ${orders.length}` : 'Order Queue (Empty)'}</span>
+          <div style={{ display: 'flex', gap: '6px' }}>
             {orders.length > 1 && (
               <>
                 <button
@@ -291,7 +295,7 @@ export default function App() {
                     saveState(orders, headers, i, mapping);
                   }}
                 >
-                  ←
+                  Prev
                 </button>
                 <button
                   className="btn btn-secondary btn-sm"
@@ -302,7 +306,7 @@ export default function App() {
                     saveState(orders, headers, i, mapping);
                   }}
                 >
-                  →
+                  Next
                 </button>
               </>
             )}
@@ -314,49 +318,37 @@ export default function App() {
                   saveState([], [], 0, {});
                 }}
               >
-                CLEAR
+                Clear
               </button>
             )}
           </div>
         </div>
 
         {badPhone && (
-          <div className="status-box status-error" style={{ marginBottom: '8px', fontSize: '10px' }}>
-            KILLSWITCH // INVALID NUMBER FLAGGED — WILL SKIP PHONE BOX
+          <div className="status-box status-error" style={{ marginBottom: '10px' }}>
+            Invalid phone number detected — phone field will be skipped.
           </div>
         )}
 
         {orders.length > 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', maxHeight: '190px', overflowY: 'auto' }}>
-            {fields.map(([k, lbl]) => {
-              const isBad = k === 'phone' && isInvalidPhone(cur[k]);
+          <div className="fields-grid">
+            {fields.map(({ key, label, full }) => {
+              const isBad = key === 'phone' && isInvalidPhone(cur[key]);
               return (
-                <div key={k} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
-                  <span
-                    style={{
-                      width: '64px',
-                      fontFamily: 'ui-monospace, monospace',
-                      color: isBad ? '#b91c1c' : '#0f172a',
-                      fontWeight: 700,
-                      letterSpacing: '0.08em',
-                      flexShrink: 0,
-                    }}
-                  >
-                    {lbl}
-                  </span>
+                <div key={key} className={full ? 'field-full' : ''}>
+                  <label className="field-label" style={{ color: isBad ? '#b91c1c' : '#475569' }}>
+                    {label}
+                  </label>
                   <input
-                    value={cur[k] || ''}
+                    value={cur[key] || ''}
                     onChange={(e) => {
-                      const u = orders.map((r, i) => (i === currentIndex ? { ...r, [k]: e.target.value } : r));
+                      const u = orders.map((r, i) => (i === currentIndex ? { ...r, [key]: e.target.value } : r));
                       setOrders(u);
                       saveState(u, headers, currentIndex, mapping);
                     }}
                     style={{
-                      flex: 1,
-                      padding: '4px 7px',
-                      border: isBad ? '1.5px solid #dc2626' : '1px solid #94a3b8',
+                      borderColor: isBad ? '#dc2626' : '#94a3b8',
                       color: isBad ? '#b91c1c' : '#0f172a',
-                      fontSize: '12.5px',
                     }}
                   />
                 </div>
@@ -364,8 +356,8 @@ export default function App() {
             })}
           </div>
         ) : (
-          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#334155', textAlign: 'center', padding: '10px 0', letterSpacing: '0.06em' }}>
-            AWAITING RAW PAYLOAD. PASTE ABOVE AND CLICK 1. PARSE.
+          <div style={{ fontSize: '12.5px', color: '#64748b', textAlign: 'center', padding: '14px 8px' }}>
+            Paste an order message above and click <strong>1. Parse</strong>.
           </div>
         )}
       </div>
