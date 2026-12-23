@@ -215,10 +215,10 @@ export default function PlaygroundPage() {
         <div className="bg-[#050505] border border-white/20 p-6">
           <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white mb-2">
             <AlertTriangle className="w-4 h-4" />
-            <span>REPORT PORTAL / PARSER ISSUE</span>
+            <span>ANY PROBLEM OR FEEDBACK?</span>
           </div>
           <p className="text-xs text-[#888888] mb-4">
-            Did a sample fail to parse or did a real courier portal miss a field? Paste the details below—we fix it within 24 hours.
+            Faced any issue with setup, pricing, or testing? Write it in your own words below.
           </p>
 
           {issueSent ? (
@@ -231,7 +231,7 @@ export default function PlaygroundPage() {
                 type="text"
                 value={issueUrl}
                 onChange={(e) => setIssueUrl(e.target.value)}
-                placeholder="Portal URL (optional)"
+                placeholder="Your email or phone (optional)"
                 className="sm:col-span-4 px-3.5 py-2.5 bg-black border border-white/25 text-white font-mono-tech text-xs focus:border-white outline-none"
               />
               <input
@@ -239,7 +239,7 @@ export default function PlaygroundPage() {
                 required
                 value={issueText}
                 onChange={(e) => setIssueText(e.target.value)}
-                placeholder="Describe what failed or paste the sample text..."
+                placeholder="Type any problem, question, or feedback here..."
                 className="sm:col-span-5 px-3.5 py-2.5 bg-black border border-white/25 text-white text-xs focus:border-white outline-none"
               />
               <button
