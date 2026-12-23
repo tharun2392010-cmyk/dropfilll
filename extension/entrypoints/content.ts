@@ -50,8 +50,8 @@ export default defineContentScript({
       div.textContent = msg;
       Object.assign(div.style, {
         position: 'fixed', bottom: '18px', right: '18px', zIndex: '2147483647',
-        background: '#274488', color: '#fff', padding: '10px 16px', borderRadius: '999px',
-        fontSize: '12px', fontWeight: '600', fontFamily: '-apple-system, BlinkMacSystemFont, sans-serif',
+        background: '#000000', color: '#fff', padding: '10px 16px', borderRadius: '0px', border: '1px solid #FFFFFF', letterSpacing: '0.08em', textTransform: 'uppercase',
+        fontSize: '12px', fontWeight: '600', fontFamily: 'ui-monospace, monospace',
         boxShadow: '0 8px 24px rgba(0,0,0,0.2)', transition: 'opacity 0.2s ease'
       });
       document.body.appendChild(div);
@@ -73,11 +73,11 @@ export default defineContentScript({
       if (matchedOrderKey) {
         learnedMap[sig] = matchedOrderKey;
         chrome.storage?.local?.set({ [hostKey]: learnedMap });
-        showToast(`✓ Learned field "${sig.slice(0, 20)}" → ${matchedOrderKey}`);
+        showToast(`XFILL // MAPPED "${sig.slice(0, 20)}" → ${matchedOrderKey}`);
       } else if (Object.keys(lastActiveOrder).length > 0) {
         learnedValues[sig] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
-        showToast(`✓ Saved default "${rawVal.slice(0, 18)}" for "${sig.slice(0, 18)}"`);
+        showToast(`XFILL // LOCKED "${rawVal.slice(0, 18)}" for "${sig.slice(0, 18)}"`);
       }
     }, true);
 
@@ -174,9 +174,9 @@ export default defineContentScript({
       el.dispatchEvent(new Event('blur', { bubbles: true }));
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
-      el.style.outline = '2px solid #09b4d2';
+      el.style.outline = '2px solid #000000';
       el.dataset.dfFilled = '1';
-      el.style.backgroundColor = '#e6f8fb';
+      el.style.backgroundColor = '#f4f4f5';
       setTimeout(() => { el.style.outline = prevOutline; el.style.backgroundColor = prevBg; }, 1400);
     }
 
@@ -192,7 +192,7 @@ export default defineContentScript({
         }
       }
       undoSnapshot = [];
-      showToast(`↺ Restored ${count} field(s)`);
+      showToast(`XFILL // RESTORED ${count} FIELDS`);
       return count;
     }
     function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
@@ -318,7 +318,7 @@ export default defineContentScript({
           });
         }, 250);
       }
-      if (filled > 0) showToast(`⚡ DropFill filled ${filled} fields`);
+      if (filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS`);
       return filled;
     }
 
