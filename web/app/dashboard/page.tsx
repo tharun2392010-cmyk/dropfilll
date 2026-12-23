@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, isMockMode, getMockProfile, getMockLogs } from '@/lib/supabase';
+import FounderFeedbackBox from '../../components/FounderFeedbackBox';
 import { Key, Copy, Check, LogOut, Download, Sparkles, CheckCircle2, Activity, RotateCcw, FlaskConical, FileText, Monitor } from 'lucide-react';
 
 const SAMPLES = [
@@ -192,6 +193,7 @@ export default function DashboardPage() {
           </div>
           {logs.length === 0 ? <div className="text-center py-8 font-mono-tech text-xs text-[#666666]"><CheckCircle2 className="w-5 h-5 text-[#444444] mx-auto mb-2" />NO EXTERNAL PORTAL INJECTIONS LOGGED YET.</div> : <div className="divide-y divide-white/10 font-mono-tech text-xs">{logs.map((log, i) => (<div key={log.id || i} className="py-3 flex items-center justify-between"><span className="text-white truncate max-w-xs">{log.portal || log.portal_name || "Web Form"}</span><span className="text-[#666666]">{new Date(log.created_at).toLocaleString()}</span></div>))}</div>}
         </div>
+        <FounderFeedbackBox userEmail={profile?.email || ''} />
       </main>
     </div>
   );
