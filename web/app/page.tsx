@@ -1,5 +1,6 @@
 import PricingSection from '../components/PricingSection';
 import AuthNav from '../components/AuthNav';
+import HomeRouter from '../components/HomeRouter';
 import CopyExtensionsBtn from '../components/CopyExtensionsBtn';
 import Link from 'next/link';
 import { ArrowDown, ArrowUpRight, Download, Check, MapPin, Brain, Layers, MessageSquare, Lock, Sparkles, Play } from 'lucide-react';
@@ -15,6 +16,7 @@ export default function HomePage() {
   ];
 
   return (
+    <HomeRouter landing={
     <div className="min-h-screen bg-black text-white">
       {/* FIXED MINIMAL HEADER */}
       <header className="fixed top-0 inset-x-0 z-50 bg-black/85 backdrop-blur-md border-b border-white/10">
@@ -222,5 +224,6 @@ export default function HomePage() {
         </div>
       </footer>
     </div>
+    } />
   );
 }
