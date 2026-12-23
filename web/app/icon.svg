@@ -1,7 +1,1 @@
-<svg xmlns="http://w3.org" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" fill="#000000"/>
-  <g fill="#FFFFFF" transform="translate(8, 25)">
-    <polygon points="282,68 466,68 420,134 236,134"/>
-    <polygon points="46,68 138,68 222,184 383,184 337,250 268,250 374,394 282,394 202,284 122,394 30,394 156,222"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#000000"/><g fill="#FFFFFF" transform="translate(8, 25)"><polygon points="282,68 466,68 420,134 236,134"/><polygon points="46,68 138,68 222,184 383,184 337,250 268,250 374,394 282,394 202,284 122,394 30,394 156,222"/></g></svg>
