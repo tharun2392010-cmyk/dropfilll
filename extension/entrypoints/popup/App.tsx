@@ -26,7 +26,7 @@ export default function App() {
       if (r.orders?.length) { setOrders(r.orders); setHeaders(r.headers || []); setCurrentIndex(r.currentIndex || 0); setMapping(r.mapping || {}); }
       if (r.licenseKey) {
         setLicenseKey(r.licenseKey);
-        fetch(`${SITE}/api/verify-license`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ licenseKey: r.licenseKey, deviceId: "DEV-" + r.licenseKey.slice(-8) }) })
+        fetch(`${SITE}/api/verify-license`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ licenseKey: r.licenseKey, deviceId: r.deviceId || ("PC-" + Math.random().toString(36).slice(2, 10).toUpperCase()) }) })
           .then(res => res.json())
           .then(d => { if (d.valid) { setIsPro(!!d.isCore); setTrialDaysLeft(Number(d.trialDaysLeft ?? 0)); chrome.storage.local.set({ isPro: !!d.isCore }); } })
           .catch(() => {});
@@ -51,7 +51,7 @@ export default function App() {
       const res = await fetch(`${SITE}/api/verify-license`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ licenseKey: clean, deviceId: 'DEV-' + clean.slice(-8) }),
+        body: JSON.stringify({ licenseKey: clean, deviceId: (localStorage.getItem('xf_dev_id') || (() => { const id = 'PC-' + Math.random().toString(36).slice(2, 10).toUpperCase(); localStorage.setItem('xf_dev_id', id); return id; })()) }),
       });
       const data = await res.json();
       if (res.ok && data.valid) {

@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, isMockMode, getMockProfile, getMockLogs } from '@/lib/supabase';
-import { Key, Copy, Check, LogOut, Download, Sparkles, CheckCircle2, Activity, RotateCcw, FlaskConical } from 'lucide-react';
+import { Key, Copy, Check, LogOut, Download, Sparkles, CheckCircle2, Activity, RotateCcw, FlaskConical, FileText, Monitor } from 'lucide-react';
 
 const SAMPLES = [
   { title: 'PAYLOAD 01 · MESSY MESSAGE (PIN AUTO-LOOKUP)', text: 'Riya Sharma, 9840123456\n42 Green Park Main, Near Metro Gate, 641402\nItem: Cotton Kurta Set · COD 1499' },
@@ -19,6 +19,9 @@ export default function DashboardPage() {
   const [copiedSample, setCopiedSample] = useState<number | null>(null);
   const [formKey, setFormKey] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [gstin, setGstin] = useState('');
+  const [companyName, setCompanyName] = useState('');
+  const [showGstModal, setShowGstModal] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,9 +36,9 @@ export default function DashboardPage() {
         const dbProf = json.profile;
         if (dbProf && active) {
           const isCore = ['core', 'pro', 'team'].includes(dbProf.plan);
-          setProfile({ id: dbProf.id, email: dbProf.email || session.user.email || '', license_key: dbProf.license_key, plan: isCore ? 'pro' : 'free' });
+          setProfile({ id: dbProf.id, email: dbProf.email || session.user.email || '', license_key: dbProf.license_key, plan: isCore ? 'pro' : 'free', rawPlan: dbProf.plan || 'free' });
         }
-        const { data: dbLogs } = await supabase.from('sync_logs').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(10);
+        const { data: dbLogs } = await supabase.from('sync_logs').select('*').eq('user_id', session.user.id).order('created_at', { ascending: false }).limit(50);
         if (dbLogs && active) setLogs(dbLogs);
       } finally { if (active) setLoading(false); }
     }
@@ -53,14 +56,39 @@ export default function DashboardPage() {
   };
 
   const handleExportCSV = () => {
-    if (!logs.length) return;
-    const csv = ['Date,Portal,Status', ...logs.map(l => [new Date(l.created_at).toISOString(), l.portal || l.portal_name || 'Web Form', 'Filled'].join(','))].join('\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'xfill-telemetry.csv'; a.click();
+    const rows = logs.length
+      ? logs.map(l => [new Date(l.created_at).toISOString(), `"${(l.portal || l.portal_name || 'Web Form').replace(/"/g, '""')}"`, 'Filled'].join(','))
+      : [`${new Date().toISOString()},"No external fills recorded yet",Ready`];
+    const csv = ['Timestamp,Portal,Status', ...rows].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `xfill-dispatch-logs-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+  };
+
+  const handleDownloadGSTInvoice = () => {
+    const invNo = 'XF-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
+    const dateStr = new Date().toLocaleDateString('en-IN');
+    const amount = profile?.rawPlan === 'team' ? 1999 : 649;
+    const base = (amount / 1.18).toFixed(2);
+    const gst = (amount - Number(base)).toFixed(2);
+    const html = `<!doctype html><html><head><title>GST Tax Invoice ${invNo}</title>
+      <style>body{font-family:monospace;padding:40px;color:#000;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #000;padding:10px;text-align:left;font-size:13px}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:16px}</style>
+      </head><body>
+      <div class="hdr"><div><strong>XFILL TECHNOLOGIES</strong><br/>SAC: 998314 (SaaS Software)<br/>Tamil Nadu, India</div><div style="text-align:right"><strong>TAX INVOICE</strong><br/>Invoice #: ${invNo}<br/>Date: ${dateStr}</div></div>
+      <div style="margin-top:20px"><strong>BILLED TO:</strong><br/>${companyName || profile?.email}<br/>Email: ${profile?.email}<br/>${gstin ? 'GSTIN: ' + gstin.toUpperCase() : 'GSTIN: Unregistered / B2C'}</div>
+      <table><tr><th>Description</th><th>Qty</th><th>Taxable (INR)</th><th>GST 18%</th><th>Total (INR)</th></tr>
+      <tr><td>XFill ${profile?.rawPlan === 'team' ? 'Fleet (10 Workstations)' : 'Pro (2 Workstations)'} Subscription</td><td>1</td><td>₹${base}</td><td>₹${gst}</td><td><strong>₹${amount}.00</strong></td></tr></table>
+      <p style="margin-top:24px;font-size:12px">Computer-generated GST Tax Invoice · License Key: ${profile?.license_key || 'XF-ACTIVE'}</p>
+      <script>window.print();</script></body></html>`;
+    const w = window.open('', '_blank');
+    if (w) { w.document.write(html); w.document.close(); }
   };
 
   if (loading) return <div className="min-h-screen bg-black flex items-center justify-center font-mono-tech text-xs uppercase tracking-widest text-[#888888]">INITIALIZING WORKSPACE...</div>;
   const isCore = profile?.plan === 'pro';
   const fullKey = profile?.license_key || 'XF-FREE-ACTIVE';
+  const maxDevices = profile?.rawPlan === 'team' ? 10 : 2;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -81,27 +109,54 @@ export default function DashboardPage() {
 
       <main className="max-w-5xl mx-auto px-5 py-8 space-y-6">
         <div className="grid md:grid-cols-3 gap-5">
-          <div className="md:col-span-2 bg-[#050505] border border-white/20 p-6">
-            <div className="flex items-center justify-between mb-3">
-              <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-wider text-white"><Key className="w-3.5 h-3.5" /> LICENSE KEY</span>
-              <span className="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-white text-black font-bold">{isCore ? 'PRO ACTIVE' : '3-DAY TRIAL ACTIVE'}</span>
+          <div className="md:col-span-2 bg-[#050505] border border-white/20 p-6 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <span className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-wider text-white"><Key className="w-3.5 h-3.5" /> LICENSE KEY</span>
+                <span className="font-mono-tech text-[10px] uppercase tracking-widest px-2.5 py-0.5 bg-white text-black font-bold">{isCore ? 'PRO ACTIVE' : '3-DAY TRIAL ACTIVE'}</span>
+              </div>
+              <p className="text-xs text-[#888888] mb-4">Open the <strong className="text-white">XFill</strong> Chrome extension, click <strong className="text-white">KEY</strong>, and paste this string.</p>
+              <div className="flex items-center gap-3">
+                <code className="flex-1 bg-black text-white font-mono-tech text-xs sm:text-sm px-4 py-3 border border-white/20 overflow-x-auto select-all">{fullKey}</code>
+                <button onClick={() => copyText(fullKey, () => { setCopied(true); setTimeout(() => setCopied(false), 2000); })} className="inline-flex items-center gap-1.5 px-5 py-3 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-wider shrink-0 transition">{copied ? <><Check className="w-4 h-4" /> COPIED</> : <><Copy className="w-4 h-4" /> COPY KEY</>}</button>
+              </div>
             </div>
-            <p className="text-xs text-[#888888] mb-4">Open the <strong className="text-white">XFill</strong> Chrome extension, click <strong className="text-white">KEY</strong>, and paste this string to activate unlimited fills.</p>
-            <div className="flex items-center gap-3">
-              <code className="flex-1 bg-black text-white font-mono-tech text-xs sm:text-sm px-4 py-3 border border-white/20 overflow-x-auto select-all">{fullKey}</code>
-              <button onClick={() => copyText(fullKey, () => { setCopied(true); setTimeout(() => setCopied(false), 2000); })} className="inline-flex items-center gap-1.5 px-5 py-3 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-wider shrink-0 transition">{copied ? <><Check className="w-4 h-4" /> COPIED</> : <><Copy className="w-4 h-4" /> COPY KEY</>}</button>
+            <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] text-[#777777]">
+              <span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5 text-white" /> WORKSTATION LIMIT: {maxDevices} COMPUTERS</span>
+              <span>ACTIVE</span>
             </div>
           </div>
 
           <div className="bg-[#050505] border border-white/20 p-6 flex flex-col justify-between">
             <div>
-              <span className="font-mono-tech text-[10px] text-[#666666] uppercase tracking-widest">TIER STATUS</span>
+              <span className="font-mono-tech text-[10px] text-[#666666] uppercase tracking-widest">TIER &amp; BILLING</span>
               <div className="mt-1.5 font-display text-2xl font-bold uppercase text-white">{isCore ? 'UNLIMITED PRO' : '3-DAY TRIAL'}</div>
-              <p className="text-xs text-[#888888] mt-1.5">{isCore ? 'Unlimited daily fills enabled.' : 'Unlimited fills for 3 days, then 15/day free forever.'}</p>
+              <p className="text-xs text-[#888888] mt-1.5">{isCore ? `Licensed for ${maxDevices} workstations.` : 'Unlimited fills for 3 days, then 15/day free forever.'}</p>
             </div>
-            {!isCore && <Link href="/#pricing" className="mt-4 inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 border border-white text-white hover:bg-white hover:text-black font-display font-bold text-xs uppercase tracking-wider transition"><Sparkles className="w-3.5 h-3.5" /> UPGRADE PLAN</Link>}
+            <div className="mt-4 space-y-2">
+              {!isCore && <Link href="/#pricing" className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 bg-white text-black hover:bg-[#E0E0E0] font-display font-bold text-xs uppercase tracking-wider transition"><Sparkles className="w-3.5 h-3.5" /> UPGRADE PLAN</Link>}
+              <button type="button" onClick={() => setShowGstModal(!showGstModal)} className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-4 border border-white/25 hover:border-white text-white font-mono-tech text-[11px] uppercase tracking-wider transition">
+                <FileText className="w-3.5 h-3.5" /> GST TAX INVOICE
+              </button>
+            </div>
           </div>
         </div>
+
+        {showGstModal && (
+          <div className="bg-[#050505] border border-white p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <span className="font-display text-sm font-bold uppercase tracking-wider">GENERATE GST TAX INVOICE (18% GST)</span>
+              <button onClick={() => setShowGstModal(false)} className="font-mono-tech text-xs text-[#888888] hover:text-white">✕ CLOSE</button>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              <input value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Company / Legal Name" className="px-3.5 py-2.5 bg-black border border-white/20 text-white text-xs" />
+              <input value={gstin} onChange={(e) => setGstin(e.target.value)} placeholder="GSTIN (e.g. 33AABCU9603R1ZM)" maxLength={15} className="px-3.5 py-2.5 bg-black border border-white/20 text-white text-xs uppercase font-mono-tech" />
+              <button type="button" onClick={handleDownloadGSTInvoice} className="py-2.5 px-4 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-wider">
+                DOWNLOAD / PRINT INVOICE
+              </button>
+            </div>
+          </div>
+        )}
 
         <div key={formKey} className="bg-[#050505] border border-white/20 p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/10">
@@ -132,8 +187,8 @@ export default function DashboardPage() {
 
         <div className="bg-[#050505] border border-white/20 p-6">
           <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white"><Activity className="w-4 h-4" /> EXECUTION LOGS</div>
-            {logs.length > 0 && <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 px-3.5 py-1.5 border border-white/20 hover:border-white font-mono-tech text-xs uppercase text-white"><Download className="w-3.5 h-3.5" /> EXPORT CSV</button>}
+            <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white"><Activity className="w-4 h-4" /> DISPATCH LOGS ({logs.length})</div>
+            <button onClick={handleExportCSV} className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-wider transition"><Download className="w-3.5 h-3.5" /> EXPORT CSV</button>
           </div>
           {logs.length === 0 ? <div className="text-center py-8 font-mono-tech text-xs text-[#666666]"><CheckCircle2 className="w-5 h-5 text-[#444444] mx-auto mb-2" />NO EXTERNAL PORTAL INJECTIONS LOGGED YET.</div> : <div className="divide-y divide-white/10 font-mono-tech text-xs">{logs.map((log, i) => (<div key={log.id || i} className="py-3 flex items-center justify-between"><span className="text-white truncate max-w-xs">{log.portal || log.portal_name || "Web Form"}</span><span className="text-[#666666]">{new Date(log.created_at).toLocaleString()}</span></div>))}</div>}
         </div>

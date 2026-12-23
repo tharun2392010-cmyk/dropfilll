@@ -26,6 +26,7 @@ export default function HomePage() {
             <span>XFILL</span>
           </Link>
           <nav className="hidden md:flex items-center gap-8 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+            <Link href="/playground" className="text-white hover:text-[#CCCCCC] transition">SANDBOX</Link>
             <a href="#telemetry" className="hover:text-white transition">01 // TELEMETRY</a>
             <a href="#architecture" className="hover:text-white transition">02 // SYSTEM</a>
             <a href="#deploy" className="hover:text-white transition">03 // DEPLOY</a>
@@ -64,8 +65,14 @@ export default function HomePage() {
               href="/dashboard"
               className="inline-flex items-center gap-2.5 px-8 py-4 bg-black hover:bg-white hover:text-black text-white border border-white font-display font-bold text-xs uppercase tracking-[0.18em] transition"
             >
-              <span>COMMAND CENTER / LOGIN</span>
+              <span>COMMAND CENTER</span>
               <ArrowUpRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/playground"
+              className="inline-flex items-center gap-2 px-6 py-4 border border-white/30 hover:border-white text-white font-mono-tech text-xs uppercase tracking-[0.18em] transition"
+            >
+              <span>TRY LIVE SANDBOX</span>
             </Link>
             <a
               href="#deploy"
