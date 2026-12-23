@@ -83,9 +83,19 @@ export default function HomePage() {
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-8 font-mono-tech text-xs text-[#777777]">
-            <span className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> 15 FREE FILLS ON INSTALL</span>
-            <span className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> SUBSCRIBERS: MANAGE LICENSE KEY IN COMMAND CENTER</span>
+          <div className="mt-10 grid sm:grid-cols-3 border border-white/15 bg-[#050505] font-mono-tech text-xs">
+            <div className="p-4 border-b sm:border-b-0 sm:border-r border-white/15 flex items-center gap-2.5 text-white">
+              <Check className="w-4 h-4 shrink-0" />
+              <span>ANY PORTAL // SHIPROCKET, DELHIVERY, CUSTOM</span>
+            </div>
+            <div className="p-4 border-b sm:border-b-0 sm:border-r border-white/15 flex items-center gap-2.5 text-white">
+              <Check className="w-4 h-4 shrink-0" />
+              <span>RTO SHIELD // BLOCKS FAKE &amp; DEAD NUMBERS</span>
+            </div>
+            <div className="p-4 flex items-center gap-2.5 text-white">
+              <Check className="w-4 h-4 shrink-0" />
+              <span>15 FREE FILLS // ZERO SIGN-UP TO START</span>
+            </div>
           </div>
         </div>
       </section>
