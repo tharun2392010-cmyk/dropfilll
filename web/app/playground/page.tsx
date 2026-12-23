@@ -22,6 +22,8 @@ const SAMPLES = [
 export default function PlaygroundPage() {
   const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
   const [formKey, setFormKey] = useState<number>(0);
+  const [customOrder, setCustomOrder] = useState("");
+  const [copiedCustom, setCopiedCustom] = useState(false);
   const [issueUrl, setIssueUrl] = useState('');
   const [issueText, setIssueText] = useState('');
   const [issueSent, setIssueSent] = useState(false);
@@ -84,6 +86,35 @@ export default function PlaygroundPage() {
           <p className="text-xs text-[#999999] mt-1.5">
             Copy any sample order below, open your <strong className="text-white">XFill</strong> Chrome extension, click <strong className="text-white">1. PARSE</strong>, then click <strong className="text-white">2. INJECT</strong>.
           </p>
+
+          
+          {/* Manual Typing / Custom Order Input */}
+          <div className="mt-6 bg-black border border-white/25 p-4">
+            <div className="flex items-center justify-between mb-2">
+              <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-white">
+                00 // TYPE OR PASTE YOUR OWN ORDER
+              </span>
+              <button
+                type="button"
+                disabled={!customOrder.trim()}
+                onClick={async () => {
+                  try { await navigator.clipboard.writeText(customOrder); } catch {}
+                  setCopiedCustom(true);
+                  setTimeout(() => setCopiedCustom(false), 2000);
+                }}
+                className="px-3 py-1 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-[11px] uppercase tracking-wider disabled:opacity-35 transition"
+              >
+                {copiedCustom ? "✓ COPIED YOUR TEXT" : "COPY MY TEXT"}
+              </button>
+            </div>
+            <textarea
+              rows={3}
+              value={customOrder}
+              onChange={(e) => setCustomOrder(e.target.value)}
+              placeholder="Manually type or paste any customer name, phone, address, and 6-digit PIN here to test..."
+              className="w-full p-3 bg-[#0A0A0A] border border-white/15 font-mono-tech text-xs text-white focus:border-white outline-none resize-none"
+            />
+          </div>
 
           <div className="grid md:grid-cols-3 gap-4 mt-6">
             {SAMPLES.map((s, idx) => (
