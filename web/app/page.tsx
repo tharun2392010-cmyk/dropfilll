@@ -62,25 +62,12 @@ export default function HomePage() {
               <span>DOWNLOAD EXTENSION (.ZIP)</span>
             </a>
             <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2.5 px-8 py-4 bg-black hover:bg-white hover:text-black text-white border border-white font-display font-bold text-xs uppercase tracking-[0.18em] transition"
-            >
-              <span>COMMAND CENTER</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </Link>
-            <Link
               href="/playground"
-              className="inline-flex items-center gap-2 px-6 py-4 border border-white/30 hover:border-white text-white font-mono-tech text-xs uppercase tracking-[0.18em] transition"
+              className="inline-flex items-center gap-2.5 px-8 py-4 bg-black hover:bg-white hover:text-black text-white border border-white/40 hover:border-white font-display font-bold text-xs uppercase tracking-[0.18em] transition"
             >
               <span>TRY LIVE SANDBOX</span>
+              <ArrowUpRight className="w-4 h-4" />
             </Link>
-            <a
-              href="#deploy"
-              className="inline-flex items-center gap-2 px-5 py-4 text-[#888888] hover:text-white font-mono-tech text-xs uppercase tracking-[0.18em] transition"
-            >
-              <span>INSTALL</span>
-              <ArrowDown className="w-3.5 h-3.5" />
-            </a>
           </div>
 
           <div className="mt-10 grid sm:grid-cols-3 border border-white/15 bg-[#050505] font-mono-tech text-xs">
