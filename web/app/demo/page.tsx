@@ -65,14 +65,14 @@ export default function DemoStressSandbox() {
                     {copiedIdx === i ? '✓ Copied!' : 'Copy'}
                   </button>
                 </div>
-                <pre className="text-xs text-[#888888] bg-black text-white p-2.5  whitespace-pre-wrap font-mono border border-slate-100">{s.text}</pre>
+                <pre className="text-xs text-[#888888] bg-black text-white p-2.5  whitespace-pre-wrap font-mono border border-white/15">{s.text}</pre>
               </div>
             ))}
           </div>
 
           {/* Right: Multi-Field Courier Portal Simulator */}
           <form onSubmit={handleSubmit} className="lg:col-span-7 bg-[#050505] text-white p-6  border border-white/15 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div className="flex items-center justify-between border-b border-white/15 pb-3">
               <h2 className="text-base font-extrabold text-white">Step 2: Shiprocket / Delhivery Style Form</h2>
               <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-full">Simulated PIN Cascade Active</span>
             </div>
