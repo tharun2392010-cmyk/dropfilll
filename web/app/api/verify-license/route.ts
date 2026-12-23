@@ -65,10 +65,17 @@ export async function POST(req: Request) {
     }
 
     const supabase = createClient(supabaseUrl, serviceKey);
+    const { data: profCheck } = await supabase
+      .from('profiles')
+      .select('plan')
+      .eq('license_key', cleanKey)
+      .maybeSingle();
+    const maxDevices = profCheck?.plan === 'team' ? 10 : 2;
+
     const { data: bindRes, error } = await supabase.rpc('verify_and_bind_device', {
       p_license_key: cleanKey,
       p_device_id: cleanDevice,
-      p_max_devices: 2,
+      p_max_devices: maxDevices,
     });
 
     if ((error || !bindRes || !bindRes.valid) && cleanKey.startsWith("DF-FREE-") && cleanKey.length === 28) {

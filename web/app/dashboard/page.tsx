@@ -124,7 +124,21 @@ export default function DashboardPage() {
             </div>
             <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between font-mono-tech text-[11px] text-[#777777]">
               <span className="inline-flex items-center gap-1.5"><Monitor className="w-3.5 h-3.5 text-white" /> WORKSTATION LIMIT: {maxDevices} COMPUTERS</span>
-              <span>ACTIVE</span>
+              <button
+                type="button"
+                onClick={async () => {
+                  const { data: { session } } = await supabase.auth.getSession();
+                  if (!session?.access_token) return;
+                  await fetch("/api/reset-devices", {
+                    method: "POST",
+                    headers: { Authorization: "Bearer " + session.access_token },
+                  });
+                  alert("All bound workstations cleared. You can now activate XFill on your new computer.");
+                }}
+                className="underline text-white hover:text-[#CCCCCC] uppercase"
+              >
+                RESET DEVICES
+              </button>
             </div>
           </div>
 
