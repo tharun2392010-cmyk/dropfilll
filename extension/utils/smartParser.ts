@@ -70,8 +70,8 @@ function parseSingleOrder(block: string): OrderRow | null {
   for (const part of parts) {
     if (!part) continue;
     const digits = part.replace(/\D/g, '');
-    if (!row.phone && digits.length >= 10 && digits.length <= 12 && /^[6-9]\d{9}$/.test(digits.slice(-10))) {
-      row.phone = digits.slice(-10);
+    if (!row.phone && digits.length >= 7 && digits.length <= 15 && !/^(\d)\1+$/.test(digits)) {
+      row.phone = part.trim();
       continue;
     }
     // Explicit currency or payment keyword (e.g. "₹1499", "Rs 850", "COD 1200", "Prepaid")
@@ -85,7 +85,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
     // Bare 6-digit Indian Pincode (never treated as price)
-    const pinMatch = part.match(/\b[1-9]\d{5}\b/);
+    const pinMatch = part.match(/\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/i);
     if (pinMatch && !row.pincode) {
       row.pincode = pinMatch[0];
       const textWithoutPin = part.replace(pinMatch[0], '').trim();

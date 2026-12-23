@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Check } from 'lucide-react';
 
 export default function PricingSection() {
-  const [currency, setCurrency] = useState<'INR' | 'USD'>('INR');
+  const [currency, setCurrency] = useState<'INR' | 'USD'>('USD');
   const [yearly, setYearly] = useState<boolean>(true);
 
   const plans = [
@@ -54,7 +54,7 @@ export default function PricingSection() {
         'Everything in Pro',
         'Up to 10 computers across your team',
         'Export full dispatch history as CSV',
-        'Priority direct support & GST invoice',
+        'Priority direct support & tax invoice',
       ],
     },
   ];

@@ -35,12 +35,12 @@ export default defineContentScript({
 
     
     function isValidPhoneNumber(raw: string): boolean {
-      const digits = String(raw || "").replace(/\D/g, "").slice(-10);
-      if (digits.length !== 10) return false;
-      if (!/^[6-9]\d{9}$/.test(digits)) return false;
-      if (/^(\d)\1{9}$/.test(digits)) return false;
-      const blocked = new Set(["1234567890", "0123456789", "9876543210"]);
-      if (blocked.has(digits)) return false;
+      const digits = String(raw || "").replace(/\D/g, "");
+      if (digits.length < 7 || digits.length > 15) return false;
+      if (/^(\d)\1+$/.test(digits)) return false;
+      const tail10 = digits.slice(-10);
+      const blocked = new Set(["1234567890", "0123456789", "9876543210", "5555555555"]);
+      if (blocked.has(tail10)) return false;
       return true;
     }
 

@@ -133,9 +133,9 @@ export default function App() {
 
   const isInvalidPhone = (v: string) => {
   if (!v) return false;
-  const d = String(v).replace(/\D/g, "").slice(-10);
-  if (d.length !== 10 || !/^[6-9]\d{9}$/.test(d) || /^(\d)\1{9}$/.test(d)) return true;
-  return ["1234567890", "0123456789", "9876543210"].includes(d);
+  const d = String(v).replace(/\D/g, "");
+  if (d.length < 7 || d.length > 15 || /^(\d)\1+$/.test(d)) return true;
+  return ["1234567890", "0123456789", "9876543210", "5555555555"].includes(d.slice(-10));
 };
 
   const cur = orders[currentIndex] || {};

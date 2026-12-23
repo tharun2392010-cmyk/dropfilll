@@ -8,7 +8,7 @@ import { ArrowDown, ArrowUpRight, Download, Check, MapPin, Brain, Layers, Messag
 export default function HomePage() {
   const features = [
     { id: '01', icon: MessageSquare, title: 'CHAOS-TO-QUEUE', desc: 'Paste 20 raw WhatsApp messages or Excel rows at once. Dispatch them 1 by 1 in 15ms.' },
-    { id: '02', icon: MapPin, title: 'AUTO-PIN & LOCK', desc: 'Resolves 6-digit Indian PINs to City & State and locks them against slow courier portal resets.' },
+    { id: '02', icon: MapPin, title: 'AUTO-PIN & LOCK', desc: 'Resolves postal/ZIP codes to City & State and locks them against slow portal auto-resets.' },
     { id: '03', icon: Sparkles, title: 'BAD-NUMBER KILLSWITCH', desc: 'Detects and blocks fake, incomplete, or repeated digits before you ship.' },
     { id: '04', icon: Layers, title: 'SMART FIELD SPLITTER', desc: 'Auto-splits long addresses into Line 1/Line 2, selects COD vs. Prepaid, and skips pickup boxes.' },
     { id: '05', icon: Brain, title: '1-SHOT SITE MEMORY', desc: 'Fill an unknown box once. XFill maps the selector and remembers it on that portal forever.' },
@@ -73,7 +73,7 @@ export default function HomePage() {
           <div className="mt-10 grid sm:grid-cols-3 border border-white/15 bg-[#050505] font-mono-tech text-xs">
             <div className="p-4 border-b sm:border-b-0 sm:border-r border-white/15 flex items-center gap-2.5 text-white">
               <Check className="w-4 h-4 shrink-0" />
-              <span>ANY PORTAL // SHIPROCKET, DELHIVERY, CUSTOM</span>
+              <span>ANY PORTAL // SHOPIFY, DHL, FEDEX, SHIPROCKET, CUSTOM</span>
             </div>
             <div className="p-4 border-b sm:border-b-0 sm:border-r border-white/15 flex items-center gap-2.5 text-white">
               <Check className="w-4 h-4 shrink-0" />
