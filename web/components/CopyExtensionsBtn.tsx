@@ -13,8 +13,12 @@ export default function CopyExtensionsBtn() {
     setTimeout(() => setCopied(false), 2000);
   };
   return (
-    <button type="button" onClick={handleCopy} className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-black/10 text-[11px] font-semibold text-[#1d1d1f] hover:bg-neutral-50 transition">
-      {copied ? <><Check className="w-3 h-3 text-emerald-600" /> Copied URL</> : <><Copy className="w-3 h-3 text-[#09b4d2]" /> Copy chrome://extensions</>}
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="mt-4 inline-flex items-center gap-2 px-3.5 py-2 bg-black hover:bg-white text-white hover:text-black border border-[#444444] hover:border-white font-mono-tech text-[11px] uppercase tracking-wider transition"
+    >
+      {copied ? <><Check className="w-3.5 h-3.5" /> COPIED URL</> : <><Copy className="w-3.5 h-3.5" /> COPY CHROME://EXTENSIONS</>}
     </button>
   );
 }

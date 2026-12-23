@@ -10,12 +10,12 @@ export default function PricingSection() {
 
   const plans = [
     {
-      name: 'Free Starter',
-      tag: 'Under 15 orders/day',
-      desc: 'Test right away with 15 free fills, then sign up free to unlock a 3-Day Unlimited Trial.',
+      name: 'FREE STARTER',
+      tag: 'TIER 01 // UNDER 15 ORDERS/DAY',
+      desc: 'Test immediately with 15 free fills, then sign up free to unlock a 3-Day Unlimited Trial.',
       price: currency === 'INR' ? '₹0' : '$0',
-      period: 'forever',
-      cta: 'Start Free Trial',
+      period: 'FOREVER',
+      cta: 'START FREE TRIAL',
       href: '/signup',
       featured: false,
       bullets: [
@@ -26,12 +26,12 @@ export default function PricingSection() {
       ],
     },
     {
-      name: 'Core Business',
-      tag: 'Most Popular · Growing Stores',
-      desc: 'For daily order dispatch. Saves 90+ minutes every afternoon and prevents wrong-address returns.',
+      name: 'CORE BUSINESS',
+      tag: 'TIER 02 // MOST POPULAR',
+      desc: 'Built for daily order dispatch. Saves 90+ minutes daily and eliminates wrong-address returns.',
       price: currency === 'INR' ? (yearly ? '₹649' : '₹799') : (yearly ? '$9' : '$12'),
-      period: '/ month',
-      cta: 'Get Core Business',
+      period: '/ MONTH',
+      cta: 'DEPLOY CORE PLAN',
       href: '/signup?plan=core',
       featured: true,
       bullets: [
@@ -42,12 +42,12 @@ export default function PricingSection() {
       ],
     },
     {
-      name: 'Team Operations',
-      tag: 'High-Volume Fulfillment',
-      desc: 'For busy warehouses and agencies running multiple packing desks every day.',
+      name: 'TEAM OPERATIONS',
+      tag: 'TIER 03 // HIGH-VOLUME',
+      desc: 'For high-throughput warehouses and agencies running multiple packing stations simultaneously.',
       price: currency === 'INR' ? (yearly ? '₹1,999' : '₹2,499') : (yearly ? '$29' : '$39'),
-      period: '/ month',
-      cta: 'Start Team Plan',
+      period: '/ MONTH',
+      cta: 'DEPLOY TEAM PLAN',
       href: '/signup?plan=team',
       featured: false,
       bullets: [
@@ -61,51 +61,87 @@ export default function PricingSection() {
 
   return (
     <section id="pricing" className="py-20 px-5">
-      <div className="max-w-5xl mx-auto">
-        <div className="text-center max-w-xl mx-auto mb-10">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[#09b4d2] mb-2">Simple, Honest Pricing</p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.025em] text-[#1d1d1f]">
-            Free to start. Upgrade only when orders scale.
-          </h2>
-          <p className="mt-2.5 text-sm text-[#6e6e73]">
-            Try 15 fills without an account, or sign up free for 3 full days of unlimited access.
-          </p>
+      <div className="max-w-6xl mx-auto">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+          <div>
+            <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#777777]">03 // ACCESS TIERS</span>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white mt-2">
+              FREE TO START. SCALE ON DEMAND.
+            </h2>
+          </div>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-            <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.08]">
-              <button onClick={() => setCurrency('INR')} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${currency === 'INR' ? 'bg-[#1d1d1f] text-white' : 'text-[#6e6e73]'}`}>INR (₹)</button>
-              <button onClick={() => setCurrency('USD')} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${currency === 'USD' ? 'bg-[#1d1d1f] text-white' : 'text-[#6e6e73]'}`}>USD ($)</button>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="inline-flex border border-[#333333] bg-black">
+              <button
+                onClick={() => setCurrency('INR')}
+                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${currency === 'INR' ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
+              >
+                INR (₹)
+              </button>
+              <button
+                onClick={() => setCurrency('USD')}
+                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${currency === 'USD' ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
+              >
+                USD ($)
+              </button>
             </div>
-            <div className="inline-flex rounded-full bg-white p-1 border border-black/[0.08]">
-              <button onClick={() => setYearly(false)} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${!yearly ? 'bg-[#09b4d2] text-white' : 'text-[#6e6e73]'}`}>Monthly</button>
-              <button onClick={() => setYearly(true)} className={`px-3.5 py-1 text-xs font-semibold rounded-full transition ${yearly ? 'bg-[#09b4d2] text-white' : 'text-[#6e6e73]'}`}>Yearly · Save 20%</button>
+
+            <div className="inline-flex border border-[#333333] bg-black">
+              <button
+                onClick={() => setYearly(false)}
+                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${!yearly ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
+              >
+                MONTHLY
+              </button>
+              <button
+                onClick={() => setYearly(true)}
+                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${yearly ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
+              >
+                YEARLY [-20%]
+              </button>
             </div>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-5 items-stretch">
+        <div className="grid md:grid-cols-3 gap-6 items-stretch">
           {plans.map((p) => (
-            <div key={p.name} className={`rounded-[26px] p-7 flex flex-col justify-between bg-white transition ${p.featured ? 'border-2 border-[#09b4d2] shadow-[0_20px_50px_rgba(0,113,227,0.12)]' : 'border border-black/[0.08] shadow-[0_4px_20px_rgba(0,0,0,0.03)]'}`}>
+            <div
+              key={p.name}
+              className={`p-8 flex flex-col justify-between bg-[#050505] transition ${
+                p.featured ? 'border-2 border-white' : 'border border-[#222222]'
+              }`}
+            >
               <div>
-                <span className={`inline-block text-[11px] font-semibold px-3 py-1 rounded-full mb-3 ${p.featured ? 'bg-[#09b4d2] text-white' : 'bg-[#f4fafc] text-[#424245]'}`}>
+                <span
+                  className={`inline-block font-mono-tech text-[10px] tracking-[0.15em] px-2.5 py-1 mb-5 ${
+                    p.featured ? 'bg-white text-black font-bold' : 'border border-[#333333] text-[#888888]'
+                  }`}
+                >
                   {p.tag}
                 </span>
-                <h3 className="text-xl font-bold text-[#1d1d1f]">{p.name}</h3>
-                <p className="text-xs text-[#6e6e73] mt-1.5 leading-relaxed">{p.desc}</p>
-                <div className="mt-5 flex items-baseline gap-1.5">
-                  <span className="text-4xl font-bold tracking-tight text-[#1d1d1f]">{p.price}</span>
-                  <span className="text-xs font-medium text-[#86868b]">{p.period}</span>
+                <h3 className="font-display text-xl font-bold tracking-wider text-white">{p.name}</h3>
+                <p className="text-xs text-[#888888] mt-2 leading-relaxed">{p.desc}</p>
+                <div className="mt-6 pb-6 border-b border-[#222222] flex items-baseline gap-2">
+                  <span className="font-display text-4xl font-bold tracking-tight text-white">{p.price}</span>
+                  <span className="font-mono-tech text-xs text-[#666666]">{p.period}</span>
                 </div>
-                <ul className="mt-6 space-y-3 text-xs text-[#424245]">
+                <ul className="mt-6 space-y-3.5 text-xs text-[#CCCCCC]">
                   {p.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2">
-                      <Check className="w-4 h-4 text-[#09b4d2] shrink-0 mt-0.5" />
+                    <li key={b} className="flex items-start gap-2.5">
+                      <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <Link href={p.href} className={`mt-8 block text-center py-3 px-5 rounded-full text-xs font-semibold transition ${p.featured ? 'bg-[#09b4d2] hover:bg-[#089eb8] text-white' : 'bg-[#1d1d1f] hover:bg-black text-white'}`}>
+              <Link
+                href={p.href}
+                className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${
+                  p.featured
+                    ? 'bg-white hover:bg-[#E5E5E5] text-black'
+                    : 'bg-black hover:bg-white text-white hover:text-black border border-white'
+                }`}
+              >
                 {p.cta}
               </Link>
             </div>
