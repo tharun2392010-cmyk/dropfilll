@@ -2,7 +2,7 @@ import PricingSection from '../components/PricingSection';
 import AuthNav from '../components/AuthNav';
 import CopyExtensionsBtn from '../components/CopyExtensionsBtn';
 import Link from 'next/link';
-import { ArrowDown, Download, Check, MapPin, Brain, Layers, MessageSquare, Lock, Sparkles, Play } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Download, Check, MapPin, Brain, Layers, MessageSquare, Lock, Sparkles, Play } from 'lucide-react';
 
 export default function HomePage() {
   const features = [
@@ -23,7 +23,7 @@ export default function HomePage() {
             <img src="/boxlogo.svg" alt="XFill" className="w-6 h-6" />
             <span>XFILL</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-9 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#777777]">
+          <nav className="hidden md:flex items-center gap-8 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#777777]">
             <a href="#telemetry" className="hover:text-white transition">01 // TELEMETRY</a>
             <a href="#architecture" className="hover:text-white transition">02 // SYSTEM</a>
             <a href="#deploy" className="hover:text-white transition">03 // DEPLOY</a>
@@ -33,7 +33,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* STAGE 01: FULL-VIEWPORT HERO (100VH) */}
+      {/* STAGE 01: FULL-VIEWPORT HERO (NEW VISITORS + SUBSCRIBER ACCESS) */}
       <section className="min-h-screen flex flex-col justify-center pt-24 pb-16 px-6 border-b border-white/10">
         <div className="max-w-6xl mx-auto w-full">
           <p className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#666666] mb-6">
@@ -58,18 +58,25 @@ export default function HomePage() {
               <Download className="w-4 h-4" />
               <span>DOWNLOAD EXTENSION (.ZIP)</span>
             </a>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-2.5 px-8 py-4 bg-black hover:bg-white hover:text-black text-white border border-white font-display font-bold text-xs uppercase tracking-[0.18em] transition"
+            >
+              <span>COMMAND CENTER / LOGIN</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
             <a
               href="#deploy"
-              className="inline-flex items-center gap-2.5 px-8 py-4 bg-black hover:bg-white hover:text-black text-white border border-white/40 hover:border-white font-display font-bold text-xs uppercase tracking-[0.18em] transition"
+              className="inline-flex items-center gap-2 px-5 py-4 text-[#888888] hover:text-white font-mono-tech text-xs uppercase tracking-[0.18em] transition"
             >
-              <span>HOW TO INSTALL</span>
-              <ArrowDown className="w-4 h-4" />
+              <span>INSTALL</span>
+              <ArrowDown className="w-3.5 h-3.5" />
             </a>
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-8 font-mono-tech text-xs text-[#777777]">
             <span className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> 15 FREE FILLS ON INSTALL</span>
-            <span className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> 3-DAY UNLIMITED TRIAL ON SIGNUP</span>
+            <span className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> SUBSCRIBERS: MANAGE LICENSE KEY IN COMMAND CENTER</span>
           </div>
         </div>
       </section>
@@ -89,7 +96,6 @@ export default function HomePage() {
             </span>
           </div>
 
-          {/* RESERVED 16:9 VIDEO CONTAINER (Drop demo.mp4 into web/public/demo.mp4 anytime) */}
           <div className="border border-white/20 bg-[#050505]">
             <div className="px-5 py-3 border-b border-white/10 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.2em] uppercase text-[#777777]">
               <span className="flex items-center gap-2 text-white">
@@ -100,7 +106,7 @@ export default function HomePage() {
             </div>
 
             <div className="relative aspect-video bg-black flex flex-col items-center justify-center p-8 text-center">
-              {/* Uncomment the <video> tag below once web/public/demo.mp4 is added */}
+              {/* Uncomment below once web/public/demo.mp4 is added */}
               {/* <video src="/demo.mp4" autoPlay loop muted playsInline className="w-full h-full object-cover" /> */}
 
               <div className="w-16 h-16 border border-white/30 flex items-center justify-center mb-5">
@@ -115,7 +121,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* 3 RAW PHYSICS METRICS */}
           <div className="grid grid-cols-3 border-x border-b border-white/20 bg-black">
             <div className="p-6 sm:p-8 border-r border-white/15">
               <div className="font-display text-3xl sm:text-5xl font-bold text-white">15 MS</div>
@@ -209,6 +214,7 @@ export default function HomePage() {
             <span>XFILL © 2026</span>
           </div>
           <div className="flex items-center gap-8">
+            <Link href="/dashboard" className="hover:text-white transition">COMMAND CENTER</Link>
             <Link href="/privacy" className="hover:text-white transition">PRIVACY</Link>
             <Link href="/demo" className="hover:text-white transition">DEMO</Link>
             <Link href="/playground" className="hover:text-white transition">PLAYGROUND</Link>
