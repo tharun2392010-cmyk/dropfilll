@@ -10,138 +10,102 @@ export default function PricingSection() {
 
   const plans = [
     {
-      name: 'FREE STARTER',
-      tag: 'TIER 01 // UNDER 15 ORDERS/DAY',
-      desc: 'Test immediately with 15 free fills, then sign up free to unlock a 3-Day Unlimited Trial.',
+      name: 'FREE',
+      tag: 'UNDER 15 ORDERS / DAY',
+      desc: '15 free fills immediately. Sign up free to unlock 3 days of unlimited fills.',
       price: currency === 'INR' ? '₹0' : '$0',
       period: 'FOREVER',
       cta: 'START FREE TRIAL',
       href: '/signup',
       featured: false,
       bullets: [
-        '15 free autofills right after install (no sign-up)',
-        '3-Day Unlimited Trial when you create a free account',
-        '15 autofills/day free forever after trial ends',
+        '15 free fills on install (no account)',
+        '3-Day Unlimited Trial on free signup',
+        '15 fills/day free forever after trial',
         'Automatic PIN-to-City & State lookup',
       ],
     },
     {
-      name: 'CORE BUSINESS',
-      tag: 'TIER 02 // MOST POPULAR',
-      desc: 'Built for daily order dispatch. Saves 90+ minutes daily and eliminates wrong-address returns.',
+      name: 'PRO',
+      tag: 'MOST POPULAR',
+      desc: 'For daily dispatch. Saves 90+ minutes every afternoon and stops wrong-address returns.',
       price: currency === 'INR' ? (yearly ? '₹649' : '₹799') : (yearly ? '$9' : '$12'),
       period: '/ MONTH',
-      cta: 'DEPLOY CORE PLAN',
+      cta: 'GET PRO',
       href: '/signup?plan=core',
       featured: true,
       bullets: [
-        'Unlimited daily autofills with zero caps',
-        'Paste 20+ orders at once into a 1-by-1 queue',
-        'Use on 2 computers (Owner + Packing Desk)',
-        'Remembers custom fields across all portals',
+        'Unlimited daily fills, zero caps',
+        'Paste 20+ orders into a 1-by-1 queue',
+        '2 computers (Owner + Packing Desk)',
+        'Remembers custom fields across all sites',
       ],
     },
     {
-      name: 'TEAM OPERATIONS',
-      tag: 'TIER 03 // HIGH-VOLUME',
-      desc: 'For high-throughput warehouses and agencies running multiple packing stations simultaneously.',
+      name: 'FLEET',
+      tag: 'HIGH-VOLUME OPS',
+      desc: 'For warehouses and agencies running multiple packing desks simultaneously.',
       price: currency === 'INR' ? (yearly ? '₹1,999' : '₹2,499') : (yearly ? '$29' : '$39'),
       period: '/ MONTH',
-      cta: 'DEPLOY TEAM PLAN',
+      cta: 'GET FLEET',
       href: '/signup?plan=team',
       featured: false,
       bullets: [
-        'Everything included in Core Business',
-        'Use on up to 10 computers across your team',
-        'Download full dispatch history as CSV anytime',
-        'Priority direct support & GST tax invoice',
+        'Everything in Pro',
+        'Up to 10 computers across your team',
+        'Export full dispatch history as CSV',
+        'Priority direct support & GST invoice',
       ],
     },
   ];
 
   return (
     <section id="pricing" className="py-20 px-5">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-          <div>
-            <span className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#777777]">03 // ACCESS TIERS</span>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white mt-2">
-              FREE TO START. SCALE ON DEMAND.
-            </h2>
-          </div>
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center max-w-xl mx-auto mb-12">
+          <p className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#777777] mb-2">PRICING</p>
+          <h2 className="font-display text-3xl sm:text-4xl font-bold uppercase tracking-tight text-white">
+            FREE TO START. UPGRADE WHEN YOU SCALE.
+          </h2>
+          <p className="mt-2.5 text-sm text-[#888888]">
+            Test 15 fills without an account, or sign up free for 3 days unlimited.
+          </p>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="inline-flex border border-[#333333] bg-black">
-              <button
-                onClick={() => setCurrency('INR')}
-                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${currency === 'INR' ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
-              >
-                INR (₹)
-              </button>
-              <button
-                onClick={() => setCurrency('USD')}
-                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${currency === 'USD' ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
-              >
-                USD ($)
-              </button>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono-tech">
+            <div className="inline-flex bg-black border border-white/20">
+              <button onClick={() => setCurrency('INR')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'INR' ? 'bg-white text-black font-bold' : 'text-[#888888]'}`}>INR (₹)</button>
+              <button onClick={() => setCurrency('USD')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'USD' ? 'bg-white text-black font-bold' : 'text-[#888888]'}`}>USD ($)</button>
             </div>
-
-            <div className="inline-flex border border-[#333333] bg-black">
-              <button
-                onClick={() => setYearly(false)}
-                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${!yearly ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
-              >
-                MONTHLY
-              </button>
-              <button
-                onClick={() => setYearly(true)}
-                className={`px-4 py-2 font-mono-tech text-xs uppercase tracking-wider transition ${yearly ? 'bg-white text-black font-bold' : 'text-[#888888] hover:text-white'}`}
-              >
-                YEARLY [-20%]
-              </button>
+            <div className="inline-flex bg-black border border-white/20">
+              <button onClick={() => setYearly(false)} className={`px-4 py-1.5 text-xs uppercase transition ${!yearly ? 'bg-white text-black font-bold' : 'text-[#888888]'}`}>MONTHLY</button>
+              <button onClick={() => setYearly(true)} className={`px-4 py-1.5 text-xs uppercase transition ${yearly ? 'bg-white text-black font-bold' : 'text-[#888888]'}`}>YEARLY · -20%</button>
             </div>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6 items-stretch">
+        <div className="grid md:grid-cols-3 gap-5 items-stretch">
           {plans.map((p) => (
-            <div
-              key={p.name}
-              className={`p-8 flex flex-col justify-between bg-[#050505] transition ${
-                p.featured ? 'border-2 border-white' : 'border border-[#222222]'
-              }`}
-            >
+            <div key={p.name} className={`p-7 flex flex-col justify-between bg-[#050505] transition ${p.featured ? 'border-2 border-white' : 'border border-white/15'}`}>
               <div>
-                <span
-                  className={`inline-block font-mono-tech text-[10px] tracking-[0.15em] px-2.5 py-1 mb-5 ${
-                    p.featured ? 'bg-white text-black font-bold' : 'border border-[#333333] text-[#888888]'
-                  }`}
-                >
+                <span className={`inline-block font-mono-tech text-[10px] tracking-widest px-2.5 py-1 mb-4 ${p.featured ? 'bg-white text-black font-bold' : 'border border-white/20 text-[#888888]'}`}>
                   {p.tag}
                 </span>
-                <h3 className="font-display text-xl font-bold tracking-wider text-white">{p.name}</h3>
+                <h3 className="font-display text-xl font-bold uppercase tracking-wider text-white">{p.name}</h3>
                 <p className="text-xs text-[#888888] mt-2 leading-relaxed">{p.desc}</p>
-                <div className="mt-6 pb-6 border-b border-[#222222] flex items-baseline gap-2">
+                <div className="mt-5 flex items-baseline gap-2">
                   <span className="font-display text-4xl font-bold tracking-tight text-white">{p.price}</span>
                   <span className="font-mono-tech text-xs text-[#666666]">{p.period}</span>
                 </div>
-                <ul className="mt-6 space-y-3.5 text-xs text-[#CCCCCC]">
+                <ul className="mt-6 space-y-3 text-xs text-[#CCCCCC]">
                   {p.bullets.map((b) => (
-                    <li key={b} className="flex items-start gap-2.5">
+                    <li key={b} className="flex items-start gap-2">
                       <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />
                       <span>{b}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <Link
-                href={p.href}
-                className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${
-                  p.featured
-                    ? 'bg-white hover:bg-[#E5E5E5] text-black'
-                    : 'bg-black hover:bg-white text-white hover:text-black border border-white'
-                }`}
-              >
+              <Link href={p.href} className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${p.featured ? 'bg-white hover:bg-[#E5E5E5] text-black' : 'bg-black hover:bg-white text-white hover:text-black border border-white'}`}>
                 {p.cta}
               </Link>
             </div>
