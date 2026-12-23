@@ -2,14 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { CheckCircle2, HeartHandshake, Send, ArrowLeft } from 'lucide-react';
+import { CheckCircle2, Send, ArrowLeft } from 'lucide-react';
 
 const REASONS = [
-  { id: 'portal', label: "Didn't fill fields on my specific portal" },
-  { id: 'setup', label: 'Setup or license activation felt confusing' },
-  { id: 'limit', label: 'Hit the 15/day limit or pricing concern' },
-  { id: 'features', label: 'Missing a feature my workflow needs' },
-  { id: 'temporary', label: 'Only needed it for a one-time task' },
+  { id: 'portal', label: 'Portal fields did not fill automatically' },
+  { id: 'setup', label: 'Setup or license activation took too long' },
+  { id: 'limit', label: 'Hit the 15/day free limit' },
+  { id: 'features', label: 'Missing a specific workflow capability' },
+  { id: 'temporary', label: 'Only needed for a single task' },
 ];
 
 export default function UninstallPage() {
@@ -23,42 +23,38 @@ export default function UninstallPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4fafc] text-[#162852] flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-lg">
-        <Link href="/" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6e6e73] hover:text-[#162852] mb-6 transition">
-          <ArrowLeft className="w-3.5 h-3.5" /> Back to DropFill
+        <Link href="/" className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-widest text-[#777777] hover:text-white mb-6 transition">
+          <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
         </Link>
 
-        <div className="bg-white rounded-[28px] border border-black/[0.08] shadow-[0_20px_50px_rgba(0,0,0,0.05)] p-7 sm:p-9">
-          <div className="flex items-center gap-3 mb-5">
-            <img
-              src="/boxlogo.png"
-              alt="DropFill"
-              className="w-10 h-10 rounded-xl object-contain [image-rendering:-webkit-optimize-contrast] shadow-sm"
-            />
+        <div className="bg-[#050505] border border-white/20 p-7 sm:p-9">
+          <div className="flex items-center gap-3 mb-6">
+            <img src="/boxlogo.svg" alt="XFill" className="w-9 h-9 border border-white/20" />
             <div>
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#09b4d2]">10-Second Feedback</span>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Sorry to see you go.</h1>
+              <span className="font-mono-tech text-[10px] uppercase tracking-widest text-[#777777]">DIAGNOSTIC</span>
+              <h1 className="font-display text-xl font-bold uppercase tracking-wide">WHY DID YOU REMOVE XFILL?</h1>
             </div>
           </div>
 
           {submitted ? (
-            <div className="py-6 text-center space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
-              <h2 className="text-lg font-bold">Thank you — we read every response.</h2>
-              <p className="text-xs text-[#6e6e73] max-w-sm mx-auto leading-relaxed">
-                Your free account (15 autofills/day) and saved license key remain active anytime you want to come back.
+            <div className="py-6 text-center space-y-4">
+              <CheckCircle2 className="w-9 h-9 text-white mx-auto" />
+              <h2 className="font-display text-lg font-bold uppercase">LOGGED. WE FIX ISSUES FAST.</h2>
+              <p className="text-xs text-[#888888] max-w-sm mx-auto leading-relaxed">
+                Your 15 fills/day free account and license key remain active whenever you want to redeploy.
               </p>
-              <div className="pt-3">
-                <Link href="/dashboard" className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-[#09b4d2] hover:bg-[#089eb8] text-white font-semibold text-xs transition">
-                  Reinstall Anytime from Dashboard
+              <div className="pt-2">
+                <Link href="/dashboard" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-black font-display font-bold text-xs uppercase tracking-wider">
+                  REDEPLOY FROM WORKSPACE
                 </Link>
               </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <p className="text-xs text-[#6e6e73] leading-relaxed">
-                What made you remove DropFill today? Tap one option below—it helps us fix issues within 24 hours:
+              <p className="text-xs text-[#888888] leading-relaxed">
+                Select the failure point below so we can engineer a fix:
               </p>
 
               <div className="space-y-2">
@@ -67,33 +63,28 @@ export default function UninstallPage() {
                     key={r.id}
                     type="button"
                     onClick={() => setSelected(r.id)}
-                    className={`w-full text-left px-4 py-3 rounded-2xl text-xs font-semibold border transition flex items-center justify-between ${
+                    className={`w-full text-left px-4 py-3 text-xs font-mono-tech border transition flex items-center justify-between ${
                       selected === r.id
-                        ? 'bg-[#09b4d2]/10 border-[#09b4d2] text-[#09b4d2]'
-                        : 'bg-[#f4fafc] border-transparent text-[#162852] hover:bg-[#ebebf0]'
+                        ? 'bg-white text-black border-white font-bold'
+                        : 'bg-black border-white/15 text-[#CCCCCC] hover:border-white/40'
                     }`}
                   >
                     <span>{r.label}</span>
-                    <span className={`w-4 h-4 rounded-full border flex items-center justify-center ${selected === r.id ? 'border-[#09b4d2] bg-[#09b4d2]' : 'border-black/20'}`}>
-                      {selected === r.id && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                    </span>
                   </button>
                 ))}
               </div>
 
               {selected && (
                 <div className="pt-1 space-y-2">
-                  <label className="block text-[11px] font-semibold text-[#424245]">
-                    {selected === 'portal'
-                      ? 'Paste the portal URL — we will add native support for it:'
-                      : 'Anything specific we could improve? (Optional)'}
+                  <label className="block font-mono-tech text-[10px] uppercase tracking-wider text-[#888888]">
+                    {selected === 'portal' ? 'PASTE PORTAL URL:' : 'ADDITIONAL TELEMETRY (OPTIONAL):'}
                   </label>
                   <input
                     type="text"
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder={selected === 'portal' ? 'e.g. app.shiprocket.in or custom portal URL...' : 'Tell us in one short line...'}
-                    className="w-full px-4 py-2.5 rounded-xl bg-[#f4fafc] border border-black/10 text-xs focus:bg-white focus:border-[#09b4d2] outline-none"
+                    placeholder={selected === 'portal' ? 'https://...' : 'One-line note...'}
+                    className="w-full px-4 py-2.5 bg-black border border-white/25 text-white text-xs focus:border-white outline-none"
                   />
                 </div>
               )}
@@ -101,15 +92,10 @@ export default function UninstallPage() {
               <button
                 type="submit"
                 disabled={!selected}
-                className="w-full py-3 px-5 rounded-full bg-[#09b4d2] hover:bg-[#089eb8] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition disabled:opacity-40"
+                className="w-full py-3.5 px-5 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.15em] inline-flex items-center justify-center gap-2 transition disabled:opacity-40"
               >
-                <Send className="w-3.5 h-3.5" /> Send Feedback
+                <Send className="w-3.5 h-3.5" /> TRANSMIT FEEDBACK
               </button>
-
-              <div className="pt-3 border-t border-black/[0.06] flex items-center justify-center gap-1.5 text-[11px] text-[#86868b]">
-                <HeartHandshake className="w-3.5 h-3.5 text-[#09b4d2]" />
-                <span>Your 15 fills/day free account stays saved if you ever return.</span>
-              </div>
             </form>
           )}
         </div>

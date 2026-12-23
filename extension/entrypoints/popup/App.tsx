@@ -59,7 +59,7 @@ export default function App() {
         setTrialDaysLeft(Number(data.trialDaysLeft ?? 0));
         chrome.storage?.local?.set({ licenseKey: clean, isPro: !!data.isCore });
         setShowKeyModal(false);
-        setStatus({ message: data.isCore ? 'Core Business License Activated!' : 'License Key Linked!', type: 'success' });
+        setStatus({ message: data.isCore ? 'PRO LICENSE ACTIVE.' : 'License Key Linked!', type: 'success' });
       } else {
         setStatus({ message: data?.error || 'Invalid License Key.', type: 'error' });
       }
@@ -81,7 +81,7 @@ export default function App() {
       const det = autoDetectMapping(parsed.headers);
       setOrders(parsed.rows); setHeaders(parsed.headers); setCurrentIndex(0); setMapping(det); setManualText('');
       saveState(parsed.rows, parsed.headers, 0, det);
-      setStatus({ message: `Loaded ${parsed.rows.length} order(s). Click 2. Auto-Fill!`, type: 'success' });
+      setStatus({ message: `Loaded ${parsed.rows.length} order(s). Click 2. INJECT!`, type: 'success' });
     } catch (e: any) {
       setStatus({ message: e.message || 'Parse failed.', type: 'error' });
     } finally { setIsLoading(false); }
@@ -141,7 +141,7 @@ export default function App() {
   return (
     <div className="container">
       <div className="header">
-        <div className="title"><img src="/icon/48.png" alt="DropFill" style={{ width: 28, height: 28, borderRadius: 6 }} /><span>DropFill</span></div>
+        <div className="title"><img src="/icon/48.png" alt="XFill" style={{ width: 28, height: 28, borderRadius: 6 }} /><span>XFill</span></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className="badge">
             {isPro ? 'CORE' : trialDaysLeft > 0 ? `3D TRIAL · ${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 free`}
@@ -155,7 +155,7 @@ export default function App() {
       {showKeyModal && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontWeight: 700, fontSize: '12px' }}>Unlock 3-Day Unlimited Trial</span>
+            <span style={{ fontWeight: 700, fontSize: '12px' }}>ACTIVATE LICENSE KEY</span>
             <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
           </div>
           <input value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} placeholder="Paste DF-FREE-... or Core Key" style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px' }} />
@@ -167,10 +167,10 @@ export default function App() {
       )}
 
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <textarea rows={3} value={manualText} onChange={(e) => setManualText(e.target.value)} placeholder="Paste 1 or 20 order messages, CSV, or sheet rows..." style={{ width: '100%', padding: '8px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px', fontFamily: 'inherit' }} />
+        <textarea rows={3} value={manualText} onChange={(e) => setManualText(e.target.value)} placeholder="Paste raw messages, CSV, or sheet rows..." style={{ width: '100%', padding: '8px', borderRadius: '10px', border: '1px solid #d1d5db', fontSize: '12px', fontFamily: 'inherit' }} />
         <div style={{ display: 'flex', gap: '6px' }}>
-          <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>{isLoading ? 'Parsing...' : '1. Parse Order'}</button>
-          <button className="btn btn-success" onClick={handleAutoFill} disabled={!orders.length}>2. Auto-Fill</button>
+          <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>{isLoading ? 'Parsing...' : '1. PARSE'}</button>
+          <button className="btn btn-success" onClick={handleAutoFill} disabled={!orders.length}>2. INJECT</button>
           <button className="btn btn-secondary btn-sm" onClick={handleUndo} title="Restore previous values">↺ Undo</button>
         </div>
       </div>
@@ -197,7 +197,7 @@ export default function App() {
               </div>
             ))}
           </div>
-        ) : <div style={{ fontSize: '11px', color: '#6e6e73', textAlign: 'center', padding: '6px 0' }}>Paste an order above and click 1. Parse Order.</div>}
+        ) : <div style={{ fontSize: '11px', color: '#6e6e73', textAlign: 'center', padding: '6px 0' }}>Paste an order above and click 1. PARSE.</div>}
       </div>
 
       {status.message && <div className={`status-box status-${status.type}`}>{status.message}</div>}
