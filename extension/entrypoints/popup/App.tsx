@@ -221,7 +221,7 @@ export default function App() {
 
       {/* License Key Terminal */}
       {showKeyModal && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderColor: '#ffffff' }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px', borderColor: '#0f172a' }}>
           <div className="section-label">
             <span>ACTIVATE LICENSE KEY</span>
             <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
@@ -230,7 +230,7 @@ export default function App() {
             value={licenseKey}
             onChange={(e) => setLicenseKey(e.target.value)}
             placeholder="PASTE LICENSE KEY..."
-            style={{ padding: '8px 10px', fontSize: '11px' }}
+            style={{ padding: '8px 10px', fontSize: '12.5px' }}
           />
           <div style={{ display: 'flex', gap: '6px' }}>
             <button className="btn btn-primary" onClick={handleSaveLicenseKey} disabled={isLoading}>
@@ -253,14 +253,14 @@ export default function App() {
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <div className="section-label">
           <span>01 // RAW PAYLOAD INPUT</span>
-          <span>ALT+SHIFT+F</span>
+          <button type="button" onClick={() => chrome.tabs?.create?.({ url: "chrome://extensions/shortcuts" })} style={{ background: "none", border: "none", color: "#2563eb", fontWeight: 800, fontSize: "10px", cursor: "pointer", textDecoration: "underline" }} title="Click to configure keyboard shortcut">ALT+SHIFT+F ⚙</button>
         </div>
         <textarea
           rows={3}
           value={manualText}
           onChange={(e) => setManualText(e.target.value)}
           placeholder="Paste raw messages, CSV, or spreadsheet rows..."
-          style={{ width: '100%', padding: '8px', fontSize: '11px', resize: 'none', lineHeight: 1.45 }}
+          style={{ width: '100%', padding: '8px', fontSize: '12.5px', resize: 'none', lineHeight: 1.45 }}
         />
         <div style={{ display: 'flex', gap: '6px' }}>
           <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>
@@ -331,12 +331,12 @@ export default function App() {
             {fields.map(([k, lbl]) => {
               const isBad = k === 'phone' && isInvalidPhone(cur[k]);
               return (
-                <div key={k} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '10.5px' }}>
+                <div key={k} style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px' }}>
                   <span
                     style={{
                       width: '64px',
                       fontFamily: 'ui-monospace, monospace',
-                      color: isBad ? '#fca5a5' : '#e2e8f0',
+                      color: isBad ? '#b91c1c' : '#0f172a',
                       fontWeight: 700,
                       letterSpacing: '0.08em',
                       flexShrink: 0,
@@ -354,9 +354,9 @@ export default function App() {
                     style={{
                       flex: 1,
                       padding: '4px 7px',
-                      border: isBad ? '1px solid #ef4444' : '1px solid rgba(255,255,255,0.22)',
-                      color: isBad ? '#f87171' : '#ffffff',
-                      fontSize: '11px',
+                      border: isBad ? '1.5px solid #dc2626' : '1px solid #94a3b8',
+                      color: isBad ? '#b91c1c' : '#0f172a',
+                      fontSize: '12.5px',
                     }}
                   />
                 </div>
@@ -364,7 +364,7 @@ export default function App() {
             })}
           </div>
         ) : (
-          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '10.5px', color: '#cbd5e1', textAlign: 'center', padding: '10px 0', letterSpacing: '0.06em' }}>
+          <div style={{ fontFamily: 'ui-monospace, monospace', fontSize: '12px', color: '#334155', textAlign: 'center', padding: '10px 0', letterSpacing: '0.06em' }}>
             AWAITING RAW PAYLOAD. PASTE ABOVE AND CLICK 1. PARSE.
           </div>
         )}
