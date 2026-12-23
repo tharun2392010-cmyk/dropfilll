@@ -19,7 +19,7 @@ async function resolveIndianPin(pin: string): Promise<{ city?: string; state?: s
 }
 
 function parseSingleOrder(block: string): OrderRow | null {
-  const clean = block.replace(/^\d+[\.\)]\s*/, '').trim();
+  const clean = block.replace(/^\d+[\.\)]\s*/, '').replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|send|urgent|order)[^\n]*\n+/i, '').trim();
   if (!clean || clean.length < 6) return null;
 
   const row: OrderRow = {};

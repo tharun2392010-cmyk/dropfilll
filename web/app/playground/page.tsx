@@ -8,7 +8,7 @@ import { ArrowLeft, Copy, Check, Sparkles, ShieldCheck, RotateCcw, Send, AlertTr
 const SAMPLES = [
   {
     name: '01 // MESSY WHATSAPP DM (PIN AUTO-LOOKUP)',
-    text: `Order #XF-9042\nName: Riya Sharma\nMob: +91 98401-23456\nAddress: 42 Green Park Main, Near Metro Gate 2\nPin: 641402\nItem: Cotton Kurta Set (2 pcs)\nCOD 1499`,
+    text: `Hey bro pls send fast 🙏\nRiya Sharma\n+91 98401 23456\n42 Green Park Main, Near Metro Gate 2, 641402\n2x Cotton Kurta Set, COD 1499`,
   },
   {
     name: '02 // SPREADSHEET ROW (TAB-SEPARATED)',
