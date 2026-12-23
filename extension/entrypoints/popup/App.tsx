@@ -73,7 +73,7 @@ export default function App() {
   const handleSaveLicenseKey = async () => {
     const clean = licenseKey.trim();
     if (!clean) {
-      setStatus({ message: 'Please paste a valid license key first.', type: 'error' });
+      setStatus({ message: 'Enter key.', type: 'error' });
       return;
     }
     setIsLoading(true);
@@ -89,12 +89,12 @@ export default function App() {
         setTrialDaysLeft(Number(data.trialDaysLeft ?? 0));
         chrome.storage?.local?.set({ licenseKey: clean, isPro: !!data.isCore });
         setShowKeyModal(false);
-        setStatus({ message: data.isCore ? 'Pro license activated.' : '3-Day trial key linked.', type: 'success' });
+        setStatus({ message: 'Active.', type: 'success' });
       } else {
-        setStatus({ message: data?.error || 'Invalid license key.', type: 'error' });
+        setStatus({ message: data?.error || 'Invalid key.', type: 'error' });
       }
     } catch {
-      setStatus({ message: 'Network unreachable. Check connection.', type: 'error' });
+      setStatus({ message: 'Offline.', type: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -107,9 +107,9 @@ export default function App() {
       if (!text && navigator.clipboard?.readText) {
         try { text = await navigator.clipboard.readText(); } catch {}
       }
-      if (!text) throw new Error('Paste order text above or copy it first.');
+      if (!text) throw new Error('Empty.');
       const parsed = await parseAnyClipboardData(text);
-      if (!parsed.rows.length) throw new Error('No order details detected in text.');
+      if (!parsed.rows.length) throw new Error('No match.');
       const det = autoDetectMapping(parsed.headers);
       setOrders(parsed.rows);
       setHeaders(parsed.headers);
@@ -119,13 +119,11 @@ export default function App() {
       saveState(parsed.rows, parsed.headers, 0, det);
       const badCount = parsed.rows.filter((r) => isInvalidPhone(r.phone)).length;
       setStatus({
-        message: badCount > 0
-          ? `Loaded ${parsed.rows.length} order(s) — ${badCount} invalid phone number flagged.`
-          : `Loaded ${parsed.rows.length} order(s). Ready to auto-fill.`,
+        message: badCount > 0 ? `${parsed.rows.length} · ${badCount} invalid #` : `${parsed.rows.length} ready.`,
         type: badCount > 0 ? 'error' : 'success',
       });
     } catch (e: any) {
-      setStatus({ message: e.message || 'Could not parse order.', type: 'error' });
+      setStatus({ message: e.message || 'Error.', type: 'error' });
     } finally {
       setIsLoading(false);
     }
@@ -136,14 +134,14 @@ export default function App() {
     if (!row) return;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) {
-      setStatus({ message: 'No active browser tab found.', type: 'error' });
+      setStatus({ message: 'No tab.', type: 'error' });
       return;
     }
 
     const isSandbox = (tab.url || '').includes('/dashboard') || (tab.url || '').includes('/playground') || (tab.url || '').includes('localhost');
     const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox;
     if (!hasUnlimited && syncCount >= FREE_LIMIT) {
-      setStatus({ message: '15 free fills used. Enter your key to continue.', type: 'error' });
+      setStatus({ message: 'Limit reached.', type: 'error' });
       setShowKeyModal(true);
       return;
     }
@@ -160,14 +158,14 @@ export default function App() {
         setSyncCount(nextCount);
         chrome.storage?.local?.set({ syncCount: nextCount });
       }
-      setStatus({ message: `Filled ${res.filledCount} fields.`, type: 'success' });
+      setStatus({ message: `Filled ${res.filledCount}.`, type: 'success' });
       if (currentIndex < orders.length - 1) {
         const next = currentIndex + 1;
         setCurrentIndex(next);
         saveState(orders, headers, next, mapping);
       }
     } else {
-      setStatus({ message: 'No matching form fields found on this page.', type: 'error' });
+      setStatus({ message: 'No fields.', type: 'error' });
     }
   };
 
@@ -176,7 +174,7 @@ export default function App() {
     if (!tab?.id) return;
     const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }).catch(() => null);
     setStatus({
-      message: res?.restoredCount ? `Restored ${res.restoredCount} fields.` : 'Nothing to undo.',
+      message: res?.restoredCount ? `Undid ${res.restoredCount}.` : 'Empty.',
       type: 'info',
     });
   };
@@ -185,180 +183,163 @@ export default function App() {
   const badPhone = isInvalidPhone(cur.phone);
 
   const fields: Array<{ key: string; label: string; full?: boolean }> = [
-    { key: 'customerName', label: 'Customer Name' },
-    { key: 'phone', label: 'Phone Number' },
-    { key: 'address', label: 'Street Address', full: true },
+    { key: 'customerName', label: 'Name' },
+    { key: 'phone', label: 'Phone' },
+    { key: 'address', label: 'Address', full: true },
     { key: 'city', label: 'City' },
-    { key: 'state', label: 'State / Region' },
-    { key: 'pincode', label: 'Postal / ZIP' },
-    { key: 'price', label: 'Amount / COD' },
+    { key: 'state', label: 'State' },
+    { key: 'pincode', label: 'ZIP / PIN' },
+    { key: 'price', label: 'Amount' },
     { key: 'productName', label: 'Item' },
-    { key: 'paymentMode', label: 'Payment Mode' },
+    { key: 'paymentMode', label: 'Mode' },
   ];
 
   return (
     <div className="container">
-      {/* Header */}
+      {/* Top Bar inside Black Box */}
       <div className="header">
         <div className="title">
-          <img src="/icon/48.png" alt="XFill" style={{ width: 24, height: 24 }} />
+          <img src="/icon/48.png" alt="XFill" style={{ width: 22, height: 22 }} />
           <span>XFILL</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span className={`badge ${isPro ? 'badge-pro' : ''}`}>
-            {isPro ? 'Pro' : trialDaysLeft > 0 ? `${trialDaysLeft}d Trial` : `${Math.max(0, FREE_LIMIT - syncCount)}/15 Free`}
+            {isPro ? 'Pro' : trialDaysLeft > 0 ? `${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/15`}
           </span>
           <button
+            type="button"
             className="btn btn-secondary btn-sm"
-            onClick={() => setShowKeyModal(!showKeyModal)}
+            onClick={() => chrome.tabs?.create?.({ url: 'chrome://extensions/shortcuts' })}
           >
-            {licenseKey ? 'Key ✓' : 'License Key'}
+            Alt+Shift+F
+          </button>
+          <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(!showKeyModal)}>
+            {licenseKey ? 'Key ✓' : 'Key'}
           </button>
         </div>
       </div>
 
-      {/* License Key Card */}
       {showKeyModal && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderColor: '#0f172a' }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <div className="section-label" style={{ marginBottom: 0 }}>
-            <span>Activate License Key</span>
-            <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>Close</button>
+            <span>Key</span>
+            <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
           </div>
-          <input
-            value={licenseKey}
-            onChange={(e) => setLicenseKey(e.target.value)}
-            placeholder="Paste your license key here..."
-          />
+          <input value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
           <div style={{ display: 'flex', gap: '8px' }}>
             <button className="btn btn-primary" onClick={handleSaveLicenseKey} disabled={isLoading}>
-              {isLoading ? 'Checking...' : 'Activate Key'}
+              {isLoading ? '...' : 'Save'}
             </button>
             <a
               href={`${SITE}/dashboard`}
               target="_blank"
               rel="noreferrer"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-inject btn-sm"
               style={{ textDecoration: 'none', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center' }}
             >
-              Get Key ↗
+              Get ↗
             </a>
           </div>
         </div>
       )}
 
-      {/* Input Card */}
+      {/* White Box 1: Input & Purple/Violet Action Buttons */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-        <div className="section-label" style={{ marginBottom: 0 }}>
-          <span>Paste Order Text</span>
-          <button
-            type="button"
-            onClick={() => chrome.tabs?.create?.({ url: 'chrome://extensions/shortcuts' })}
-            style={{ background: 'none', border: 'none', color: '#2563eb', fontWeight: 700, fontSize: '11px', cursor: 'pointer' }}
-            title="Set keyboard shortcut"
-          >
-            Shortcut: Alt+Shift+F ⚙
-          </button>
-        </div>
         <textarea
           rows={3}
           value={manualText}
           onChange={(e) => setManualText(e.target.value)}
-          placeholder="Paste 1 or 20 customer messages, CSV, or sheet rows..."
           style={{ resize: 'none' }}
         />
         <div style={{ display: 'flex', gap: '8px' }}>
           <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>
-            {isLoading ? 'Reading...' : '1. Parse'}
+            {isLoading ? '...' : 'Parse'}
           </button>
           <button className="btn btn-inject" onClick={handleAutoFill} disabled={!orders.length}>
-            2. Auto-Fill
+            Fill
           </button>
-          <button className="btn btn-secondary btn-sm" onClick={handleUndo} title="Restore previous values">
+          <button className="btn btn-secondary btn-sm" onClick={handleUndo}>
             Undo
           </button>
         </div>
       </div>
 
-      {/* Queue Card */}
-      <div className="card">
-        <div className="queue-nav">
-          <span>{orders.length ? `Order ${currentIndex + 1} of ${orders.length}` : 'Order Queue (Empty)'}</span>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            {orders.length > 1 && (
-              <>
+      {/* White Box 2: Clean Empty Box Until Parsed */}
+      <div className="card" style={{ minHeight: orders.length ? 'auto' : '110px' }}>
+        {orders.length > 0 && (
+          <>
+            <div className="queue-nav">
+              <span>{currentIndex + 1} / {orders.length}</span>
+              <div style={{ display: 'flex', gap: '6px' }}>
+                {orders.length > 1 && (
+                  <>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      disabled={currentIndex === 0}
+                      onClick={() => {
+                        const i = currentIndex - 1;
+                        setCurrentIndex(i);
+                        saveState(orders, headers, i, mapping);
+                      }}
+                    >
+                      ←
+                    </button>
+                    <button
+                      className="btn btn-inject btn-sm"
+                      disabled={currentIndex === orders.length - 1}
+                      onClick={() => {
+                        const i = currentIndex + 1;
+                        setCurrentIndex(i);
+                        saveState(orders, headers, i, mapping);
+                      }}
+                    >
+                      →
+                    </button>
+                  </>
+                )}
                 <button
                   className="btn btn-secondary btn-sm"
-                  disabled={currentIndex === 0}
                   onClick={() => {
-                    const i = currentIndex - 1;
-                    setCurrentIndex(i);
-                    saveState(orders, headers, i, mapping);
+                    setOrders([]);
+                    saveState([], [], 0, {});
                   }}
                 >
-                  Prev
+                  Clear
                 </button>
-                <button
-                  className="btn btn-secondary btn-sm"
-                  disabled={currentIndex === orders.length - 1}
-                  onClick={() => {
-                    const i = currentIndex + 1;
-                    setCurrentIndex(i);
-                    saveState(orders, headers, i, mapping);
-                  }}
-                >
-                  Next
-                </button>
-              </>
-            )}
-            {orders.length > 0 && (
-              <button
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  setOrders([]);
-                  saveState([], [], 0, {});
-                }}
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </div>
+              </div>
+            </div>
 
-        {badPhone && (
-          <div className="status-box status-error" style={{ marginBottom: '10px' }}>
-            Invalid phone number detected — phone field will be skipped.
-          </div>
-        )}
+            {badPhone && (
+              <div className="status-box status-error" style={{ marginBottom: '10px' }}>
+                Invalid number
+              </div>
+            )}
 
-        {orders.length > 0 ? (
-          <div className="fields-grid">
-            {fields.map(({ key, label, full }) => {
-              const isBad = key === 'phone' && isInvalidPhone(cur[key]);
-              return (
-                <div key={key} className={full ? 'field-full' : ''}>
-                  <label className="field-label" style={{ color: isBad ? '#b91c1c' : '#475569' }}>
-                    {label}
-                  </label>
-                  <input
-                    value={cur[key] || ''}
-                    onChange={(e) => {
-                      const u = orders.map((r, i) => (i === currentIndex ? { ...r, [key]: e.target.value } : r));
-                      setOrders(u);
-                      saveState(u, headers, currentIndex, mapping);
-                    }}
-                    style={{
-                      borderColor: isBad ? '#dc2626' : '#94a3b8',
-                      color: isBad ? '#b91c1c' : '#0f172a',
-                    }}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div style={{ fontSize: '12.5px', color: '#64748b', textAlign: 'center', padding: '14px 8px' }}>
-            Paste an order message above and click <strong>1. Parse</strong>.
-          </div>
+            <div className="fields-grid">
+              {fields.map(({ key, label, full }) => {
+                const isBad = key === 'phone' && isInvalidPhone(cur[key]);
+                return (
+                  <div key={key} className={full ? 'field-full' : ''}>
+                    <label className="field-label" style={{ color: isBad ? '#b91c1c' : '#3f3f46' }}>
+                      {label}
+                    </label>
+                    <input
+                      value={cur[key] || ''}
+                      onChange={(e) => {
+                        const u = orders.map((r, i) => (i === currentIndex ? { ...r, [key]: e.target.value } : r));
+                        setOrders(u);
+                        saveState(u, headers, currentIndex, mapping);
+                      }}
+                      style={{
+                        borderColor: isBad ? '#dc2626' : '#d4d4d8',
+                        color: isBad ? '#b91c1c' : '#09090b',
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 
