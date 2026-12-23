@@ -47,7 +47,7 @@ export default function ReportIssueWidget() {
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-[#0b0d10]/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div data-xfill-ignore="true" className="fixed inset-0 z-50 bg-[#0b0d10]/85 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="w-full max-w-md bg-[#12151b] border border-white p-6 text-white">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/20">
               <span className="font-display text-sm font-bold uppercase tracking-[0.15em]">

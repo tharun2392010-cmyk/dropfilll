@@ -131,12 +131,13 @@ export default defineContentScript({
     };
 
     function isPickupOrSenderSection(el: HTMLElement): boolean {
+      if (el.closest("[data-xfill-ignore]")) return true;
       let cur: HTMLElement | null = el.parentElement;
       for (let depth = 0; cur && depth < 3; depth++, cur = cur.parentElement) {
         const heading = cur.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > legend, :scope > .card-header, :scope > [class*="title"], :scope > [class*="header"]');
         if (heading?.textContent) {
           const ht = norm(heading.textContent);
-          if (/\b(pickup|sender|origin|from address|warehouse|return address|seller details|shipper)\b/.test(ht) &&
+          if (/\b(pickup|sender|origin|from address|warehouse|return address|seller details|shipper|feedback|complaint|report problem)\b/.test(ht) &&
               !/\b(buyer|receiver|consignee|customer|delivery|destination|drop|shipping to|to address)\b/.test(ht)) return true;
         }
       }
