@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { supabase, isMockMode, getMockProfile, getMockLogs } from '@/lib/supabase';
+import ThemeToggle from '../../components/ThemeToggle';
 import FounderFeedbackBox from '../../components/FounderFeedbackBox';
 import { Key, Copy, Check, LogOut, Download, Sparkles, CheckCircle2, Activity, RotateCcw, FlaskConical, FileText, Monitor } from 'lucide-react';
 
@@ -101,12 +102,13 @@ export default function DashboardPage() {
             <span className="font-mono-tech text-[10px] px-2 py-0.5 border border-white/20 text-[#cbd5e1]">COMMAND</span>
           </Link>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <span className="hidden sm:inline font-mono-tech text-xs text-[#cbd5e1]">{profile?.email}</span>
             <a href="/extension.zip" download="XFill-Extension.zip" className="inline-flex items-center gap-1.5 font-display text-xs font-bold uppercase tracking-wider bg-white hover:bg-[#cbd5e1] text-[#0f172a] px-4 py-2 transition"><Download className="w-3.5 h-3.5" /> EXTENSION (.ZIP)</a>
             <button onClick={async () => { if (!isMockMode) await supabase.auth.signOut(); router.push('/login'); }} className="inline-flex items-center gap-1 font-mono-tech text-xs uppercase text-[#cbd5e1] hover:text-white border border-white/20 px-3 py-2"><LogOut className="w-3.5 h-3.5" /> EXIT</button>
           </div>
         </div>
-      </header>
+        </header>
 
       <main className="max-w-5xl mx-auto px-5 py-8 space-y-6">
         <div className="grid md:grid-cols-3 gap-5">

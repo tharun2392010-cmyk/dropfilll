@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import ThemeToggle from '../../components/ThemeToggle';
 import { ArrowLeft, Copy, Check, Sparkles, ShieldCheck, RotateCcw, Send, AlertTriangle } from 'lucide-react';
 
 const SAMPLES = [
@@ -71,9 +72,9 @@ export default function PlaygroundPage() {
           <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-[#cbd5e1] hover:text-white transition">
             <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
           </Link>
-          <span className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-white border border-white/25 bg-[#12151b] px-3 py-1">
+          <div className="flex items-center gap-3"><ThemeToggle /><span className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-white border border-white/25 bg-[#12151b] px-3 py-1">
             <Sparkles className="w-3.5 h-3.5" /> SANDBOX // ZERO QUOTA USED
-          </span>
+          </span></div>
         </div>
       </header>
 

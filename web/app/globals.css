@@ -24,32 +24,44 @@ html.dark body {
   color: #ffffff;
 }
 
-/* Automatic Light Mode Overrides when html does NOT have .dark */
+/* Complete Light Mode Overrides when html does NOT have .dark */
+html:not(.dark) .bg-black,
+html:not(.dark) .bg-black\/90,
+html:not(.dark) .bg-black\/85,
+html:not(.dark) .bg-black\/80,
 html:not(.dark) .bg-\[\#0b0d10\],
 html:not(.dark) .bg-\[\#0b0d10\]\/85,
 html:not(.dark) .bg-\[\#0b0d10\]\/90 {
   background-color: #ffffff !important;
 }
 
+html:not(.dark) .bg-\[\#050505\],
+html:not(.dark) .bg-\[\#0A0A0A\],
 html:not(.dark) .bg-\[\#12151b\],
 html:not(.dark) .bg-\[\#161a22\] {
   background-color: #f8fafc !important;
 }
 
-html:not(.dark) .hover\:bg-\[\#171b24\]:hover {
+html:not(.dark) .hover\:bg-\[\#171b24\]:hover,
+html:not(.dark) .hover\:bg-\[\#070707\]:hover,
+html:not(.dark) .hover\:bg-\[\#0B0B0B\]:hover {
   background-color: #f1f5f9 !important;
 }
 
-html:not(.dark) .text-white {
+html:not(.dark) .text-white,
+html:not(.dark) .text-\[\#E5E5E5\],
+html:not(.dark) .text-\[\#CCCCCC\] {
   color: #0f172a !important;
 }
 
 html:not(.dark) .text-\[\#cbd5e1\],
 html:not(.dark) .text-\[\#94a3b8\],
+html:not(.dark) .text-\[\#AAAAAA\],
 html:not(.dark) .text-\[\#999999\],
 html:not(.dark) .text-\[\#888888\],
 html:not(.dark) .text-\[\#777777\],
-html:not(.dark) .text-\[\#666666\] {
+html:not(.dark) .text-\[\#666666\],
+html:not(.dark) .text-\[\#555555\] {
   color: #475569 !important;
 }
 
@@ -59,11 +71,12 @@ html:not(.dark) .border-white\/30,
 html:not(.dark) .border-white\/25,
 html:not(.dark) .border-white\/20,
 html:not(.dark) .border-white\/15,
-html:not(.dark) .border-white\/10 {
+html:not(.dark) .border-white\/10,
+html:not(.dark) .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
   border-color: #cbd5e1 !important;
 }
 
-/* Keep primary white buttons inverted cleanly in Light Mode */
+/* Primary Buttons & Badges in Light Mode */
 html:not(.dark) a.bg-white,
 html:not(.dark) button.bg-white,
 html:not(.dark) span.bg-white {
@@ -74,14 +87,34 @@ html:not(.dark) span.bg-white {
 html:not(.dark) a.bg-white:hover,
 html:not(.dark) button.bg-white:hover {
   background-color: #1e293b !important;
+  color: #ffffff !important;
+}
+
+/* Secondary Ghost Buttons in Light Mode */
+html:not(.dark) a.hover\:bg-white:hover,
+html:not(.dark) button.hover\:bg-white:hover {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+  border-color: #0f172a !important;
+}
+
+html:not(.dark) .hover\:text-white:hover {
+  color: #0f172a !important;
 }
 
 html:not(.dark) input,
 html:not(.dark) textarea,
-html:not(.dark) select {
+html:not(.dark) select,
+html:not(.dark) code {
   background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
+}
+
+html:not(.dark) pre {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
 }
 
 .font-display {
