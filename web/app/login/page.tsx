@@ -63,18 +63,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-[#0b0d10] text-[#f1f5f9] flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-md">
-        <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-[#777777] hover:text-white mb-6 transition">
+        <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-widest text-[#7c8798] hover:text-[#f1f5f9] mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
         </Link>
 
-        <div className="bg-[#050505] border border-white/20 p-7 sm:p-8">
+        <div className="bg-[#12151b] border border-white/20 p-7 sm:p-8">
           <div className="flex items-center gap-3 mb-6">
             <img src="/boxlogo.svg" alt="XFill" className="w-8 h-8 border border-white/20" />
             <div>
-              <h1 className="font-display text-xl font-bold uppercase tracking-wider text-white">SIGN IN</h1>
-              <p className="font-mono-tech text-[11px] text-[#777777]">ACCESS LICENSE KEY &amp; TELEMETRY</p>
+              <h1 className="font-display text-xl font-bold uppercase tracking-wider text-[#f1f5f9]">SIGN IN</h1>
+              <p className="font-mono-tech text-[11px] text-[#7c8798]">ACCESS LICENSE KEY &amp; TELEMETRY</p>
             </div>
           </div>
 
@@ -88,59 +88,59 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-white/25 bg-black hover:bg-white hover:text-black text-white font-display font-bold text-xs uppercase tracking-[0.15em] transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-white/25 bg-[#0b0d10] hover:bg-[#e2e8f0] hover:text-[#0f172a] text-[#f1f5f9] font-display font-bold text-xs uppercase tracking-[0.15em] transition disabled:opacity-50"
           >
             <span>CONTINUE WITH GOOGLE</span>
           </button>
 
           <div className="relative my-6">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/10" /></div>
-            <div className="relative flex justify-center font-mono-tech text-[10px] uppercase tracking-widest"><span className="bg-[#050505] px-3 text-[#666666]">OR EMAIL</span></div>
+            <div className="relative flex justify-center font-mono-tech text-[10px] uppercase tracking-widest"><span className="bg-[#12151b] px-3 text-[#64748b]">OR EMAIL</span></div>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-4">
             <div>
-              <label className="block font-mono-tech text-[10px] uppercase tracking-widest text-[#888888] mb-1.5">EMAIL</label>
+              <label className="block font-mono-tech text-[10px] uppercase tracking-widest text-[#94a3b8] mb-1.5">EMAIL</label>
               <input
                 type="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="operator@domain.com"
-                className="w-full px-3.5 py-3 bg-black border border-white/20 text-white text-sm focus:border-white outline-none"
+                className="w-full px-3.5 py-3 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-sm focus:border-white outline-none"
               />
             </div>
             <div>
-              <label className="block font-mono-tech text-[10px] uppercase tracking-widest text-[#888888] mb-1.5">PASSWORD</label>
+              <label className="block font-mono-tech text-[10px] uppercase tracking-widest text-[#94a3b8] mb-1.5">PASSWORD</label>
               <input
                 type="password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-3.5 py-3 bg-black border border-white/20 text-white text-sm focus:border-white outline-none"
+                className="w-full px-3.5 py-3 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-sm focus:border-white outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.18em] transition disabled:opacity-50"
+              className="w-full py-3.5 px-4 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.18em] transition disabled:opacity-50"
             >
               {loading ? 'AUTHENTICATING...' : 'SIGN IN →'}
             </button>
           </form>
 
-          <p className="mt-6 text-center font-mono-tech text-xs text-[#777777]">
+          <p className="mt-6 text-center font-mono-tech text-xs text-[#7c8798]">
             NO ACCOUNT?{' '}
-            <Link href="/signup" className="text-white underline">
+            <Link href="/signup" className="text-[#f1f5f9] underline">
               CREATE XFILL ID
             </Link>
           </p>
         </div>
 
-        <div className="mt-5 flex items-center justify-center gap-6 font-mono-tech text-[10px] uppercase tracking-widest text-[#666666]">
-          <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-white" /> ENCRYPTED</span>
-          <span className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-white" /> INSTANT KEY</span>
+        <div className="mt-5 flex items-center justify-center gap-6 font-mono-tech text-[10px] uppercase tracking-widest text-[#64748b]">
+          <span className="flex items-center gap-1.5"><ShieldCheck className="w-3.5 h-3.5 text-[#f1f5f9]" /> ENCRYPTED</span>
+          <span className="flex items-center gap-1.5"><Zap className="w-3.5 h-3.5 text-[#f1f5f9]" /> INSTANT KEY</span>
         </div>
       </div>
     </div>

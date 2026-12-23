@@ -68,17 +68,17 @@ function SignUpForm() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center p-5">
+    <div className="min-h-screen bg-[#0b0d10] text-[#f1f5f9] flex flex-col justify-center items-center p-5">
       <div className="w-full max-w-[420px]">
-        <Link href="/" className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-widest text-[#777777] hover:text-white mb-6 transition">
+        <Link href="/" className="inline-flex items-center gap-1.5 font-mono-tech text-xs uppercase tracking-widest text-[#7c8798] hover:text-[#f1f5f9] mb-6 transition">
           <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
         </Link>
 
-        <div className="bg-[#050505] border border-white/20 p-8">
+        <div className="bg-[#12151b] border border-white/20 p-8">
           <div className="flex flex-col items-center text-center mb-6">
             <img src="/boxlogo.svg" alt="XFill" className="w-12 h-12 mb-4 border border-white/20" />
             <h1 className="font-display text-2xl font-bold uppercase tracking-wider">CREATE XFILL ID</h1>
-            <p className="font-mono-tech text-[11px] text-[#777777] mt-1">3-DAY UNLIMITED TRIAL · ZERO CARD REQUIRED</p>
+            <p className="font-mono-tech text-[11px] text-[#7c8798] mt-1">3-DAY UNLIMITED TRIAL · ZERO CARD REQUIRED</p>
           </div>
 
           {error && (
@@ -91,14 +91,14 @@ function SignUpForm() {
             type="button"
             onClick={handleGoogleSignIn}
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-white/25 bg-black hover:bg-white hover:text-black text-white font-display font-bold text-xs uppercase tracking-[0.15em] transition disabled:opacity-50"
+            className="w-full flex items-center justify-center gap-2.5 py-3 px-4 border border-white/25 bg-[#0b0d10] hover:bg-[#e2e8f0] hover:text-[#0f172a] text-[#f1f5f9] font-display font-bold text-xs uppercase tracking-[0.15em] transition disabled:opacity-50"
           >
             <span>CONTINUE WITH GOOGLE</span>
           </button>
 
           <div className="relative my-5">
             <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/10" /></div>
-            <div className="relative flex justify-center font-mono-tech text-[10px]"><span className="bg-[#050505] px-3 text-[#666666]">OR</span></div>
+            <div className="relative flex justify-center font-mono-tech text-[10px]"><span className="bg-[#12151b] px-3 text-[#64748b]">OR</span></div>
           </div>
 
           <form onSubmit={handleSignUp} className="space-y-3.5">
@@ -108,7 +108,7 @@ function SignUpForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Work email"
-              className="w-full px-4 py-3 bg-black border border-white/20 text-white text-sm focus:border-white outline-none transition"
+              className="w-full px-4 py-3 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-sm focus:border-white outline-none transition"
             />
             <input
               type="password"
@@ -117,25 +117,25 @@ function SignUpForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (6+ chars)"
-              className="w-full px-4 py-3 bg-black border border-white/20 text-white text-sm focus:border-white outline-none transition"
+              className="w-full px-4 py-3 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-sm focus:border-white outline-none transition"
             />
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 px-4 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.18em] transition disabled:opacity-50"
+              className="w-full py-3.5 px-4 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.18em] transition disabled:opacity-50"
             >
               {loading ? 'INITIALIZING...' : 'CREATE ACCOUNT'}
             </button>
           </form>
 
-          <div className="mt-6 pt-4 border-t border-white/10 space-y-2 font-mono-tech text-[11px] text-[#888888]">
-            <div className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> 15 fills/day free forever after trial</div>
-            <div className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-white" /> Instant license key in workspace</div>
+          <div className="mt-6 pt-4 border-t border-white/10 space-y-2 font-mono-tech text-[11px] text-[#94a3b8]">
+            <div className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-[#f1f5f9]" /> 15 fills/day free forever after trial</div>
+            <div className="flex items-center gap-2"><Check className="w-3.5 h-3.5 text-[#f1f5f9]" /> Instant license key in workspace</div>
           </div>
 
-          <p className="mt-5 text-center font-mono-tech text-xs text-[#777777]">
+          <p className="mt-5 text-center font-mono-tech text-xs text-[#7c8798]">
             HAVE AN ACCOUNT?{' '}
-            <Link href="/login" className="text-white underline">
+            <Link href="/login" className="text-[#f1f5f9] underline">
               SIGN IN
             </Link>
           </p>
@@ -147,7 +147,7 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#0b0d10]" />}>
       <SignUpForm />
     </Suspense>
   );

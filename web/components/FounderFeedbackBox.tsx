@@ -43,16 +43,16 @@ export default function FounderFeedbackBox({ userEmail }: { userEmail: string })
   if (!allowed) return null;
 
   return (
-    <div className="bg-[#050505] border border-white p-6">
+    <div className="bg-[#12151b] border border-white p-6">
       <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/15">
-        <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white">
+        <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-[#f1f5f9]">
           <Inbox className="w-4 h-4" />
           <span>FOUNDER INBOX // USER PROBLEMS &amp; EXIT LOGS ({items.length})</span>
         </div>
         <button
           type="button"
           onClick={loadReports}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/25 hover:border-white font-mono-tech text-[11px] uppercase text-white"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/25 hover:border-white font-mono-tech text-[11px] uppercase text-[#f1f5f9]"
         >
           <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
           <span>REFRESH</span>
@@ -60,7 +60,7 @@ export default function FounderFeedbackBox({ userEmail }: { userEmail: string })
       </div>
 
       {items.length === 0 ? (
-        <div className="py-6 text-center font-mono-tech text-xs text-[#666666]">
+        <div className="py-6 text-center font-mono-tech text-xs text-[#64748b]">
           NO USER COMPLAINTS OR EXIT NOTES LOGGED YET.
         </div>
       ) : (
@@ -68,17 +68,17 @@ export default function FounderFeedbackBox({ userEmail }: { userEmail: string })
           {items.map((item, idx) => (
             <div key={item.id || idx} className="py-4 space-y-1.5">
               <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] uppercase tracking-wider">
-                <span className="bg-white text-black px-2 py-0.5 font-bold">
+                <span className="bg-[#e2e8f0] text-[#0f172a] px-2 py-0.5 font-bold">
                   {item.type || 'REPORT'} {item.reason ? `· ${item.reason}` : ''}
                 </span>
-                <span className="text-[#666666]">
+                <span className="text-[#64748b]">
                   {item.created_at ? new Date(item.created_at).toLocaleString() : 'JUST NOW'}
                 </span>
               </div>
-              <p className="text-sm text-white leading-relaxed">{item.details}</p>
+              <p className="text-sm text-[#f1f5f9] leading-relaxed">{item.details}</p>
               {item.portal_url && (
-                <div className="font-mono-tech text-xs text-[#999999]">
-                  CONTACT / URL: <span className="text-white">{item.portal_url}</span>
+                <div className="font-mono-tech text-xs text-[#94a3b8]">
+                  CONTACT / URL: <span className="text-[#f1f5f9]">{item.portal_url}</span>
                 </div>
               )}
             </div>

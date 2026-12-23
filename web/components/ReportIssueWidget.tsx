@@ -40,15 +40,15 @@ export default function ReportIssueWidget() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 bg-black hover:bg-white text-white hover:text-black border border-white/40 hover:border-white font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] transition shadow-2xl"
+        className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 bg-[#0b0d10] hover:bg-[#e2e8f0] text-[#f1f5f9] hover:text-[#0f172a] border border-white/40 hover:border-white font-mono-tech text-[11px] font-bold uppercase tracking-[0.16em] transition shadow-2xl"
       >
         <MessageSquareWarning className="w-3.5 h-3.5" />
         <span>REPORT PROBLEM</span>
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-[#050505] border border-white p-6 text-white">
+        <div className="fixed inset-0 z-50 bg-[#0b0d10]/85 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-[#12151b] border border-white p-6 text-[#f1f5f9]">
             <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/15">
               <span className="font-display text-sm font-bold uppercase tracking-[0.15em]">
                 TELL US WHAT WENT WRONG
@@ -56,7 +56,7 @@ export default function ReportIssueWidget() {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="text-[#777777] hover:text-white p-1"
+                className="text-[#7c8798] hover:text-[#f1f5f9] p-1"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -64,18 +64,18 @@ export default function ReportIssueWidget() {
 
             {done ? (
               <div className="py-8 text-center space-y-2">
-                <Check className="w-7 h-7 text-white mx-auto" />
+                <Check className="w-7 h-7 text-[#f1f5f9] mx-auto" />
                 <div className="font-display text-sm font-bold uppercase tracking-wider">
                   MESSAGE RECEIVED.
                 </div>
-                <p className="font-mono-tech text-xs text-[#777777]">
+                <p className="font-mono-tech text-xs text-[#7c8798]">
                   We will look into this right away.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleReport} className="space-y-4">
                 <div>
-                  <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#888888] mb-1.5">
+                  <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#94a3b8] mb-1.5">
                     DESCRIBE YOUR PROBLEM OR COMPLAINT *
                   </label>
                   <textarea
@@ -84,12 +84,12 @@ export default function ReportIssueWidget() {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Type anything — payment issue, account question, confusing step, or a site that didn't fill..."
-                    className="w-full px-3.5 py-2.5 bg-black border border-white/25 text-white text-xs focus:border-white outline-none resize-none leading-relaxed"
+                    className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-[#f1f5f9] text-xs focus:border-white outline-none resize-none leading-relaxed"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#888888] mb-1.5">
+                  <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#94a3b8] mb-1.5">
                     YOUR EMAIL OR PHONE FOR REPLY (OPTIONAL)
                   </label>
                   <input
@@ -97,14 +97,14 @@ export default function ReportIssueWidget() {
                     value={contact}
                     onChange={(e) => setContact(e.target.value)}
                     placeholder="you@email.com or phone number"
-                    className="w-full px-3.5 py-2.5 bg-black border border-white/25 text-white text-xs focus:border-white outline-none"
+                    className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-[#f1f5f9] text-xs focus:border-white outline-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={sending}
-                  className="w-full py-3.5 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 transition"
+                  className="w-full py-3.5 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2 transition"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{sending ? 'SENDING...' : 'SEND MESSAGE'}</span>

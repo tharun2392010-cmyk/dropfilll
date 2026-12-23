@@ -40,9 +40,9 @@ export default function ThankYouDiagnosticPage() {
   };
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col justify-between p-6">
+    <div className="min-h-screen bg-[#0b0d10] text-[#f1f5f9] flex flex-col justify-between p-6">
       <header className="max-w-3xl mx-auto w-full flex items-center justify-between pt-2">
-        <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] text-[#777777] hover:text-white transition">
+        <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] text-[#7c8798] hover:text-[#f1f5f9] transition">
           <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
         </Link>
         <div className="flex items-center gap-2.5 font-display font-bold text-sm tracking-[0.25em] uppercase">
@@ -52,42 +52,42 @@ export default function ThankYouDiagnosticPage() {
       </header>
 
       <main className="max-w-3xl mx-auto w-full my-12">
-        <div className="inline-flex items-center gap-2 border border-white/20 bg-[#050505] px-3 py-1 mb-6 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#999999]">
-          <Terminal className="w-3 h-3 text-white" />
+        <div className="inline-flex items-center gap-2 border border-white/20 bg-[#12151b] px-3 py-1 mb-6 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#94a3b8]">
+          <Terminal className="w-3 h-3 text-[#f1f5f9]" />
           <span>DIRECT FEEDBACK</span>
         </div>
 
         <h1 className="font-display text-4xl sm:text-6xl font-bold uppercase tracking-[-0.03em] leading-[0.98]">
           THANK YOU FOR <br />
-          <span className="text-[#555555]">TRYING XFILL.</span>
+          <span className="text-[#64748b]">TRYING XFILL.</span>
         </h1>
 
-        <p className="mt-5 text-sm sm:text-base text-[#999999] max-w-xl font-light leading-relaxed">
+        <p className="mt-5 text-sm sm:text-base text-[#94a3b8] max-w-xl font-light leading-relaxed">
           Tell us honestly what problem you faced—whether it was setup, pricing, support, or how it worked. Every message goes straight to the founder.
         </p>
 
-        <div className="mt-10 border border-white/20 bg-[#050505] p-6 sm:p-8">
+        <div className="mt-10 border border-white/20 bg-[#12151b] p-6 sm:p-8">
           {submitted ? (
             <div className="py-8 space-y-5">
-              <div className="inline-flex items-center gap-2 bg-white text-black px-3 py-1 font-mono-tech text-xs font-bold uppercase tracking-widest">
+              <div className="inline-flex items-center gap-2 bg-[#e2e8f0] text-[#0f172a] px-3 py-1 font-mono-tech text-xs font-bold uppercase tracking-widest">
                 <Check className="w-3.5 h-3.5" /> RECEIVED
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight">
                 THANK YOU. WE READ EVERY WORD.
               </h2>
-              <p className="text-sm text-[#888888] max-w-md font-light leading-relaxed">
+              <p className="text-sm text-[#94a3b8] max-w-md font-light leading-relaxed">
                 Your 15 fills/day free account remains active whenever you want to come back.
               </p>
               <div className="pt-3 flex flex-wrap gap-4">
                 <Link
                   href="/dashboard"
-                  className="px-7 py-3.5 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.18em] transition"
+                  className="px-7 py-3.5 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.18em] transition"
                 >
                   OPEN COMMAND CENTER
                 </Link>
                 <Link
                   href="/"
-                  className="px-7 py-3.5 border border-white/30 hover:border-white text-white font-mono-tech text-xs uppercase tracking-[0.18em] transition"
+                  className="px-7 py-3.5 border border-white/30 hover:border-white text-[#f1f5f9] font-mono-tech text-xs uppercase tracking-[0.18em] transition"
                 >
                   BACK TO HOME
                 </Link>
@@ -96,7 +96,7 @@ export default function ThankYouDiagnosticPage() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#888888] mb-2.5">
+                <label className="block font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#94a3b8] mb-2.5">
                   WHAT PROBLEM DID YOU FACE? (TYPE FREELY BELOW)
                 </label>
                 <textarea
@@ -104,12 +104,12 @@ export default function ThankYouDiagnosticPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Write anything in your own words — e.g. payment didn't work, couldn't understand how to start, didn't fill my page, pricing issue..."
-                  className="w-full p-4 bg-black border border-white/25 text-white text-sm focus:border-white outline-none resize-none leading-relaxed"
+                  className="w-full p-4 bg-[#0b0d10] border border-white/25 text-[#f1f5f9] text-sm focus:border-white outline-none resize-none leading-relaxed"
                 />
               </div>
 
               <div>
-                <span className="block font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#666666] mb-2.5">
+                <span className="block font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#64748b] mb-2.5">
                   OR TAP A QUICK REASON (OPTIONAL)
                 </span>
                 <div className="flex flex-wrap gap-2">
@@ -122,8 +122,8 @@ export default function ThankYouDiagnosticPage() {
                         onClick={() => setSelectedTag(active ? '' : tag)}
                         className={`px-3.5 py-2 text-xs font-mono-tech border transition ${
                           active
-                            ? 'bg-white text-black border-white font-bold'
-                            : 'bg-black text-[#AAAAAA] border-white/15 hover:border-white/40'
+                            ? 'bg-[#e2e8f0] text-[#0f172a] border-white font-bold'
+                            : 'bg-[#0b0d10] text-[#AAAAAA] border-white/15 hover:border-white/40'
                         }`}
                       >
                         {tag}
@@ -134,7 +134,7 @@ export default function ThankYouDiagnosticPage() {
               </div>
 
               <div>
-                <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#777777] mb-2">
+                <label className="block font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[#7c8798] mb-2">
                   EMAIL OR PHONE IF YOU WANT A REPLY (OPTIONAL)
                 </label>
                 <input
@@ -142,14 +142,14 @@ export default function ThankYouDiagnosticPage() {
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="you@email.com or WhatsApp number"
-                  className="w-full px-4 py-3 bg-black border border-white/20 text-white text-xs focus:border-white outline-none"
+                  className="w-full px-4 py-3 bg-[#0b0d10] border border-white/20 text-[#f1f5f9] text-xs focus:border-white outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={(!message.trim() && !selectedTag) || sending}
-                className="w-full sm:w-auto px-8 py-4 bg-white hover:bg-[#E0E0E0] text-black font-display font-bold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2.5 transition disabled:opacity-35"
+                className="w-full sm:w-auto px-8 py-4 bg-[#e2e8f0] hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.18em] inline-flex items-center justify-center gap-2.5 transition disabled:opacity-35"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>{sending ? 'SENDING...' : 'SEND MESSAGE'}</span>
@@ -159,9 +159,9 @@ export default function ThankYouDiagnosticPage() {
         </div>
       </main>
 
-      <footer className="max-w-3xl mx-auto w-full border-t border-white/10 pt-6 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#555555]">
+      <footer className="max-w-3xl mx-auto w-full border-t border-white/10 pt-6 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#64748b]">
         <span>XFILL // DIRECT SUPPORT</span>
-        <Link href="/privacy" className="hover:text-white transition">PRIVACY</Link>
+        <Link href="/privacy" className="hover:text-[#f1f5f9] transition">PRIVACY</Link>
       </footer>
     </div>
   );
