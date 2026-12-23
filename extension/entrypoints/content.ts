@@ -33,6 +33,17 @@ export default defineContentScript({
       'uttar pradesh': ['up', '09'], 'west bengal': ['wb', '19'], 'punjab': ['pb', '03'], 'haryana': ['hr', '06'],
     };
 
+    
+    function isValidPhoneNumber(raw: string): boolean {
+      const digits = String(raw || "").replace(/\D/g, "").slice(-10);
+      if (digits.length !== 10) return false;
+      if (!/^[6-9]\d{9}$/.test(digits)) return false;
+      if (/^(\d)\1{9}$/.test(digits)) return false;
+      const blocked = new Set(["1234567890", "0123456789", "9876543210"]);
+      if (blocked.has(digits)) return false;
+      return true;
+    }
+
     let lastActiveOrder: Record<string, string> = {};
     let learnedMap: Record<string, string> = {};
     let learnedValues: Record<string, string> = {};
@@ -276,6 +287,14 @@ export default defineContentScript({
         }
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
       }
+      let blockedPhone = "";
+      if (data.phone && !isValidPhoneNumber(data.phone)) {
+        blockedPhone = data.phone;
+        delete data.phone;
+      }
+      if (data.altPhone && !isValidPhoneNumber(data.altPhone)) {
+        delete data.altPhone;
+      }
       lastActiveOrder = { ...data };
 
       const inputs = collectDeepInputs(document);
@@ -351,7 +370,9 @@ export default defineContentScript({
           });
         }, 250);
       }
-      if (filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS`);
+      if (blockedPhone && filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS · BLOCKED BAD # (${blockedPhone})`);
+      else if (blockedPhone && filled === 0) showToast(`XFILL // KILLSWITCH: INVALID NUMBER (${blockedPhone})`);
+      else if (filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS`);
       return filled;
     }
 

@@ -131,6 +131,13 @@ export default function App() {
     setStatus({ message: res?.restoredCount ? `Restored ${res.restoredCount} field(s).` : 'Nothing to undo.', type: 'info' });
   };
 
+  const isInvalidPhone = (v: string) => {
+  if (!v) return false;
+  const d = String(v).replace(/\D/g, "").slice(-10);
+  if (d.length !== 10 || !/^[6-9]\d{9}$/.test(d) || /^(\d)\1{9}$/.test(d)) return true;
+  return ["1234567890", "0123456789", "9876543210"].includes(d);
+};
+
   const cur = orders[currentIndex] || {};
   const fields: Array<[string, string]> = [
     ['customerName', 'Name'], ['phone', 'Phone'], ['address', 'Address'], ['landmark', 'Landmark'],
@@ -193,7 +200,7 @@ export default function App() {
             {fields.map(([k, lbl]) => (
               <div key={k} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px' }}>
                 <span style={{ width: '62px', color: '#6e6e73', fontWeight: 600, flexShrink: 0 }}>{lbl}</span>
-                <input value={cur[k] || ''} onChange={(e) => { const u = orders.map((r, i) => i === currentIndex ? { ...r, [k]: e.target.value } : r); setOrders(u); saveState(u, headers, currentIndex, mapping); }} style={{ flex: 1, padding: '4px 6px', borderRadius: '6px', border: '1px solid #e5e7eb', fontSize: '11px' }} />
+                <input value={cur[k] || ''} onChange={(e) => { const u = orders.map((r, i) => i === currentIndex ? { ...r, [k]: e.target.value } : r); setOrders(u); saveState(u, headers, currentIndex, mapping); }} style={{ flex: 1, padding: '4px 6px', border: k === 'phone' && isInvalidPhone(cur[k]) ? '1px solid #ef4444' : '1px solid #2a2a2a', color: k === 'phone' && isInvalidPhone(cur[k]) ? '#f87171' : '#ffffff', fontSize: '11px' }} />
               </div>
             ))}
           </div>

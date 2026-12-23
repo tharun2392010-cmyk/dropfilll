@@ -7,12 +7,12 @@ import { ArrowDown, ArrowUpRight, Download, Check, MapPin, Brain, Layers, Messag
 
 export default function HomePage() {
   const features = [
-    { id: '01', icon: MapPin, title: 'PIN TO CITY & STATE', desc: 'Type a 6-digit PIN. City and state resolve automatically.' },
-    { id: '02', icon: Layers, title: 'ANTI-OVERWRITE LOCK', desc: 'Waits for slow courier portals to finish loading before locking your address.' },
-    { id: '03', icon: Brain, title: 'PERMANENT MEMORY', desc: 'Fill an unknown box once. XFill remembers it on that site forever.' },
-    { id: '04', icon: MessageSquare, title: 'BATCH QUEUE', desc: 'Paste 20 messy messages at once. Dispatch them one by one.' },
-    { id: '05', icon: Lock, title: '100% LOCAL EXECUTION', desc: 'Runs in 15ms inside Chrome. Customer data never touches a cloud server.' },
-    { id: '06', icon: Sparkles, title: 'SENDER SHIELD', desc: 'Ignores your warehouse pickup box so only buyer fields get filled.' },
+    { id: '01', icon: MessageSquare, title: 'CHAOS-TO-QUEUE', desc: 'Paste 20 raw WhatsApp messages or Excel rows at once. Dispatch them 1 by 1 in 15ms.' },
+    { id: '02', icon: MapPin, title: 'AUTO-PIN & LOCK', desc: 'Resolves 6-digit Indian PINs to City & State and locks them against slow courier portal resets.' },
+    { id: '03', icon: Sparkles, title: 'BAD-NUMBER KILLSWITCH', desc: 'Detects and blocks fake, incomplete, or repeated digits before you ship.' },
+    { id: '04', icon: Layers, title: 'SMART FIELD SPLITTER', desc: 'Auto-splits long addresses into Line 1/Line 2, selects COD vs. Prepaid, and skips pickup boxes.' },
+    { id: '05', icon: Brain, title: '1-SHOT SITE MEMORY', desc: 'Fill an unknown box once. XFill maps the selector and remembers it on that portal forever.' },
+    { id: '06', icon: Lock, title: 'AIR-GAPPED + INSTANT UNDO', desc: 'Runs 100% inside Chrome with zero cloud data sent, plus 1-click Undo on any form.' },
   ];
 
   return (

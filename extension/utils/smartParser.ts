@@ -10,7 +10,7 @@ const STATES = [
 
 async function resolveIndianPin(pin: string): Promise<{ city?: string; state?: string }> {
   try {
-    const res = await fetch(`https://postalpincode.in{pin}`);
+    const res = await fetch(`https://api.postalpincode.in/pincode/${pin}`);
     const data = await res.json();
     const po = data?.[0]?.PostOffice?.[0];
     if (po) return { city: po.District || po.Block || po.Name, state: po.State };
