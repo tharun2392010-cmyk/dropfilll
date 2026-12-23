@@ -22,6 +22,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [licenseKey, setLicenseKey] = useState('');
   const [showKeyModal, setShowKeyModal] = useState(false);
+  const [showFields, setShowFields] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
@@ -196,13 +197,13 @@ export default function App() {
 
   return (
     <div className="container">
-      {/* Top Bar inside Black Box */}
+      {/* Compact Black Top Bar */}
       <div className="header">
         <div className="title">
-          <img src="/icon/48.png" alt="XFill" style={{ width: 22, height: 22 }} />
+          <img src="/icon/48.png" alt="XFill" style={{ width: 20, height: 20 }} />
           <span>XFILL</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
           <span className={`badge ${isPro ? 'badge-pro' : ''}`}>
             {isPro ? 'Pro' : trialDaysLeft > 0 ? `${trialDaysLeft}d` : `${Math.max(0, FREE_LIMIT - syncCount)}/15`}
           </span>
@@ -220,13 +221,13 @@ export default function App() {
       </div>
 
       {showKeyModal && (
-        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <div className="section-label" style={{ marginBottom: 0 }}>
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '11px', fontWeight: 700 }}>
             <span>Key</span>
             <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(false)}>✕</button>
           </div>
           <input value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} />
-          <div style={{ display: 'flex', gap: '8px' }}>
+          <div style={{ display: 'flex', gap: '6px' }}>
             <button className="btn btn-primary" onClick={handleSaveLicenseKey} disabled={isLoading}>
               {isLoading ? '...' : 'Save'}
             </button>
@@ -243,15 +244,15 @@ export default function App() {
         </div>
       )}
 
-      {/* White Box 1: Input & Purple/Violet Action Buttons */}
-      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      {/* White Box 1: Compact 2-Row Input + Purple/Violet Buttons */}
+      <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <textarea
-          rows={3}
+          rows={2}
           value={manualText}
           onChange={(e) => setManualText(e.target.value)}
           style={{ resize: 'none' }}
         />
-        <div style={{ display: 'flex', gap: '8px' }}>
+        <div style={{ display: 'flex', gap: '6px' }}>
           <button className="btn btn-primary" onClick={handleParse} disabled={isLoading}>
             {isLoading ? '...' : 'Parse'}
           </button>
@@ -264,13 +265,15 @@ export default function App() {
         </div>
       </div>
 
-      {/* White Box 2: Clean Empty Box Until Parsed */}
-      <div className="card" style={{ minHeight: orders.length ? 'auto' : '110px' }}>
+      {/* White Box 2: Compact Summary Row (Expands only if "Edit" is clicked) */}
+      <div className="card" style={{ minHeight: orders.length ? 'auto' : '44px' }}>
         {orders.length > 0 && (
           <>
             <div className="queue-nav">
-              <span>{currentIndex + 1} / {orders.length}</span>
-              <div style={{ display: 'flex', gap: '6px' }}>
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '145px' }}>
+                {currentIndex + 1}/{orders.length} · {cur.customerName || 'Order'}
+              </span>
+              <div style={{ display: 'flex', gap: '4px' }}>
                 {orders.length > 1 && (
                   <>
                     <button
@@ -299,46 +302,54 @@ export default function App() {
                 )}
                 <button
                   className="btn btn-secondary btn-sm"
+                  onClick={() => setShowFields(!showFields)}
+                >
+                  {showFields ? 'Hide' : 'Edit'}
+                </button>
+                <button
+                  className="btn btn-secondary btn-sm"
                   onClick={() => {
                     setOrders([]);
                     saveState([], [], 0, {});
                   }}
                 >
-                  Clear
+                  ✕
                 </button>
               </div>
             </div>
 
             {badPhone && (
-              <div className="status-box status-error" style={{ marginBottom: '10px' }}>
+              <div className="status-box status-error" style={{ marginTop: '6px' }}>
                 Invalid number
               </div>
             )}
 
-            <div className="fields-grid">
-              {fields.map(({ key, label, full }) => {
-                const isBad = key === 'phone' && isInvalidPhone(cur[key]);
-                return (
-                  <div key={key} className={full ? 'field-full' : ''}>
-                    <label className="field-label" style={{ color: isBad ? '#b91c1c' : '#3f3f46' }}>
-                      {label}
-                    </label>
-                    <input
-                      value={cur[key] || ''}
-                      onChange={(e) => {
-                        const u = orders.map((r, i) => (i === currentIndex ? { ...r, [key]: e.target.value } : r));
-                        setOrders(u);
-                        saveState(u, headers, currentIndex, mapping);
-                      }}
-                      style={{
-                        borderColor: isBad ? '#dc2626' : '#d4d4d8',
-                        color: isBad ? '#b91c1c' : '#09090b',
-                      }}
-                    />
-                  </div>
-                );
-              })}
-            </div>
+            {showFields && (
+              <div className="fields-grid">
+                {fields.map(({ key, label, full }) => {
+                  const isBad = key === 'phone' && isInvalidPhone(cur[key]);
+                  return (
+                    <div key={key} className={full ? 'field-full' : ''}>
+                      <label className="field-label" style={{ color: isBad ? '#b91c1c' : '#3f3f46' }}>
+                        {label}
+                      </label>
+                      <input
+                        value={cur[key] || ''}
+                        onChange={(e) => {
+                          const u = orders.map((r, i) => (i === currentIndex ? { ...r, [key]: e.target.value } : r));
+                          setOrders(u);
+                          saveState(u, headers, currentIndex, mapping);
+                        }}
+                        style={{
+                          borderColor: isBad ? '#dc2626' : '#d4d4d8',
+                          color: isBad ? '#b91c1c' : '#09090b',
+                        }}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </>
         )}
       </div>

@@ -132,7 +132,7 @@ export default defineContentScript({
 
     function isPickupOrSenderSection(el: HTMLElement): boolean {
       let cur: HTMLElement | null = el.parentElement;
-      for (let depth = 0; cur && depth < 6; depth++, cur = cur.parentElement) {
+      for (let depth = 0; cur && depth < 3; depth++, cur = cur.parentElement) {
         const heading = cur.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4, :scope > legend, :scope > .card-header, :scope > [class*="title"], :scope > [class*="header"]');
         if (heading?.textContent) {
           const ht = norm(heading.textContent);
