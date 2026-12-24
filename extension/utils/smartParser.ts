@@ -180,7 +180,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
   }
 
   rem = rem.replace(/\s+/g, ' ').trim();
-  const splitIdx = rem.search(/(?:\b(?:s\/o|w\/o|c\/o|d\/o|no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
+  const splitIdx = rem.search(/(?:\b(?:no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
     row.customerName = rem.slice(0, splitIdx).replace(/^[•+\-.,:;\s]+|[+\-.,:;\s]+$/g, '').replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
     let addrPart = rem.slice(splitIdx).trim();
@@ -201,7 +201,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
 function parseSingleOrder(block: string): OrderRow | null {
   const clean = canonicalizeInput(block)
     .replace(/^\d+[\.\)]\s*/, '')
-    .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|send|urgent|new order|order details)[^\n]*\n+/i, '')
+    .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|send|urgent|new order|order details)[^\n]*\n+/i, '').replace(/^(?:(?:hi|hello|hey|pls|please|bro|sir|madam|urgent)\s+)+/i, '').replace(/^send\s+(?:fast|now|soon|pls|please)?\s*/i, '')
     .trim();
 
   if (!clean || clean.length < 5) return null;
