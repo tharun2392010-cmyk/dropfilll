@@ -7,9 +7,13 @@ export default defineConfig({
     },
     name: 'XFill',
     description: 'Zero-latency form injection. Paste raw text, fill any portal in 15ms.',
-    commands: { "autofill-active": { suggested_key: { default: "Alt+Shift+F", mac: "Command+Shift+F" }, description: "Execute XFill injection" } },
-    permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead', 'sidePanel'],
+    commands: {
+      'autofill-active': {
+        suggested_key: { default: 'Alt+Shift+F', mac: 'Command+Shift+F' },
+        description: 'Parse clipboard & Auto-Fill active order (auto-advances queue)',
+      },
+    },
+    permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead'],
     host_permissions: ['<all_urls>'],
-    side_panel: { default_path: 'popup.html?mode=sidepanel' },
   },
 });

@@ -32,7 +32,7 @@ export default defineBackground(() => {
             mapping = st.mapping || {};
           }
           if (!row) { sendResponse({ ok: false, filledCount: 0, message: 'Paste & Parse first.' }); return; }
-          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }).catch(() => null);
+          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
           sendResponse({
             ok: (res?.filledCount || 0) > 0,
             filledCount: res?.filledCount || 0,
@@ -44,46 +44,55 @@ export default defineBackground(() => {
       })();
       return true;
     }
-    if (false) {
-      (async () => {
-        try {
-          const rawText = String(msg.rawText || '').trim();
-          if (!rawText) {
-            sendResponse({ filledCount: 0, message: 'Paste text first.' });
-            return;
-          }
-          const parsed = await parseAnyClipboardData(rawText);
-          const row = parsed.rows[0];
-          if (!row) {
-            sendResponse({ filledCount: 0, message: 'Could not detect order fields.' });
-            return;
-          }
-          const mapping = autoDetectMapping(parsed.headers);
-          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }).catch(() => null);
-          sendResponse({
-            filledCount: res?.filledCount || 0,
-            message: res?.filledCount > 0 ? `Filled ${res.filledCount} fields.` : 'No matching fields on page.',
-          });
-        } catch {
-          sendResponse({ filledCount: 0, message: 'Parse error.' });
-        }
-      })();
-      return true;
-    }
   });
 
+  // ONE customizable shortcut: Parse clipboard + Auto-Fill + Auto-Advance at the exact same time
   chrome.commands?.onCommand?.addListener(async (command) => {
-    if (command === 'trigger-xfill') {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (!tab?.id) return;
-      chrome.storage.local.get(['orders', 'currentIndex', 'mapping'], async (r) => {
-        const row = r.orders?.[r.currentIndex || 0];
-        if (!row) {
-          await chrome.tabs.sendMessage(tab.id!, { action: 'TOGGLE_FLOAT' }).catch(() => null);
-          return;
-        }
-        await chrome.tabs.sendMessage(tab.id!, { action: 'FILL_ROW', row, mapping: r.mapping || {} }).catch(() => null);
-      });
+    if (command !== 'autofill-active') return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+
+    const st: any = await chrome.storage.local.get(['orders', 'headers', 'currentIndex', 'mapping', 'lastShortcutClip']);
+    let orders: any[] = st.orders || [];
+    let headers: string[] = st.headers || [];
+    let currentIndex: number = st.currentIndex || 0;
+    let mapping: any = st.mapping || {};
+
+    // Read clipboard only when user presses the shortcut
+    const clipRes = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      func: async () => {
+        try { return await navigator.clipboard.readText(); } catch { return ''; }
+      },
+    }).catch(() => []);
+    const clipText = String(clipRes?.[0]?.result || '').trim();
+
+    // Parse if clipboard has new text (or if queue is empty)
+    if (clipText && (clipText !== st.lastShortcutClip || !orders.length)) {
+      const parsed = await parseAnyClipboardData(clipText);
+      if (parsed.rows.length > 0) {
+        orders = parsed.rows;
+        headers = parsed.headers;
+        currentIndex = 0;
+        mapping = autoDetectMapping(parsed.headers);
+        await chrome.storage.local.set({ orders, headers, currentIndex, mapping, lastShortcutClip: clipText });
+      }
+    }
+
+    const row = orders[currentIndex];
+    if (!row) return;
+
+    // Immediately Auto-Fill in the exact same keypress
+    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+    if (!res) {
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-scripts/content.js'] }).catch(() => {});
+      res = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+    }
+
+    // Auto-advance queue to next order on successful fill
+    if (res?.filledCount > 0 && orders.length > 1) {
+      const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
+      await chrome.storage.local.set({ currentIndex: nextIdx });
     }
   });
 });
