@@ -1,13 +1,11 @@
 import { OrderRow } from './parser';
 
 const REGIONS = [
-  // India
   'andhra pradesh', 'arunachal pradesh', 'assam', 'bihar', 'chhattisgarh', 'goa', 'gujarat',
   'haryana', 'himachal pradesh', 'jharkhand', 'karnataka', 'kerala', 'madhya pradesh',
   'maharashtra', 'manipur', 'meghalaya', 'mizoram', 'nagaland', 'odisha', 'punjab',
   'rajasthan', 'sikkim', 'tamil nadu', 'telangana', 'tripura', 'uttar pradesh',
   'uttarakhand', 'west bengal', 'delhi', 'new delhi', 'puducherry', 'chandigarh',
-  // US States
   'alabama', 'alaska', 'arizona', 'arkansas', 'california', 'colorado', 'connecticut',
   'delaware', 'florida', 'georgia', 'hawaii', 'idaho', 'illinois', 'indiana', 'iowa',
   'kansas', 'kentucky', 'louisiana', 'maine', 'maryland', 'massachusetts', 'michigan',
@@ -16,7 +14,6 @@ const REGIONS = [
   'oklahoma', 'oregon', 'pennsylvania', 'rhode island', 'south carolina', 'south dakota',
   'tennessee', 'texas', 'utah', 'vermont', 'virginia', 'washington', 'west virginia',
   'wisconsin', 'wyoming',
-  // Global Regions / Countries
   'ontario', 'quebec', 'british columbia', 'alberta', 'new south wales', 'victoria',
   'queensland', 'western australia', 'england', 'scotland', 'wales', 'northern ireland',
   'uae', 'united arab emirates', 'dubai', 'abu dhabi', 'sharjah', 'singapore', 'qatar', 'oman', 'kuwait'
@@ -74,34 +71,37 @@ async function resolveGlobalPostal(code: string): Promise<{ city?: string; state
   return {};
 }
 
-// Canonical Pre-Normalizer: collapses millions of noisy variations into clean tokens
 function canonicalizeInput(raw: string): string {
   return String(raw || '')
     // 1. Strip emojis & dingbats
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-    // 2. Strip WhatsApp/Telegram forwarded timestamps: "[10:42 PM, 12/23/2026] +91 ...:"
-    .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?,?\s*[\d\/\-]+\][^:\n]*:\s*/gi, '')
+    // 2. Preserve sender phone from WhatsApp header if present, strip timestamp
+    .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?,?\s*[\d\/\-]+\]\s*([^:\n]+):\s*/gi, (_m, sender) => {
+      const d = sender.replace(/\D/g, '');
+      return d.length >= 8 ? `${sender.trim()}\n` : '';
+    })
     .replace(/^\s*(?:forwarded|forwarded message)\s*$/gim, '')
-    // 3. Strip markdown bold/italic stars & leading bullets
+    // 3. Strip markdown stars & bullets
     .replace(/[*_~`]+/g, '')
     .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9])/gm, '')
-    // 4. Normalize Singapore S(238823) -> 238823
+    // 4. Normalize Singapore S(238823) -> 238823 and #04-56 -> Apt 04-56
     .replace(/\bS\((\d{6})\)/gi, '$1')
+    .replace(/#(\d+-\d+)/g, 'Unit $1')
     // 5. Normalize spaced 6-digit PINs: "641 402" -> "641402"
-    .replace(/\b([1-9]\d{2})\s+(\d{3})\b/g, '$1$2')
+    .replace(/(?<![\+\d])\b([1-9]\d{2})\s+(\d{3})\b(?!\d)/g, '$1$2')
     // 6. Normalize comma-grouped currency numbers: "1,499" -> "1499" and strip "/-"
     .replace(/(\d),(\d{3})\b/g, '$1$2')
     .replace(/\/-/g, '')
-    // 7. Separate glued tokens: "Riya9840123456" -> "Riya 9840123456", "641402cod1499" -> "641402 cod 1499"
-    .replace(/([a-zA-Z]{2,})(\d{5,})/g, '$1 $2')
-    .replace(/(\d{5,})([a-zA-Z]{2,})/g, '$1 $2')
+    // 7. Separate glued tokens: "Riya9840123456" -> "Riya, 9840123456", "641402cod1499" -> "641402, cod 1499"
+    .replace(/([a-zA-Z]{2,})(\d{7,})/g, '$1, $2')
+    .replace(/(\d{5,})([a-zA-Z]{2,})/g, '$1, $2')
     .replace(/\b(cod|prepaid|paid|rs|inr|usd|eur|gbp|aed|sgd)(\d+)/gi, '$1 $2')
     .trim();
 }
 
 function normalizePhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');
-  if (digits.length === 10) return digits;
+  if (digits.length === 10 && !raw.trim().startsWith('+')) return digits;
   if (digits.length === 11 && digits.startsWith('0') && /^[6-9]\d{9}$/.test(digits.slice(1))) {
     return digits.slice(1);
   }
@@ -111,13 +111,27 @@ function normalizePhone(raw: string): string {
   return raw.trim();
 }
 
+function isPhoneChunk(s: string): boolean {
+  const trimmed = s.trim();
+  const digits = trimmed.replace(/\D/g, '');
+  if (digits.length < 7 || digits.length > 15 || digits.length === 6) return false;
+  return /^[\+\d\s\-()\/]+$/.test(trimmed);
+}
+
 function extractPhonesFromChunk(chunk: string): { primary?: string; alt?: string } {
-  const matches = chunk.match(/(?:\+\d{1,3}[\s\-]?)?(?:\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{4}|\d{7,15})\b/g) || [];
+  const parts = chunk.split('/').map(p => p.trim()).filter(Boolean);
   const valid: string[] = [];
-  for (const m of matches) {
-    const d = m.replace(/\D/g, '');
+  for (const p of parts) {
+    const d = p.replace(/\D/g, '');
     if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
-      valid.push(normalizePhone(m));
+      valid.push(normalizePhone(p));
+    }
+  }
+  if (!valid.length) {
+    const matches = chunk.match(/(?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4}|\d{7,15})\b/g) || [];
+    for (const m of matches) {
+      const d = m.replace(/\D/g, '');
+      if (d.length >= 7 && d.length <= 15 && d.length !== 6) valid.push(normalizePhone(m));
     }
   }
   return { primary: valid[0], alt: valid[1] };
@@ -129,7 +143,6 @@ function parseRunOnSentence(text: string): OrderRow | null {
     .trim();
   const row: OrderRow = {};
 
-  // 1. Peel Payment & Price ("cash on delivery 850 rupees", "COD 1499", "$120")
   const payMatch = rem.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd))[\s:.-]*(\d+(?:\.\d+)?)?\s*(?:rupees|rs|inr|only)?/i);
   if (payMatch && (payMatch[1] || payMatch[2])) {
     if (payMatch[1]) row.paymentMode = /cod|cash/i.test(payMatch[1]) ? 'COD' : 'Prepaid';
@@ -137,8 +150,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
     rem = rem.replace(payMatch[0], ' ').trim();
   }
 
-  // 2. Peel Phone ("phone 9842211223" or bare number)
-  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{4}|(?:0)?[6-9]\d{9}|\d{8,15}))\b/i);
+  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4}|(?:0)?[6-9]\d{9}|\d{8,15}))\b/i);
   if (phoneMatch) {
     const d = phoneMatch[1].replace(/\D/g, '');
     if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
@@ -147,14 +159,12 @@ function parseRunOnSentence(text: string): OrderRow | null {
     }
   }
 
-  // 3. Peel Postal / ZIP
   const pinMatch = rem.match(POSTAL_REGEX);
   if (pinMatch) {
     row.pincode = pinMatch[0];
     rem = rem.replace(pinMatch[0], ' ').trim();
   }
 
-  // 4. Peel State / Region
   for (const st of REGIONS) {
     const re = new RegExp(`\\b${st}\\b`, 'i');
     if (re.test(rem)) {
@@ -164,7 +174,6 @@ function parseRunOnSentence(text: string): OrderRow | null {
     }
   }
 
-  // 5. Split Name vs Address at the first street/house number (or S/O, W/O, C/O)
   rem = rem.replace(/\s+/g, ' ').trim();
   const splitIdx = rem.search(/(?:\b(?:s\/o|w\/o|c\/o|d\/o|no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
@@ -251,9 +260,8 @@ function parseSingleOrder(block: string): OrderRow | null {
         const subs = p.split(',').map(s => s.trim()).filter(Boolean);
         const streetKeep: string[] = [];
         for (const sub of subs) {
-          const d = sub.replace(/\D/g, '');
-          const isPin = POSTAL_REGEX.test(sub);
-          const isPhone = d.length >= 7 && d.length <= 15 && d.length !== 6 && /^[\+\d\s\-()\/]+$/.test(sub);
+          const isPhone = isPhoneChunk(sub);
+          const isPin = !isPhone && POSTAL_REGEX.test(sub);
           const isLandmark = /^(?:near|opp|opposite|behind|beside|next to)\b/i.test(sub);
           const isPay = /^(?:cod|prepaid|paid|rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd|amt|price|total)\b/i.test(sub);
           const isState = REGIONS.includes(sub.toLowerCase()) || Boolean(GLOBAL_HUBS[sub.toLowerCase()]);
@@ -279,16 +287,17 @@ function parseSingleOrder(block: string): OrderRow | null {
 
   for (const part of parts) {
     if (!part) continue;
-    const digits = part.replace(/\D/g, '');
 
-    // 1. Phone Number(s)
-    if (!row.phone && digits.length >= 7 && digits.length <= 30 && digits.length !== 6 && /^[\+\d\s\-()\/]+$/.test(part)) {
-      const ph = extractPhonesFromChunk(part);
-      if (ph.primary) {
-        row.phone = ph.primary;
-        if (ph.alt) row.altPhone = ph.alt;
-        continue;
+    // 1. Phone Number(s) — ALWAYS evaluated BEFORE Postal Regex so "+44 7700 900077" isn't split into PIN 900077
+    if (isPhoneChunk(part)) {
+      if (!row.phone) {
+        const ph = extractPhonesFromChunk(part);
+        if (ph.primary) {
+          row.phone = ph.primary;
+          if (ph.alt) row.altPhone = ph.alt;
+        }
       }
+      continue;
     }
 
     // 2. Payment & Amount
@@ -301,7 +310,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    // 3. Postal / ZIP / 6-digit PIN (including "Coimbatore Dist 641402" or "London SW1A1AA")
+    // 3. Postal / ZIP / 6-digit PIN
     const pinMatch = part.match(POSTAL_REGEX);
     if (pinMatch && !row.pincode) {
       row.pincode = pinMatch[0];
@@ -317,7 +326,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    // 4. Bare 2-to-5 digit price (never steal street numbers)
+    // 4. Bare 2-to-5 digit price
     if (!row.price && /^\d{2,5}(\.\d{1,2})?$/.test(part) && (row.customerName || addrChunks.length > 0)) {
       row.price = part;
       continue;
@@ -354,7 +363,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    // 9. Customer Name (supports "Murugan S/O Palanisamy", "M. Karthikeyan", etc.)
+    // 9. Customer Name
     if (!row.customerName && !/\d/.test(part) && part.length >= 2 && part.length <= 50) {
       row.customerName = part;
       continue;
