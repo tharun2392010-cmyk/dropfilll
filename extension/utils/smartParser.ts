@@ -85,10 +85,10 @@ function canonicalizeInput(raw: string): string {
       const d = sender.replace(/\D/g, '');
       return d.length >= 8 ? `${sender.trim()}\n` : '';
     })
-    .replace(/^\s*(?:forwarded|forwarded message)\s*$/gim, '')
+    .replace(/^\s*(?:forwarded(?:\s+message)?[:\-]?\s*)/gim, '')
     // 3. Strip markdown stars & bullets
     .replace(/[*_~`]+/g, '')
-    .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9])/gm, '')
+    .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9+])/gm, '')
     // 4. Normalize Singapore S(238823) -> 238823 and #04-56 -> Apt 04-56
     .replace(/\bS\((\d{6})\)/gi, '$1')
     .replace(/#(\d+-\d+)/g, 'Unit $1')
