@@ -416,7 +416,7 @@ export default defineContentScript({
     }
 
     
-    // Draggable Floating XFill Panel (triggered via Float button or Alt+Shift+F)
+    // Draggable Floating XFill Panel (Website Obsidian & White Theme, Zero Emojis)
     function openFloatingXFill() {
       const existing = document.getElementById("xfill-floating-panel");
       if (existing) { existing.remove(); return; }
@@ -428,41 +428,135 @@ export default defineContentScript({
         position: "fixed",
         top: "24px",
         right: "24px",
-        width: "330px",
-        backgroundColor: "#09090b",
-        color: "#f4f4f5",
-        border: "1px solid #3f3f46",
-        borderRadius: "12px",
-        boxShadow: "0 20px 45px rgba(0,0,0,0.65)",
+        width: "340px",
+        backgroundColor: "#0b0d10",
+        color: "#ffffff",
+        border: "1px solid rgba(255,255,255,0.28)",
+        borderRadius: "6px",
+        boxShadow: "0 24px 60px rgba(0,0,0,0.8)",
         zIndex: "2147483647",
-        fontFamily: "Inter, -apple-system, sans-serif",
-        padding: "10px",
+        fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+        padding: "12px",
         display: "flex",
         flexDirection: "column",
-        gap: "8px",
+        gap: "9px",
       });
 
-      panel.innerHTML = `
-        <div id="xfill-drag-handle" data-xfill-ignore="true" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid #27272a;cursor:grab;user-select:none;">
-          <span style="font-weight:800;font-size:12px;letter-spacing:0.08em;color:#ffffff;">✥ XFILL (DRAG TO MOVE)</span>
-          <button id="xfill-float-close" type="button" style="background:#2e1065;color:#f3e8ff;border:1px solid #4c1d95;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
-        </div>
-        <textarea id="xfill-float-text" data-xfill-ignore="true" rows="3" placeholder="Paste customer address here..." style="width:100%;background:#ffffff;color:#09090b;border:1.5px solid #3f3f46;border-radius:7px;padding:7px;font-size:12px;font-weight:600;resize:none;outline:none;"></textarea>
-        <div style="display:flex;gap:6px;">
-          <button id="xfill-float-fill" type="button" style="flex:1;background:#6d28d9;color:#ffffff;border:none;border-radius:7px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;">⚡ Parse & Auto-Fill</button>
-          <button id="xfill-float-undo" type="button" style="background:#2e1065;color:#f3e8ff;border:1px solid #4c1d95;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:700;cursor:pointer;">Undo</button>
-        </div>
-        <div id="xfill-float-status" style="font-size:11px;font-weight:600;color:#a1a1aa;min-height:14px;"></div>
-      `;
+      const header = document.createElement("div");
+      header.setAttribute("data-xfill-ignore", "true");
+      Object.assign(header.style, {
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        paddingBottom: "8px",
+        borderBottom: "1px solid rgba(255,255,255,0.18)",
+        cursor: "grab",
+        userSelect: "none",
+      });
 
+      const title = document.createElement("span");
+      title.textContent = "XFILL // DRAG TO MOVE";
+      Object.assign(title.style, { fontWeight: "800", fontSize: "11px", letterSpacing: "0.06em", color: "#ffffff" });
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.textContent = "CLOSE";
+      Object.assign(closeBtn.style, {
+        background: "#161a22",
+        color: "#ffffff",
+        border: "1px solid rgba(255,255,255,0.28)",
+        borderRadius: "4px",
+        padding: "3px 8px",
+        fontSize: "10px",
+        fontWeight: "800",
+        cursor: "pointer",
+      });
+      closeBtn.onclick = () => panel.remove();
+
+      header.appendChild(title);
+      header.appendChild(closeBtn);
+
+      const ta = document.createElement("textarea");
+      ta.rows = 3;
+      ta.placeholder = "Paste customer order text...";
+      ta.setAttribute("data-xfill-ignore", "true");
+      Object.assign(ta.style, {
+        width: "100%",
+        backgroundColor: "#ffffff",
+        color: "#09090b",
+        border: "1.5px solid rgba(255,255,255,0.4)",
+        borderRadius: "4px",
+        padding: "8px",
+        fontSize: "12px",
+        fontWeight: "600",
+        resize: "none",
+        outline: "none",
+        boxSizing: "border-box",
+      });
+
+      const btnRow = document.createElement("div");
+      Object.assign(btnRow.style, { display: "flex", gap: "6px" });
+
+      const fillBtn = document.createElement("button");
+      fillBtn.type = "button";
+      fillBtn.textContent = "PARSE & AUTO-FILL";
+      Object.assign(fillBtn.style, {
+        flex: "1",
+        backgroundColor: "#ffffff",
+        color: "#09090b",
+        border: "none",
+        borderRadius: "4px",
+        padding: "8px 10px",
+        fontSize: "11px",
+        fontWeight: "800",
+        letterSpacing: "0.03em",
+        cursor: "pointer",
+      });
+
+      const undoBtn = document.createElement("button");
+      undoBtn.type = "button";
+      undoBtn.textContent = "UNDO";
+      Object.assign(undoBtn.style, {
+        backgroundColor: "#161a22",
+        color: "#ffffff",
+        border: "1px solid rgba(255,255,255,0.28)",
+        borderRadius: "4px",
+        padding: "8px 11px",
+        fontSize: "11px",
+        fontWeight: "800",
+        cursor: "pointer",
+      });
+
+      const status = document.createElement("div");
+      Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#cbd5e1", minHeight: "14px" });
+
+      fillBtn.onclick = () => {
+        status.textContent = "WORKING...";
+        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_AND_FILL", rawText: ta.value }, (resp) => {
+          status.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
+          status.textContent = resp?.message || (resp?.filledCount > 0 ? `Filled ${resp.filledCount} fields.` : "No matching fields.");
+        });
+      };
+
+      undoBtn.onclick = () => {
+        const restored = undoLastFill();
+        status.style.color = "#ffffff";
+        status.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
+      };
+
+      btnRow.appendChild(fillBtn);
+      btnRow.appendChild(undoBtn);
+      panel.appendChild(header);
+      panel.appendChild(ta);
+      panel.appendChild(btnRow);
+      panel.appendChild(status);
       document.body.appendChild(panel);
 
-      // Drag mechanics
-      const handle = document.getElementById("xfill-drag-handle")!;
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
-      handle.addEventListener("mousedown", (e) => {
+      header.addEventListener("mousedown", (e) => {
+        if (e.target === closeBtn) return;
         dragging = true;
-        handle.style.cursor = "grabbing";
+        header.style.cursor = "grabbing";
         const rect = panel.getBoundingClientRect();
         origLeft = rect.left;
         origTop = rect.top;
@@ -479,21 +573,8 @@ export default defineContentScript({
       });
       window.addEventListener("mouseup", () => {
         dragging = false;
-        handle.style.cursor = "grab";
+        header.style.cursor = "grab";
       });
-
-      document.getElementById("xfill-float-close")!.onclick = () => panel.remove();
-      document.getElementById("xfill-float-undo")!.onclick = () => {
-        const restored = undoLastFill();
-        document.getElementById("xfill-float-status")!.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
-      };
-      document.getElementById("xfill-float-fill")!.onclick = () => {
-        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_AND_FILL", rawText: (document.getElementById("xfill-float-text") as HTMLTextAreaElement).value }, (resp) => {
-          const st = document.getElementById("xfill-float-status")!;
-          st.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
-          st.textContent = resp?.message || (resp?.filledCount > 0 ? `Filled ${resp.filledCount} fields.` : "No matching fields.");
-        });
-      };
     }
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
