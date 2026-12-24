@@ -258,164 +258,22 @@ export default defineContentScript({
       for (const item of undoSnapshot) {
         if (item.el instanceof HTMLInputElement && item.prevChecked !== undefined) {
           item.el.checked = item.prevChecked;
-          item.el.dispatchEvent(new Event('change', { bubbles: true }));
+          item.el.dispatchEvent(new Event("change", { bubbles: true }));
         } else {
-          setNativeValue(item.el, item.prevVal, false);
+          const proto = item.el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+          const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+          if (setter && !(item.el instanceof HTMLSelectElement)) setter.call(item.el, item.prevVal);
+          else item.el.value = item.prevVal;
+          if ((item.el as any)._valueTracker) (item.el as any)._valueTracker.setValue("");
+          item.el.dispatchEvent(new Event("input", { bubbles: true }));
+          item.el.dispatchEvent(new Event("change", { bubbles: true }));
         }
+        delete item.el.dataset.dfFilled;
       }
       undoSnapshot = [];
-      showToast(`XFILL // RESTORED ${count} FIELDS`);
       return count;
     }
 
-    function collectDeepInputs(root: Document | ShadowRoot): Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> {
-      const found: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
-      root.querySelectorAll('*').forEach((node) => {
-        if (node.matches('input:not([type="hidden"]):not([type="submit"]):not([type="button"]), textarea, select')) {
-          if (isVisible(node as HTMLElement)) found.push(node as any);
-        }
-        if ((node as HTMLElement).shadowRoot) found.push(...collectDeepInputs((node as HTMLElement).shadowRoot!));
-        if (node.tagName === 'IFRAME') {
-          try {
-            const doc = (node as HTMLIFrameElement).contentDocument;
-            if (doc) found.push(...collectDeepInputs(doc));
-          } catch {}
-        }
-      });
-      return found.filter(el => !isIgnoredElement(el));
-    }
-
-    function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
-      undoSnapshot = [];
-      const merged = { ...(defaults || {}), ...(order || {}) };
-      const data: Record<string, string> = {};
-      const sanitize = (v: any) => String(v ?? '').replace(/[<>\x00-\x1F\x7F]/g, '').trim().slice(0, 300);
-
-      for (const [k, v] of Object.entries(merged)) {
-        if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
-        if (v === undefined || v === null || sanitize(v) === '') continue;
-        if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
-        let bestKey = '', bestScore = 0;
-        for (const [ck, kws] of Object.entries(SYNONYMS)) {
-          const s = scoreMatch(norm(k), kws);
-          if (s > bestScore) { bestScore = s; bestKey = ck; }
-        }
-        if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
-      }
-
-      // Derive First Name & Last Name automatically from Customer Name
-      if (data.customerName && (!data.firstName || !data.lastName)) {
-        const nameParts = data.customerName.trim().split(/\s+/);
-        if (!data.firstName) data.firstName = nameParts[0] || '';
-        if (!data.lastName) data.lastName = nameParts.slice(1).join(' ') || nameParts[0] || '';
-      }
-
-      let blockedPhone = '';
-      if (data.phone && !isValidPhoneNumber(data.phone)) {
-        blockedPhone = data.phone;
-        delete data.phone;
-      }
-      if (data.altPhone && !isValidPhoneNumber(data.altPhone)) {
-        delete data.altPhone;
-      }
-
-      lastActiveOrder = { ...data };
-
-      const inputs = collectDeepInputs(document);
-      const labels = inputs.map(getFieldLabel);
-      const hasFirstName = labels.some(l => scoreMatch(l, SYNONYMS.firstName) >= 72);
-      const hasLastName = labels.some(l => scoreMatch(l, SYNONYMS.lastName) >= 72);
-      const addr1Idx = inputs.findIndex((_, idx) => scoreMatch(labels[idx], SYNONYMS.address) >= 65);
-      const hasAddr2 = labels.some(l => scoreMatch(l, SYNONYMS.address2) >= 72);
-      const hasLandmark = labels.some(l => scoreMatch(l, SYNONYMS.landmark) >= 72);
-      const hasCity = labels.some(l => scoreMatch(l, SYNONYMS.city) >= 65);
-      const hasPin = labels.some(l => scoreMatch(l, SYNONYMS.pincode) >= 60);
-
-      if (addr1Idx !== -1 && data.address && hasAddr2) {
-        const maxLen = (inputs[addr1Idx] as HTMLInputElement).maxLength;
-        if (maxLen > 10 && maxLen < 120 && data.address.length > maxLen) {
-          const cut = data.address.lastIndexOf(' ', maxLen);
-          const splitAt = cut > 10 ? cut : maxLen;
-          const overflow = data.address.slice(splitAt).trim();
-          data.address = data.address.slice(0, splitAt).trim();
-          data.address2 = [overflow, data.address2].filter(Boolean).join(', ');
-        }
-      }
-
-      if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(", ");
-      if (hasAddr2 && !data.address2) data.address2 = data.landmark || data.city || "Main Area";
-      if (hasLandmark && !data.landmark) data.landmark = data.city || "Near Main Road";
-      if (!data.price) data.price = "100";
-      if (!hasLandmark && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
-      if (!hasCity && !hasPin && (data.city || data.state || data.pincode)) {
-        data.address = [data.address, data.city, data.state, data.pincode].filter(Boolean).join(', ');
-      }
-
-      let filled = 0;
-      const usedKeys = new Set<string>();
-      const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => (scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1) - (scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1));
-
-      orderedIndices.forEach((i) => {
-        const el = inputs[i];
-        if (el.disabled || ('readOnly' in el && el.readOnly)) return;
-
-        if (el instanceof HTMLInputElement && el.type === 'radio') {
-          const mode = (data.paymentMode || 'COD').toLowerCase();
-          const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
-          if ((mode === 'cod' && (rt.includes('cod') || rt.includes('cash on delivery'))) || (mode === 'prepaid' && (rt.includes('prepaid') || rt.includes('online')))) {
-            undoSnapshot.push({ el, prevVal: el.value, prevChecked: el.checked });
-            el.click(); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); filled++;
-          }
-          return;
-        }
-
-        let bestKey = learnedMap[labels[i]] || '';
-        let bestScore = bestKey && data[bestKey] && !usedKeys.has(bestKey) ? 100 : 0;
-
-        if (!bestScore && labels[i]) {
-          for (const [ck, kws] of Object.entries(SYNONYMS)) {
-            if (!data[ck] || usedKeys.has(ck)) continue;
-            if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
-            const s = scoreMatch(labels[i], kws);
-            if (s > bestScore) { bestScore = s; bestKey = ck; }
-          }
-        }
-
-        if (!bestScore) {
-          const attrKey = inferByAttributes(el, labels[i]);
-          if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
-        }
-
-        if (bestKey && bestScore >= 65 && data[bestKey] && isCompatibleValue(el, bestKey, data[bestKey])) {
-          setNativeValue(el, data[bestKey]);
-          usedKeys.add(bestKey);
-          filled++;
-        } else if (labels[i] && learnedValues[labels[i]] && !el.value) {
-          setNativeValue(el, learnedValues[labels[i]]);
-          filled++;
-        }
-      });
-
-      // Double anti-overwrite lock for slow AJAX PIN lookups (250ms & 700ms)
-      if (data.pincode && (data.city || data.state)) {
-        [250, 700].forEach((delay) => {
-          setTimeout(() => {
-            inputs.forEach((el, i) => {
-              if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
-              if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city, false);
-              if (data.state && scoreMatch(labels[i], SYNONYMS.state) >= 65 && !el.value) setNativeValue(el, data.state, false);
-            });
-          }, delay);
-        });
-      }
-
-      if (blockedPhone && filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS · BLOCKED BAD # (${blockedPhone})`);
-      else if (blockedPhone && filled === 0) showToast(`XFILL // KILLSWITCH: INVALID NUMBER (${blockedPhone})`);
-      else if (filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS`);
-      return filled;
-    }
-
-    
     // Draggable Floating XFill Panel (Flagship Smoked Glass + Magnetic Snap-Back)
     function openFloatingXFill() {
       const existing = document.getElementById("xfill-floating-panel");
@@ -641,10 +499,10 @@ export default defineContentScript({
         header.style.cursor = "grab";
         const curLeft = parseFloat(panel.style.left || String(homeLeft));
         const curTop = parseFloat(panel.style.top || String(homeTop));
-        if (Math.hypot(curLeft - homeLeft, curTop - homeTop) <= 48) {
-          panel.style.transition = "left 0.25s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.25s cubic-bezier(0.2, 0.85, 0.25, 1)";
-          panel.style.left = "auto";
-          panel.style.right = "24px";
+        const snapLeft = Math.max(12, window.innerWidth - 352 - 24);
+        if (Math.hypot(curLeft - snapLeft, curTop - 24) <= 95) {
+          panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
+          panel.style.left = snapLeft + "px";
           panel.style.top = "24px";
         }
       });

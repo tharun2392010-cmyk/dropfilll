@@ -62,7 +62,6 @@ export default function App() {
       setHeaders(parsed.headers);
       setCurrentIndex(0);
       setMapping(det);
-      setManualText('');
       saveState(parsed.rows, parsed.headers, 0, det);
       setStatus({ message: `Parsed ${parsed.rows.length} order(s). Ready to auto-fill.`, type: 'success' });
     } catch (e: any) {
@@ -227,12 +226,15 @@ export default function App() {
         </div>
 
         {/* Tier 2: Distinct Utility Bar (FLOAT + UNDO) */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px', paddingTop: '2px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: '6px', paddingTop: '2px' }}>
           <button type="button" className="btn btn-utility" onClick={openFloatPanel}>
-            FLOAT WINDOW
+            FLOAT
           </button>
           <button type="button" className="btn btn-utility" onClick={handleUndo}>
-            UNDO FILL
+            UNDO
+          </button>
+          <button type="button" className="btn btn-utility" onClick={() => { setManualText(''); setOrders([]); saveState([], [], 0, {}); setStatus({ message: 'Cleared.', type: 'info' }); }}>
+            CLEAR
           </button>
         </div>
       </div>
