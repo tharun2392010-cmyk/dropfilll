@@ -27,6 +27,10 @@ const GLOBAL_HUBS: Record<string, string> = {
 
 const POSTAL_REGEX = /\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/i;
 
+const CHATTER_REGEX = /\b(?:call before delivery|call me|gpay|phonepe|paytm|upi|screenshot sent|paid screenshot|pack safely|gift item|gift wrap|fragile|urgent delivery|before \d+\s*(?:am|pm)|pls send|please send|order details|whatsapp order)\b/i;
+
+const PRODUCT_REGEX = /(?:\b\d+\s*(?:pcs|pieces|x|set|sets|pack|packs|box|boxes|qty)\b|\b(?:kurti|kurta|saree|shirt|t-shirt|tshirt|dress|lehenga|dupatta|jeans|trouser|watch|shoe|shoes|bag|bags|size\s*(?:xs|s|m|l|xl|xxl|xxxl))\b)/i;
+
 async function resolveGlobalPostal(code: string): Promise<{ city?: string; state?: string }> {
   const clean = code.trim();
   try {
@@ -81,7 +85,8 @@ function mergeQuotedNewlines(raw: string): string {
       continue;
     }
     if (inQuotes && (ch === '\n' || ch === '\r')) {
-      if (!out.endsWith(',') && !out.endsWith(', ')) out += ', '; else if (out.endsWith(',')) out += ' ';
+      if (!out.endsWith(',') && !out.endsWith(', ')) out += ', ';
+      else if (out.endsWith(',')) out += ' ';
     } else {
       out += ch;
     }
@@ -91,7 +96,7 @@ function mergeQuotedNewlines(raw: string): string {
 
 function canonicalizeInput(raw: string): string {
   return String(raw || '')
-    // 0. Collapse multi-spaces & normalize Unicode punctuation first
+    // 0. Collapse multi-spaces (preserving \t tabs) & normalize Unicode punctuation
     .replace(/ {2,}/g, ' ')
     .replace(/[،，]/g, ',')
     .replace(/[；]/g, ';')
@@ -99,29 +104,28 @@ function canonicalizeInput(raw: string): string {
     // 1. Strip emojis & dingbats
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
     .replace(/ {2,}/g, ' ')
-    // 2. Preserve sender phone from WhatsApp timestamp header if present, strip timestamp
-    .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?,?\s*[\d\/\-]+\]\s*([^:\n]+):\s*/gi, (_m, sender) => {
-      const d = sender.replace(/\D/g, '');
-      return d.length >= 8 ? `${sender.trim()}\n` : '';
-    })
+    // 2. Strip WhatsApp timestamp + forwarder header completely so forwarder phone never hijacks buyer phone
+    .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?,?\s*[\d\/\-]+\]\s*[^:\n]+:\s*(?:forwarded(?:\s+message)?\s*)?/gi, '')
     .replace(/^\s*(?:forwarded(?:\s+message)?[:\-]?\s*)/gim, '')
-    // 3. Strip markdown stars & bullets (including before +country codes)
+    // 3. Strip markdown stars & bullets
     .replace(/[*_~`]+/g, '')
     .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9+(])/gm, '')
-    // 4. Strip greetings & negated/cancelled clauses
+    // 4. Strip standalone header labels & negated/cancelled clauses
     .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|urgent|new order|order details|whatsapp order|customer details|shipping details|delivery details|delivery address|shipping address|address|to)\s*[:\-]?\s*\n+/i, '')
     .replace(/^(?:(?:hi|hello|hey|pls|please|bro|sir|madam|urgent)\s+)+/i, '')
-    .replace(/^send\s+(?:fast|now|soon|pls|please)?\s*/i, '')
-    .replace(/(?:don'?t|do not|never|avoid|skip)\s+(?:send|deliver|ship|use)\s+(?:to|at)?\s*[^\n,;|]+[,;|]?\s*(?:(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*)?/gi, '')
-    // 5. Normalize Singapore S(238823), spaced PINs, comma currency & dual phones
+    .replace(/^send\s+(?:[^\n]{1,45}?)\s+to\s+(?=[A-Z])/i, '')
+    .replace(/\(? *(?:don'?t|do not|never|avoid|skip)\s+(?:send|deliver|ship|use)\s+(?:to|at)?\s*[^\n,;|)]+[,;|]? *(?:(?:send|deliver|ship|use|instead)\s+(?:to|at)? *)?\)?/gi, '')
+    // 5. Normalize Singapore S(238823), spaced PINs ("641 402" -> "641402"), AND 5+5 spaced Indian mobile ("94431 23456" -> "9443123456")
     .replace(/\bS\((\d{6})\)/gi, '$1')
     .replace(/#(\d+-\d+)/g, 'Unit $1')
+    .replace(/(?<!\d)(\+?91[\s\-]?)?([6-9]\d{4})[\s\-]+(\d{5})\b(?!\d)/g, '$1$2$3')
     .replace(/(?<![\+\d])\b([1-9]\d{2})\s+(\d{3})\b(?!\d)/g, '$1$2')
+    // 6. Normalize comma-grouped currency & dual slash phones
     .replace(/(\d),(\d{3})\b/g, '$1$2')
     .replace(/\/-/g, '')
-    .replace(/(\b\d{10}\s*\/\s*\d{10}\b)\s+/g, '$1, ')
+    .replace(/(\b\d{10} *\/ *\d{10}\b) */g, '$1, ')
     .replace(/([a-zA-Z]) +([1-9]\d{5})\b/g, '$1, $2')
-    // 6. Separate glued tokens
+    // 7. Separate glued tokens
     .replace(/([a-zA-Z]{2,})(\d{7,})/g, '$1, $2')
     .replace(/(\d{5,})([a-zA-Z]{2,})/g, '$1, $2')
     .replace(/\b(cod|prepaid|paid|rs|inr|usd|eur|gbp|aed|sgd)(\d+)/gi, '$1 $2')
@@ -144,7 +148,7 @@ function normalizePhone(raw: string): string {
 function isPhoneChunk(s: string): boolean {
   const trimmed = s.trim();
   const digits = trimmed.replace(/\D/g, '');
-  if (digits.length < 7 || digits.length > 15 || digits.length === 6) return false;
+  if (digits.length < 7 || digits.length > 25 || digits.length === 6) return false;
   return /^[\+\d\s\-()\/]+$/.test(trimmed);
 }
 
@@ -158,7 +162,7 @@ function extractPhonesFromChunk(chunk: string): { primary?: string; alt?: string
     }
   }
   if (!valid.length) {
-    const matches = chunk.match(/(?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4}|\d{7,15})\b/g) || [];
+    const matches = chunk.match(/(?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4,6}|\d{7,15})\b/g) || [];
     for (const m of matches) {
       const d = m.replace(/\D/g, '');
       if (d.length >= 7 && d.length <= 15 && d.length !== 6) valid.push(normalizePhone(m));
@@ -168,25 +172,43 @@ function extractPhonesFromChunk(chunk: string): { primary?: string; alt?: string
 }
 
 function parseRunOnSentence(text: string): OrderRow | null {
-  let rem = text
-    .replace(/^(?:send to|deliver to|ship to|address is|order for|pls send to|please send to)\s+/i, '')
-    .trim();
+  let rem = text.trim();
   const row: OrderRow = {};
 
-  // 1. Peel Payment + Currency + Amount together
-  const payMatch = rem.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b\s*(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd)?|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd))[\s:.-]*(\d+(?:\.\d+)?)?\s*(?:rupees|rs|inr|only)?/i);
-  if (payMatch && (payMatch[1] || payMatch[2])) {
-    if (payMatch[1]) row.paymentMode = /cod|cash/i.test(payMatch[1]) ? 'COD' : 'Prepaid';
+  // 0. Strip chatter & parenthetical notes ("(2 pcs kurti...)", "call before delivery", "Landmark: ...")
+  rem = rem
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\b(?:landmark|near|opp|opposite)\s*[:\-]?\s*(?:old bus stand|water tank|metro|temple|school|hospital|station|railway|market)\b/gi, ' ')
+    .replace(/\b(?:call before delivery|gpay paid screenshot sent|urgent delivery before \d+\s*(?:am|pm)\s*(?:mam|sir)?|pls pack safely gift item)\b/gi, ' ')
+    .replace(/ {2,}/g, ' ')
+    .trim();
+
+  // 0b. Handle "send <product> to <Customer Name> <Phone> <Address>..."
+  const sendToMatch = rem.match(/^send\s+(.*?)\s+to\s+(.+)$/i);
+  if (sendToMatch) {
+    const itemPart = sendToMatch[1].trim();
+    if (itemPart && !CHATTER_REGEX.test(itemPart)) row.productName = itemPart;
+    rem = sendToMatch[2].trim();
+  } else {
+    rem = rem.replace(/^(?:send to|deliver to|ship to|address is|order for|pls send to|please send to)\s+/i, '').trim();
+  }
+
+  // 1. Peel Payment + Currency + Amount together (including "Rs. 650 cod")
+  const payMatch = rem.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b\s*(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd)?|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd))[\s:.-]*(\d+(?:\.\d+)?)?\s*(?:rupees|rs|inr|only)?\s*\b(cash on delivery|cod|prepaid|paid)?\b/i);
+  if (payMatch && (payMatch[1] || payMatch[2] || payMatch[3])) {
+    const modeWord = payMatch[1] || payMatch[3];
+    if (modeWord) row.paymentMode = /cod|cash/i.test(modeWord) ? 'COD' : 'Prepaid';
     if (payMatch[2]) row.price = payMatch[2];
     rem = rem.replace(payMatch[0], ' ').trim();
   }
 
-  // 2. Peel Phone (supports +country, parentheses, 5+5 spaced, 3+3+4 spaced, or 10-15 digits)
-  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?<!\d)(?:\+?\d{1,3}[\s\-])?(?:\(\d{3}\)[\s\-]?\d{3}[\s\-]\d{4}|(?:0)?[6-9]\d{4}[\s\-]?\d{5}|\d{2,4}[\s\-]\d{3,4}[\s\-]\d{4,6}|\d{10,12}))(?!\d)/i);
+  // 2. Peel Phone (supports dual slash "9876543210 / 9123456789", +country, parentheses, 5+5, 3+3+4)
+  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?<!\d)(?:\+?\d{1,3}[\s\-])?(?:\(\d{3}\)[\s\-]?\d{3}[\s\-]\d{4}|(?:0)?[6-9]\d{4}[\s\-]?\d{5}|\d{2,4}[\s\-]\d{3,4}[\s\-]\d{4,6}|\d{10,12})(?:\s*\/\s*(?:\+?\d{1,3}[\s\-])?\d{8,12})?)(?!\d)/i);
   if (phoneMatch) {
-    const d = phoneMatch[1].replace(/\D/g, '');
-    if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
-      row.phone = normalizePhone(phoneMatch[1]);
+    const ph = extractPhonesFromChunk(phoneMatch[1]);
+    if (ph.primary) {
+      row.phone = ph.primary;
+      if (ph.alt) row.altPhone = ph.alt;
       rem = rem.replace(phoneMatch[0], ' ').trim();
     }
   }
@@ -208,8 +230,16 @@ function parseRunOnSentence(text: string): OrderRow | null {
     }
   }
 
-  // 5. Clean stray punctuation & split Name vs Address at the first house/building number
-  rem = rem.replace(/^[•+\-.,:;\s]+|[•+\-.,:;\s]+$/g, '').replace(/\s+/g, ' ').trim();
+  // 5. Peel trailing product chatter if any remained after PIN/Price
+  const prodTail = rem.match(PRODUCT_REGEX);
+  if (prodTail && prodTail.index && prodTail.index > 6) {
+    const tailStr = rem.slice(prodTail.index).trim();
+    if (!row.productName) row.productName = tailStr;
+    rem = rem.slice(0, prodTail.index).trim();
+  }
+
+  // 6. Clean stray punctuation & split Name vs Address at first house/building number
+  rem = rem.replace(/^[•+\-.,:;\s]+|[•+\-.,:;\s]+$/g, '').replace(/ {2,}/g, ' ').trim();
   const splitIdx = rem.search(/(?:\b(?:no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
     row.customerName = rem
@@ -237,7 +267,8 @@ function parseSingleOrder(block: string): OrderRow | null {
   const lines = clean.split(/\n+/).map(l => l.trim()).filter(Boolean);
 
   // Case 1: Key-Value Labeled Lines
-  if (lines.length >= 2 && lines.filter(l => /^(order|name|customer|consignee|recipient|mob|mobile|phone|phn|tel|whatsapp|address|addr|add|landmark|near|pin|pincode|zip|postal|postcode|city|dist|district|state|province|region|item|product|sku|cod|price|amt|amount|total|payment)\s*[:\-]/i.test(l)).length >= 2) {
+  const kvLines = lines.filter(l => /^(order|name|customer|consignee|recipient|mob|mobile|phone|phn|tel|whatsapp|address|addr|add|landmark|near|pin|pincode|zip|postal|postcode|city|dist|district|state|province|region|item|product|sku|cod|price|amt|amount|total|payment|note)\s*[:\-]/i.test(l));
+  if (lines.length >= 2 && new Set(kvLines.map(l => l.split(/[:\-]/)[0].toLowerCase().trim())).size >= 2) {
     const addrParts: string[] = [];
     for (const line of lines) {
       const m = line.match(/^([a-zA-Z\s#]+?)\s*[:\-]\s*(.+)$/);
@@ -259,7 +290,12 @@ function parseSingleOrder(block: string): OrderRow | null {
         }
         else if (/city|town|dist/.test(k)) row.city = v;
         else if (/state|province|region/.test(k)) row.state = v;
-        else if (/item|product|sku|goods/.test(k)) row.productName = v;
+        else if (/item|product|sku|goods/.test(k)) {
+          if (!CHATTER_REGEX.test(v)) row.productName = v;
+        }
+        else if (/note/.test(k)) {
+          // Ignore delivery notes like "call before delivery"
+        }
         else if (/price|amt|amount|cod|total|payment/.test(k)) {
           if (/prepaid|paid/i.test(v)) row.paymentMode = 'Prepaid';
           else if (/cod|cash/i.test(v)) row.paymentMode = 'COD';
@@ -272,7 +308,7 @@ function parseSingleOrder(block: string): OrderRow | null {
           if (/prepaid|paid/i.test(line)) row.paymentMode = 'Prepaid';
           else if (/cod/i.test(line)) row.paymentMode = 'COD';
           row.price = currencyMatch[1];
-        } else {
+        } else if (!CHATTER_REGEX.test(line)) {
           addrParts.push(line);
         }
       }
@@ -292,7 +328,7 @@ function parseSingleOrder(block: string): OrderRow | null {
   // Case 2: Unpunctuated Run-On Sentence
   const structDelims = (clean.match(/[\n|;]/g) || []).length + (clean.match(/\s+-\s+/g) || []).length;
   const commaCount = (clean.match(/,/g) || []).length;
-  const hasDelims = clean.includes('\t') || structDelims >= 1 || commaCount >= 3;
+  const hasDelims = clean.includes('\t') || structDelims >= 1 || commaCount >= 4;
   if (!hasDelims) {
     return parseRunOnSentence(clean);
   }
@@ -311,7 +347,7 @@ function parseSingleOrder(block: string): OrderRow | null {
         for (const sub of subs) {
           const isPhone = isPhoneChunk(sub);
           const isPin = !isPhone && POSTAL_REGEX.test(sub);
-          const isLandmark = /^(?:near|opp|opposite|behind|beside|next to)\b/i.test(sub);
+          const isLandmark = /^(?:near|opp|opposite|behind|beside|next to|landmark)\b/i.test(sub);
           const isPay = /^(?:cod|prepaid|paid|rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd|amt|price|total)\b/i.test(sub);
           const isState = REGIONS.includes(sub.toLowerCase()) || Boolean(GLOBAL_HUBS[sub.toLowerCase()]);
           const isSku = /^sku[-_\s]?[a-z0-9]+$/i.test(sub);
@@ -334,8 +370,13 @@ function parseSingleOrder(block: string): OrderRow | null {
 
   const addrChunks: string[] = [];
 
-  for (const part of parts) {
+  for (let part of parts) {
     if (!part) continue;
+    part = part.replace(/^\((.+)\)$/, '$1').trim();
+    if (!part) continue;
+
+    // Skip chatter / delivery instructions
+    if (CHATTER_REGEX.test(part)) continue;
 
     if (isPhoneChunk(part)) {
       if (!row.phone) {
@@ -348,15 +389,23 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    const payMatch = part.match(/(?:\b(cod|prepaid|paid)\b|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd|price|amt|total))[\s:.-]*(\d+(?:\.\d+)?)?/i);
-    if (payMatch && (payMatch[1] || payMatch[2])) {
-      if (payMatch[1]) row.paymentMode = /cod/i.test(payMatch[1]) ? 'COD' : 'Prepaid';
+    const payMatch = part.match(/(?:\b(cod|prepaid|paid)\b\s*(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd)?|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd|price|amt|total))[\s:.-]*(\d+(?:\.\d+)?)?\s*\b(cod|prepaid|paid)?\b/i);
+    if (payMatch && (payMatch[1] || payMatch[2] || payMatch[3])) {
+      const mw = payMatch[1] || payMatch[3];
+      if (mw) row.paymentMode = /cod/i.test(mw) ? 'COD' : 'Prepaid';
       if (payMatch[2]) row.price = payMatch[2];
       const rem = part.replace(payMatch[0], '').trim();
-      if (rem && !row.productName && /[a-zA-Z]{3,}/.test(rem)) row.productName = rem;
+      if (rem && !row.productName && !CHATTER_REGEX.test(rem) && /[a-zA-Z]{3,}/.test(rem)) row.productName = rem;
       continue;
     }
 
+    const inlinePay = part.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b\s*(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp)?|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp))[\s:.-]*(\d+(?:\.\d+)?)?\s*\b(cash on delivery|cod|prepaid|paid)?\b/i);
+    if (inlinePay && (inlinePay[1] || inlinePay[2] || inlinePay[3])) {
+      const mw = inlinePay[1] || inlinePay[3];
+      if (mw && !row.paymentMode) row.paymentMode = /cod|cash/i.test(mw) ? "COD" : "Prepaid";
+      if (inlinePay[2] && !row.price) row.price = inlinePay[2];
+      part = part.replace(inlinePay[0], " ").replace(/ {2,}/g, " ").trim();
+    }
     const pinMatch = part.match(POSTAL_REGEX);
     if (pinMatch && !row.pincode) {
       row.pincode = pinMatch[0];
@@ -398,13 +447,13 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    if (!row.productName && (/^\d+\s*x\s+/i.test(part) || /\b(pcs|pieces|set|kurta|kurti|shirt|saree|dress|box|pack|qty)\b/i.test(part))) {
-      row.productName = part;
+    if (PRODUCT_REGEX.test(part)) {
+      if (!row.productName) row.productName = part;
       continue;
     }
 
-    if (!row.landmark && /^(?:near|opp|opposite|behind|beside|next to)\b/i.test(part)) {
-      row.landmark = part;
+    if (/^(?:near|opp|opposite|behind|beside|next to|landmark)\b/i.test(part)) {
+      if (!row.landmark) row.landmark = part;
       continue;
     }
 
@@ -418,7 +467,7 @@ function parseSingleOrder(block: string): OrderRow | null {
 
   if (addrChunks.length > 0 && !row.address) {
     if (addrChunks.length >= 2 && !row.city && /[a-zA-Z]{2,}/.test(addrChunks[addrChunks.length - 1]) && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 26) {
-      row.city = addrChunks.pop()!.replace(/\b(?:dist|district|tk|taluk)\b\.?/gi, "").trim();
+      row.city = addrChunks.pop()!.replace(/\b(?:dist|district|tk|taluk)\b\.?/gi, '').trim();
     }
     const cleanAddrChunks = addrChunks.filter(ch => {
       if (!row.phone && isPhoneChunk(ch)) {
@@ -427,7 +476,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       }
       return true;
     });
-    row.address = cleanAddrChunks.join(", ").replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, "");
+    row.address = cleanAddrChunks.join(', ').replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, '');
   }
 
   return Object.keys(row).length >= 2 ? row : null;
