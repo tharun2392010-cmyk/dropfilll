@@ -73,6 +73,11 @@ async function resolveGlobalPostal(code: string): Promise<{ city?: string; state
 
 function canonicalizeInput(raw: string): string {
   return String(raw || '')
+    // 0b. Normalize Unicode commas/semicolons/dashes & collapse multi-spaces per line
+    .replace(/[،，]/g, ",")
+    .replace(/[；]/g, ";")
+    .replace(/[—–]/g, "-")
+    .replace(/[ \t]{2,}/g, " ")
     // 1. Strip emojis & dingbats
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
     // 2. Preserve sender phone from WhatsApp header if present, strip timestamp
