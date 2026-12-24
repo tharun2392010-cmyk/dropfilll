@@ -400,7 +400,7 @@ function parseSingleOrder(block: string): OrderRow | null {
     if (addrChunks.length >= 2 && !row.city && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 22) {
       row.city = addrChunks.pop()!;
     }
-    row.address = addrChunks.join(', ');
+    row.address = addrChunks.join(', ').replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, '');
   }
 
   return Object.keys(row).length >= 2 ? row : null;
