@@ -155,7 +155,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
     rem = rem.replace(payMatch[0], ' ').trim();
   }
 
-  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,5}[\s\-]?\d{4,5}|(?:0)?[6-9]\d{9}|\d{8,15}))\b/i);
+  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?){1,3}\d{4,10})\b/i);
   if (phoneMatch) {
     const d = phoneMatch[1].replace(/\D/g, '');
     if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
@@ -182,7 +182,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
   rem = rem.replace(/\s+/g, ' ').trim();
   const splitIdx = rem.search(/(?:\b(?:s\/o|w\/o|c\/o|d\/o|no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
-    row.customerName = rem.slice(0, splitIdx).replace(/^[+\-.,:;]+\s*/g, '').replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
+    row.customerName = rem.slice(0, splitIdx).replace(/^[•+\-.,:;\s]+|[+\-.,:;\s]+$/g, '').replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
     let addrPart = rem.slice(splitIdx).trim();
     const streetEnd = addrPart.match(/^(.*?\b(?:street|st|road|rd|nagar|colony|sector|phase|lane|avenue|ave|main|cross|layout|extension|extn|park|villa|enclave|puram|pudur|palayam)\b)\s+([a-zA-Z]{3,20})$/i);
     if (streetEnd) {
