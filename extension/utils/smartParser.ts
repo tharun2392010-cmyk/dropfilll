@@ -238,7 +238,15 @@ function parseSingleOrder(block: string): OrderRow | null {
         }
       }
     }
-    if (addrParts.length) row.address = addrParts.join(', ');
+    if (addrParts.length) {
+      let fullAddr = addrParts.join(", ");
+      const embeddedPin = fullAddr.match(POSTAL_REGEX);
+      if (embeddedPin && !row.pincode) {
+        row.pincode = embeddedPin[0];
+        fullAddr = fullAddr.replace(embeddedPin[0], "").replace(/,\s*$/, "").trim();
+      }
+      row.address = fullAddr;
+    }
     return Object.keys(row).length >= 2 ? row : null;
   }
 
@@ -320,8 +328,12 @@ function parseSingleOrder(block: string): OrderRow | null {
         row.state = matchedState.replace(/\b\w/g, c => c.toUpperCase());
         const cityLeft = textWithoutPin.replace(new RegExp(matchedState, 'i'), '').trim();
         if (cityLeft && !row.city) row.city = cityLeft;
-      } else if (textWithoutPin && !row.city) {
-        row.city = textWithoutPin;
+      } else if (textWithoutPin) {
+        if (/\d|\b(?:blk|rd|road|st|street|ave|plot|flat|house|floor|unit)\b/i.test(textWithoutPin)) {
+          addrChunks.push(textWithoutPin);
+        } else if (!row.city) {
+          row.city = textWithoutPin;
+        }
       }
       continue;
     }
