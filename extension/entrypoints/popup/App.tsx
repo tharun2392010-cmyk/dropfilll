@@ -22,6 +22,7 @@ export default function App() {
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
   const [manualText, setManualText] = useState('');
+  const isSidePanel = typeof window !== 'undefined' && (window.location.search.includes('mode=sidepanel') || window.innerWidth > 390);
 
   useEffect(() => {
     chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount'], (r) => {
@@ -34,6 +35,20 @@ export default function App() {
 
   const saveState = (o: OrderRow[], h: string[], idx: number, m: FieldMapping) => {
     chrome.storage?.local?.set({ orders: o, headers: h, currentIndex: idx, mapping: m });
+  };
+
+  const openSidePanel = async () => {
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (tab?.windowId && (chrome as any).sidePanel?.open) {
+        await (chrome as any).sidePanel.open({ windowId: tab.windowId });
+        window.close();
+        return;
+      }
+      setStatus({ message: 'Side Panel requires Chrome 114+.', type: 'error' });
+    } catch {
+      setStatus({ message: 'Click Chrome Side Panel icon at top-right.', type: 'info' });
+    }
   };
 
   const openFloatPanel = async () => {
@@ -349,8 +364,13 @@ export default function App() {
         </div>
 
         {/* Tier 2: Distinct Utility Bar (FLOAT + UNDO) */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr 0.8fr', gap: '6px', paddingTop: '2px' }}>
-          <button type="button" className="btn btn-utility" onClick={openFloatPanel}>
+        <div style={{ display: 'grid', gridTemplateColumns: isSidePanel ? '1fr 1fr 1fr' : '1.2fr 1fr 0.9fr 0.9fr', gap: '5px', paddingTop: '2px' }}>
+          {!isSidePanel && (
+            <button type="button" className="btn btn-utility" onClick={openSidePanel} title="Pin XFill in persistent Chrome Side Panel">
+              SIDE PANEL
+            </button>
+          )}
+          <button type="button" className="btn btn-utility" onClick={openFloatPanel} title="Open draggable floating window on page">
             FLOAT
           </button>
           <button type="button" className="btn btn-utility" onClick={handleUndo}>

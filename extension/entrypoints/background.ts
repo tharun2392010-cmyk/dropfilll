@@ -2,11 +2,6 @@ import { parseAnyClipboardData } from '../utils/smartParser';
 import { autoDetectMapping } from '../utils/mapper';
 
 export default defineBackground(() => {
-  (chrome as any).sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
-  chrome.action?.onClicked?.addListener((tab) => {
-    if (tab?.windowId) (chrome as any).sidePanel?.open?.({ windowId: tab.windowId }).catch(() => {});
-  });
-  (chrome as any).sidePanel?.setPanelBehavior?.({ openPanelOnActionClick: true }).catch(() => {});
   chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === 'install') {
       chrome.storage.local.set({ syncCount: 0, installedAt: Date.now() });
