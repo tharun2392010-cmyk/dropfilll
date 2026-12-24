@@ -178,7 +178,14 @@ function parseRunOnSentence(text: string): OrderRow | null {
   const splitIdx = rem.search(/(?:\b(?:s\/o|w\/o|c\/o|d\/o|no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
     row.customerName = rem.slice(0, splitIdx).trim();
-    row.address = rem.slice(splitIdx).trim();
+    let addrPart = rem.slice(splitIdx).trim();
+    const streetEnd = addrPart.match(/^(.*?\b(?:street|st|road|rd|nagar|colony|sector|phase|lane|avenue|ave|main|cross|layout|extension|extn|park|villa|enclave|puram|pudur|palayam)\b)\s+([a-zA-Z]{3,20})$/i);
+    if (streetEnd) {
+      row.address = streetEnd[1].trim();
+      if (!row.city) row.city = streetEnd[2].replace(/\b\w/g, c => c.toUpperCase());
+    } else {
+      row.address = addrPart;
+    }
   } else if (rem) {
     row.address = rem;
   }
@@ -339,7 +346,7 @@ function parseSingleOrder(block: string): OrderRow | null {
     }
 
     // 4. Bare 2-to-5 digit price
-    if (!row.price && /^\d{2,5}(\.\d{1,2})?$/.test(part) && (row.customerName || addrChunks.length > 0)) {
+    if (!row.price && /^\d{2,6}(\.\d{1,2})?$/.test(part) && (row.customerName || addrChunks.length > 0 || row.pincode)) {
       row.price = part;
       continue;
     }

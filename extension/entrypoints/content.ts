@@ -333,7 +333,9 @@ export default defineContentScript({
         }
       }
 
-      if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(', ');
+      if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(", ");
+      if (hasAddr2 && !data.address2) data.address2 = data.landmark || data.city || "Main Area";
+      if (hasLandmark && !data.landmark) data.landmark = data.city || "Near Main Road";
       if (!hasLandmark && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
       if (!hasCity && !hasPin && (data.city || data.state || data.pincode)) {
         data.address = [data.address, data.city, data.state, data.pincode].filter(Boolean).join(', ');
