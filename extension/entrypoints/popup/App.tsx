@@ -17,6 +17,7 @@ export default function App() {
   const [maximized, setMaximized] = useState(false);
   const [showKeyBox, setShowKeyBox] = useState(false);
   const [showFields, setShowFields] = useState(false);
+  const [editLocked, setEditLocked] = useState(false);
   const [isPro, setIsPro] = useState(false);
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
@@ -270,9 +271,21 @@ export default function App() {
             <button
               type="button"
               className={`btn btn-utility ${showFields ? 'btn-utility-active' : ''}`}
-              onClick={() => setShowFields(!showFields)}
+              title="Click to toggle Edit · Double-click to lock Edit open"
+              onClick={() => {
+                if (editLocked) {
+                  setEditLocked(false);
+                  setShowFields(false);
+                } else {
+                  setShowFields(!showFields);
+                }
+              }}
+              onDoubleClick={() => {
+                setEditLocked(true);
+                setShowFields(true);
+              }}
             >
-              {showFields ? 'CLOSE EDIT' : 'EDIT'}
+              {editLocked ? 'EDIT LOCKED' : showFields ? 'CLOSE EDIT' : 'EDIT'}
             </button>
             <button
               type="button"
