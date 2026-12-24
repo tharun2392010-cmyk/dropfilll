@@ -1,3 +1,5 @@
+import { parseAnyClipboardData } from "../utils/smartParser";
+import { autoDetectMapping } from "../utils/mapper";
 export default defineContentScript({
   matches: ['<all_urls>'],
   main() {
@@ -594,22 +596,49 @@ export default defineContentScript({
       const status = document.createElement("div");
       Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#e2e8f0", minHeight: "14px", paddingLeft: "2px" });
 
-      parseBtn.onclick = () => {
+      let floatOrders: any[] = [];
+      let floatIdx = 0;
+      let floatMap: any = {};
+
+      parseBtn.onclick = async () => {
         status.style.color = "#cbd5e1";
         status.textContent = "PARSING...";
-        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_ONLY", rawText: ta.value }, (resp) => {
-          status.style.color = resp?.ok ? "#86efac" : "#fca5a5";
-          status.textContent = resp?.message || "Parsed.";
-        });
+        const txt = ta.value.trim();
+        if (!txt) { status.style.color = "#fca5a5"; status.textContent = "Paste order text first."; return; }
+        const parsed = await parseAnyClipboardData(txt);
+        if (!parsed.rows.length) { status.style.color = "#fca5a5"; status.textContent = "No order detected."; return; }
+        floatOrders = parsed.rows;
+        floatIdx = 0;
+        floatMap = autoDetectMapping(parsed.headers);
+        chrome.storage?.local?.set({ orders: floatOrders, headers: parsed.headers, currentIndex: 0, mapping: floatMap });
+        status.style.color = "#86efac";
+        status.textContent = `Parsed ${floatOrders.length} order(s). Ready to auto-fill.`;
       };
 
-      fillBtn.onclick = () => {
+      fillBtn.onclick = async () => {
         status.style.color = "#cbd5e1";
         status.textContent = "FILLING...";
-        chrome.runtime.sendMessage({ action: "FLOAT_FILL_ONLY", rawText: ta.value }, (resp) => {
-          status.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
-          status.textContent = resp?.message || (resp?.filledCount > 0 ? `Filled ${resp.filledCount} fields.` : "No matching fields.");
-        });
+        if (!floatOrders.length && ta.value.trim()) {
+          const parsed = await parseAnyClipboardData(ta.value.trim());
+          if (parsed.rows.length) {
+            floatOrders = parsed.rows;
+            floatIdx = 0;
+            floatMap = autoDetectMapping(parsed.headers);
+          }
+        }
+        if (!floatOrders.length) {
+          const st: any = await new Promise((res) => chrome.storage?.local?.get(["orders", "currentIndex", "mapping"], res));
+          if (st?.orders?.length) {
+            floatOrders = st.orders;
+            floatIdx = st.currentIndex || 0;
+            floatMap = st.mapping || {};
+          }
+        }
+        const row = floatOrders[floatIdx];
+        if (!row) { status.style.color = "#fca5a5"; status.textContent = "Paste & Parse first."; return; }
+        const count = fillOrder(row, floatMap);
+        status.style.color = count > 0 ? "#86efac" : "#fca5a5";
+        status.textContent = count > 0 ? `Filled ${count} fields.` : "No matching fields on page.";
       };
 
       undoBtn.onclick = () => {
@@ -628,8 +657,23 @@ export default defineContentScript({
       panel.appendChild(status);
       document.body.appendChild(panel);
 
-      const homeLeft = Math.max(0, window.innerWidth - 352 - 24);
-      const homeTop = 24;
+      // Initialize with explicit numeric left/top so CSS transitions & magnetic snap always animate smoothly
+      const getHomePos = () => ({
+        left: Math.max(12, window.innerWidth - panel.offsetWidth - 24),
+        top: 24,
+      });
+      const initPos = getHomePos();
+      panel.style.right = "auto";
+      panel.style.left = initPos.left + "px";
+      panel.style.top = initPos.top + "px";
+
+      dockBtn.onclick = () => {
+        const home = getHomePos();
+        panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
+        panel.style.left = home.left + "px";
+        panel.style.top = home.top + "px";
+      };
+
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
       header.addEventListener("mousedown", (e) => {
         if (e.target === closeBtn || e.target === dockBtn) return;
@@ -641,7 +685,6 @@ export default defineContentScript({
         origTop = rect.top;
         startX = e.clientX;
         startY = e.clientY;
-        panel.style.right = "auto";
         panel.style.left = origLeft + "px";
         panel.style.top = origTop + "px";
       });
@@ -654,14 +697,12 @@ export default defineContentScript({
         if (!dragging) return;
         dragging = false;
         header.style.cursor = "grab";
-        const curLeft = parseFloat(panel.style.left || String(homeLeft));
-        const curTop = parseFloat(panel.style.top || String(homeTop));
-        const snapLeft = Math.max(12, window.innerWidth - 352 - 24);
-        if (Math.hypot(curLeft - snapLeft, curTop - 24) <= 120) {
-          panel.style.transition = "left 0.25s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.25s cubic-bezier(0.2, 0.85, 0.25, 1)";
-          panel.style.left = "auto";
-          panel.style.right = "24px";
-          panel.style.top = "24px";
+        const rect = panel.getBoundingClientRect();
+        const home = getHomePos();
+        if (Math.hypot(rect.left - home.left, rect.top - home.top) <= 130) {
+          panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
+          panel.style.left = home.left + "px";
+          panel.style.top = home.top + "px";
         }
       });
     }
