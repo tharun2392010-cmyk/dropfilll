@@ -184,7 +184,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
   if (splitIdx > 1) {
     row.customerName = rem.slice(0, splitIdx).replace(/^[•+\-.,:;\s]+|[+\-.,:;\s]+$/g, '').replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
     let addrPart = rem.slice(splitIdx).trim();
-    const streetEnd = addrPart.match(/^(.*?\b(?:street|st|road|rd|nagar|colony|sector|phase|lane|avenue|ave|main|cross|layout|extension|extn|park|villa|enclave|puram|pudur|palayam)\b)\s+([a-zA-Z]{3,20})$/i);
+    const streetEnd = addrPart.match(/^(.*?\b(?:street|st|road|rd|nagar|colony|sector|phase|lane|avenue|ave|cross|layout|extension|extn|park|villa|enclave|puram|pudur|palayam)\b)\s+([a-zA-Z]{3,20})$/i);
     if (streetEnd) {
       row.address = streetEnd[1].trim();
       if (!row.city) row.city = streetEnd[2].replace(/\b\w/g, c => c.toUpperCase());
