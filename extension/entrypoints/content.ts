@@ -312,7 +312,20 @@ export default defineContentScript({
 
       lastActiveOrder = { ...data };
 
-      const inputs = collectDeepInputs(document);
+      const inputs: Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement> = [];
+      const walkInputs = (root: Document | ShadowRoot | Element) => {
+        root.querySelectorAll("input, textarea, select").forEach((node) => {
+          const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+          const t = (el.getAttribute("type") || "").toLowerCase();
+          if (t === "hidden" || t === "submit" || t === "button" || t === "file" || t === "image" || t === "reset") return;
+          if (!isVisible(el) || isIgnoredElement(el)) return;
+          inputs.push(el);
+        });
+        root.querySelectorAll("*").forEach((el) => {
+          if ((el as HTMLElement).shadowRoot) walkInputs((el as HTMLElement).shadowRoot!);
+        });
+      };
+      walkInputs(document);
       const labels = inputs.map(getFieldLabel);
       const hasFirstName = labels.some(l => scoreMatch(l, SYNONYMS.firstName) >= 72);
       const hasLastName = labels.some(l => scoreMatch(l, SYNONYMS.lastName) >= 72);
@@ -699,7 +712,7 @@ export default defineContentScript({
         header.style.cursor = "grab";
         const rect = panel.getBoundingClientRect();
         const home = getHomePos();
-        if (Math.hypot(rect.left - home.left, rect.top - home.top) <= 130) {
+        if (Math.abs(rect.left - home.left) <= 180 && Math.abs(rect.top - home.top) <= 140) {
           panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
           panel.style.left = home.left + "px";
           panel.style.top = home.top + "px";
