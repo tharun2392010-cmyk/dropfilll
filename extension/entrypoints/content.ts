@@ -318,7 +318,9 @@ export default defineContentScript({
           const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
           const t = (el.getAttribute("type") || "").toLowerCase();
           if (t === "hidden" || t === "submit" || t === "button" || t === "file" || t === "image" || t === "reset") return;
-          if (!isVisible(el) || isIgnoredElement(el)) return;
+          const st = window.getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden") return;
+          if (isIgnoredElement(el)) return;
           inputs.push(el);
         });
         root.querySelectorAll("*").forEach((el) => {
@@ -430,7 +432,7 @@ export default defineContentScript({
       panel.setAttribute("data-xfill-ignore", "true");
       Object.assign(panel.style, {
         position: "fixed",
-        top: "24px",
+        top: "12px",
         right: "24px",
         width: "352px",
         background: "linear-gradient(165deg, rgba(22, 26, 35, 0.88) 0%, rgba(10, 12, 16, 0.92) 100%)",
@@ -673,7 +675,7 @@ export default defineContentScript({
       // Initialize with explicit numeric left/top so CSS transitions & magnetic snap always animate smoothly
       const getHomePos = () => ({
         left: Math.max(12, window.innerWidth - panel.offsetWidth - 24),
-        top: 24,
+        top: 12,
       });
       const initPos = getHomePos();
       panel.style.right = "auto";
@@ -712,7 +714,7 @@ export default defineContentScript({
         header.style.cursor = "grab";
         const rect = panel.getBoundingClientRect();
         const home = getHomePos();
-        if (Math.abs(rect.left - home.left) <= 180 && Math.abs(rect.top - home.top) <= 140) {
+        if (Math.abs(rect.left - home.left) <= 200 && rect.top <= 140) {
           panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
           panel.style.left = home.left + "px";
           panel.style.top = home.top + "px";
