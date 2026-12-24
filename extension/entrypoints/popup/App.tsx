@@ -156,10 +156,30 @@ export default function App() {
         <div className="title">
           <img src="/icon/48.png" alt="XFill" style={{ width: 18, height: 18 }} />
           <span style={{ maxWidth: '165px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {cur.customerName || 'XFILL'}
+            {orders.length > 0 ? `${currentIndex + 1}/${orders.length} · ${cur.customerName || 'Order'}` : 'XFILL'}
           </span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <button
+            type="button"
+            className="btn btn-utility"
+            style={{ padding: '5px 7px' }}
+            disabled={orders.length <= 1 || currentIndex === 0}
+            title="Previous Order"
+            onClick={() => { const i = currentIndex - 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
+          >
+            &lt;
+          </button>
+          <button
+            type="button"
+            className="btn btn-utility"
+            style={{ padding: '5px 7px' }}
+            disabled={orders.length <= 1 || currentIndex >= orders.length - 1}
+            title="Next Order"
+            onClick={() => { const i = currentIndex + 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
+          >
+            &gt;
+          </button>
           <button
             type="button"
             className={`btn btn-utility ${showFields ? 'btn-utility-active' : ''}`}
