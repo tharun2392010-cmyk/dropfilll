@@ -197,24 +197,25 @@ export default function App() {
         </div>
       </div>
 
-      {/* Maximized Workspace: Rare Settings & Account Controls */}
+      {/* Maximized Workspace: Symmetrical 2x2 Grid */}
       {maximized && (
         <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.06em', color: '#cbd5e1' }}>
-              {isPro ? 'PLAN // PRO ACTIVE' : trialDaysLeft > 0 ? `PLAN // ${trialDaysLeft}D TRIAL` : `FREE QUOTA // ${Math.max(0, FREE_LIMIT - syncCount)} OF 15 LEFT`}
-            </span>
-            <button type="button" className="btn btn-utility" onClick={handleReportSite}>
-              REPORT SITE
-            </button>
+          <div style={{ fontSize: '10px', fontWeight: 800, letterSpacing: '0.06em', color: '#cbd5e1', textAlign: 'center', paddingBottom: '4px', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+            {isPro ? 'PLAN // PRO ACTIVE' : trialDaysLeft > 0 ? `PLAN // ${trialDaysLeft}D TRIAL` : `FREE QUOTA // ${Math.max(0, FREE_LIMIT - syncCount)} OF 15 LEFT`}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px' }}>
             <button type="button" className="btn btn-utility" onClick={() => setShowKeyBox(!showKeyBox)}>
               {licenseKey ? 'LICENSE KEY SET' : 'LICENSE KEY'}
             </button>
             <button type="button" className="btn btn-utility" onClick={() => chrome.tabs?.create?.({ url: 'chrome://extensions/shortcuts' })}>
-              SHORTCUT (ALT+SHIFT+F)
+              SHORTCUT
             </button>
+            <button type="button" className="btn btn-utility" onClick={handleReportSite}>
+              REPORT SITE
+            </button>
+            <a href={`${SITE}/dashboard`} target="_blank" rel="noreferrer" className="btn btn-utility" style={{ textDecoration: 'none' }}>
+              DASHBOARD
+            </a>
           </div>
           {showKeyBox && (
             <div style={{ display: 'flex', gap: '6px', marginTop: '2px' }}>
