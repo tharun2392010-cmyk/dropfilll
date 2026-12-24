@@ -22,7 +22,7 @@ export default function App() {
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
   const [manualText, setManualText] = useState('');
-  const isSidePanel = typeof window !== 'undefined' && (window.location.search.includes('mode=sidepanel') || window.innerWidth > 390);
+  const isSidePanel = typeof window !== 'undefined' && (window.location.search.includes('mode=pinned') || window.location.search.includes('mode=sidepanel'));
 
   useEffect(() => {
     chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount'], (r) => {
@@ -39,15 +39,20 @@ export default function App() {
 
   const openSidePanel = async () => {
     try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab?.windowId && (chrome as any).sidePanel?.open) {
-        await (chrome as any).sidePanel.open({ windowId: tab.windowId });
-        window.close();
-        return;
-      }
-      setStatus({ message: 'Side Panel requires Chrome 114+.', type: 'error' });
+      const url = chrome.runtime.getURL('popup.html?mode=pinned');
+      const left = Math.max(40, (window.screen?.availWidth || 1366) - 410);
+      await chrome.windows.create({
+        url,
+        type: 'popup',
+        width: 385,
+        height: 540,
+        top: 72,
+        left,
+        focused: true,
+      });
+      window.close();
     } catch {
-      setStatus({ message: 'Click Chrome Side Panel icon at top-right.', type: 'info' });
+      openFloatPanel();
     }
   };
 
