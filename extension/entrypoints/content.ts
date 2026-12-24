@@ -416,7 +416,7 @@ export default defineContentScript({
     }
 
     
-    // Draggable Floating XFill Panel (Website Obsidian & White Theme, Zero Emojis)
+    // Draggable Floating XFill Panel (Flagship Smoked Glass + Magnetic Snap-Back)
     function openFloatingXFill() {
       const existing = document.getElementById("xfill-floating-panel");
       if (existing) { existing.remove(); return; }
@@ -428,21 +428,21 @@ export default defineContentScript({
         position: "fixed",
         top: "24px",
         right: "24px",
-        width: "340px",
-        backgroundColor: "rgba(11, 13, 18, 0.78)",
-        backdropFilter: "blur(22px) saturate(160%)",
-        WebkitBackdropFilter: "blur(22px) saturate(160%)",
+        width: "352px",
+        background: "linear-gradient(165deg, rgba(22, 26, 35, 0.88) 0%, rgba(10, 12, 16, 0.92) 100%)",
+        backdropFilter: "blur(28px) saturate(180%)",
+        WebkitBackdropFilter: "blur(28px) saturate(180%)",
         color: "#ffffff",
-        border: "1px solid rgba(255,255,255,0.24)",
-        borderTopColor: "rgba(255,255,255,0.38)",
-        borderRadius: "12px",
-        boxShadow: "0 24px 64px rgba(0,0,0,0.75), inset 0 1px 0 rgba(255,255,255,0.22)",
+        border: "1px solid rgba(255, 255, 255, 0.22)",
+        borderTopColor: "rgba(255, 255, 255, 0.38)",
+        borderRadius: "14px",
+        boxShadow: "0 28px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.24)",
         zIndex: "2147483647",
         fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
-        padding: "12px",
+        padding: "13px",
         display: "flex",
         flexDirection: "column",
-        gap: "9px",
+        gap: "10px",
       });
 
       const header = document.createElement("div");
@@ -451,32 +451,52 @@ export default defineContentScript({
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        paddingBottom: "8px",
-        borderBottom: "1px solid rgba(255,255,255,0.18)",
+        padding: "6px 9px",
+        borderRadius: "9px",
+        background: "rgba(255, 255, 255, 0.05)",
+        border: "1px solid rgba(255, 255, 255, 0.12)",
         cursor: "grab",
         userSelect: "none",
       });
 
+      const titleWrap = document.createElement("div");
+      Object.assign(titleWrap.style, { display: "flex", alignItems: "center", gap: "7px" });
+
+      const dot = document.createElement("span");
+      Object.assign(dot.style, {
+        width: "7px",
+        height: "7px",
+        borderRadius: "999px",
+        backgroundColor: "#ffffff",
+        boxShadow: "0 0 8px rgba(255,255,255,0.8)",
+      });
+
       const title = document.createElement("span");
-      title.textContent = "XFILL // DRAG TO MOVE";
-      Object.assign(title.style, { fontWeight: "800", fontSize: "11px", letterSpacing: "0.06em", color: "#ffffff" });
+      title.textContent = "XFILL // FLOATING ENGINE";
+      Object.assign(title.style, { fontWeight: "800", fontSize: "10.5px", letterSpacing: "0.08em", color: "#ffffff" });
+
+      titleWrap.appendChild(dot);
+      titleWrap.appendChild(title);
 
       const closeBtn = document.createElement("button");
       closeBtn.type = "button";
       closeBtn.textContent = "CLOSE";
       Object.assign(closeBtn.style, {
-        background: "#161a22",
-        color: "#ffffff",
-        border: "1px solid rgba(255,255,255,0.28)",
-        borderRadius: "4px",
-        padding: "3px 8px",
-        fontSize: "10px",
+        background: "rgba(255, 255, 255, 0.06)",
+        color: "#e2e8f0",
+        border: "1px solid rgba(255, 255, 255, 0.16)",
+        borderRadius: "6px",
+        padding: "4px 9px",
+        fontSize: "9.5px",
         fontWeight: "800",
+        letterSpacing: "0.06em",
         cursor: "pointer",
       });
+      closeBtn.onmouseenter = () => { closeBtn.style.background = "rgba(255,255,255,0.16)"; closeBtn.style.color = "#ffffff"; };
+      closeBtn.onmouseleave = () => { closeBtn.style.background = "rgba(255,255,255,0.06)"; closeBtn.style.color = "#e2e8f0"; };
       closeBtn.onclick = () => panel.remove();
 
-      header.appendChild(title);
+      header.appendChild(titleWrap);
       header.appendChild(closeBtn);
 
       const ta = document.createElement("textarea");
@@ -485,69 +505,91 @@ export default defineContentScript({
       ta.setAttribute("data-xfill-ignore", "true");
       Object.assign(ta.style, {
         width: "100%",
-        backgroundColor: "#ffffff",
+        backgroundColor: "rgba(255, 255, 255, 0.97)",
         color: "#09090b",
-        border: "1.5px solid rgba(255,255,255,0.4)",
-        borderRadius: "4px",
-        padding: "8px",
+        border: "1.5px solid rgba(255, 255, 255, 0.7)",
+        borderRadius: "9px",
+        padding: "9px 11px",
         fontSize: "12px",
         fontWeight: "600",
+        lineHeight: "1.45",
         resize: "none",
         outline: "none",
         boxSizing: "border-box",
+        boxShadow: "0 4px 14px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.06)",
       });
 
-      const btnRow = document.createElement("div");
-      Object.assign(btnRow.style, { display: "flex", gap: "6px" });
+      const primaryRow = document.createElement("div");
+      Object.assign(primaryRow.style, { display: "grid", gridTemplateColumns: "1fr 1.25fr", gap: "7px" });
 
       const parseBtn = document.createElement("button");
       parseBtn.type = "button";
       parseBtn.textContent = "PARSE";
       Object.assign(parseBtn.style, {
-        backgroundColor: "#161a22",
+        background: "rgba(255, 255, 255, 0.1)",
+        backdropFilter: "blur(12px)",
         color: "#ffffff",
-        border: "1px solid rgba(255,255,255,0.28)",
-        borderRadius: "4px",
-        padding: "8px 10px",
+        border: "1px solid rgba(255, 255, 255, 0.28)",
+        borderRadius: "8px",
+        padding: "9px 12px",
         fontSize: "11px",
         fontWeight: "800",
+        letterSpacing: "0.05em",
         cursor: "pointer",
+        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
       });
 
       const fillBtn = document.createElement("button");
       fillBtn.type = "button";
       fillBtn.textContent = "AUTO-FILL";
       Object.assign(fillBtn.style, {
-        flex: "1",
-        backgroundColor: "#ffffff",
+        background: "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)",
         color: "#09090b",
-        border: "none",
-        borderRadius: "4px",
-        padding: "8px 10px",
+        border: "1px solid #ffffff",
+        borderRadius: "8px",
+        padding: "9px 12px",
         fontSize: "11px",
         fontWeight: "800",
-        letterSpacing: "0.03em",
+        letterSpacing: "0.05em",
         cursor: "pointer",
+        boxShadow: "0 6px 20px rgba(255,255,255,0.22), inset 0 1px 0 #ffffff",
       });
+
+      const utilityRow = document.createElement("div");
+      Object.assign(utilityRow.style, { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "7px" });
 
       const undoBtn = document.createElement("button");
       undoBtn.type = "button";
-      undoBtn.textContent = "UNDO";
+      undoBtn.textContent = "UNDO FILL";
       Object.assign(undoBtn.style, {
-        backgroundColor: "#161a22",
-        color: "#ffffff",
-        border: "1px solid rgba(255,255,255,0.28)",
-        borderRadius: "4px",
-        padding: "8px 11px",
-        fontSize: "11px",
-        fontWeight: "800",
+        width: "100%",
+        background: "rgba(255, 255, 255, 0.04)",
+        color: "#cbd5e1",
+        border: "1px solid rgba(255, 255, 255, 0.14)",
+        borderRadius: "7px",
+        padding: "6px 10px",
+        fontSize: "10px",
+        fontWeight: "700",
+        letterSpacing: "0.06em",
         cursor: "pointer",
       });
+      undoBtn.onmouseenter = () => { undoBtn.style.background = "rgba(255,255,255,0.11)"; undoBtn.style.color = "#ffffff"; };
+      undoBtn.onmouseleave = () => { undoBtn.style.background = "rgba(255,255,255,0.04)"; undoBtn.style.color = "#cbd5e1"; };
 
       const status = document.createElement("div");
-      Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#cbd5e1", minHeight: "14px" });
+      Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#e2e8f0", minHeight: "14px", paddingLeft: "2px" });
+
+      parseBtn.onclick = () => {
+        status.style.color = "#cbd5e1";
+        status.textContent = "PARSING...";
+        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_ONLY", rawText: ta.value }, (resp) => {
+          status.style.color = resp?.ok ? "#86efac" : "#fca5a5";
+          status.textContent = resp?.message || "Parsed.";
+        });
+      };
 
       fillBtn.onclick = () => {
+        status.style.color = "#cbd5e1";
         status.textContent = "FILLING...";
         chrome.runtime.sendMessage({ action: "FLOAT_FILL_ONLY", rawText: ta.value }, (resp) => {
           status.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
@@ -561,26 +603,23 @@ export default defineContentScript({
         status.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
       };
 
-      parseBtn.onclick = () => {
-        status.textContent = "PARSING...";
-        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_ONLY", rawText: ta.value }, (resp) => {
-          status.style.color = resp?.ok ? "#86efac" : "#fca5a5";
-          status.textContent = resp?.message || "Parsed.";
-        });
-      };
-      btnRow.appendChild(parseBtn);
-      btnRow.appendChild(fillBtn);
-      btnRow.appendChild(undoBtn);
+      primaryRow.appendChild(parseBtn);
+      primaryRow.appendChild(fillBtn);
+      utilityRow.appendChild(undoBtn);
       panel.appendChild(header);
       panel.appendChild(ta);
-      panel.appendChild(btnRow);
+      panel.appendChild(primaryRow);
+      panel.appendChild(utilityRow);
       panel.appendChild(status);
       document.body.appendChild(panel);
 
+      const homeLeft = Math.max(0, window.innerWidth - 352 - 24);
+      const homeTop = 24;
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
       header.addEventListener("mousedown", (e) => {
         if (e.target === closeBtn) return;
         dragging = true;
+        panel.style.transition = "none";
         header.style.cursor = "grabbing";
         const rect = panel.getBoundingClientRect();
         origLeft = rect.left;
@@ -597,8 +636,17 @@ export default defineContentScript({
         panel.style.top = Math.max(0, origTop + (e.clientY - startY)) + "px";
       });
       window.addEventListener("mouseup", () => {
+        if (!dragging) return;
         dragging = false;
         header.style.cursor = "grab";
+        const curLeft = parseFloat(panel.style.left || String(homeLeft));
+        const curTop = parseFloat(panel.style.top || String(homeTop));
+        if (Math.hypot(curLeft - homeLeft, curTop - homeTop) <= 48) {
+          panel.style.transition = "left 0.25s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.25s cubic-bezier(0.2, 0.85, 0.25, 1)";
+          panel.style.left = "auto";
+          panel.style.right = "24px";
+          panel.style.top = "24px";
+        }
       });
     }
 
