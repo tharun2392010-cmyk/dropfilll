@@ -415,7 +415,93 @@ export default defineContentScript({
       return filled;
     }
 
+    
+    // Draggable Floating XFill Panel (triggered via Float button or Alt+Shift+F)
+    function openFloatingXFill() {
+      const existing = document.getElementById("xfill-floating-panel");
+      if (existing) { existing.remove(); return; }
+
+      const panel = document.createElement("div");
+      panel.id = "xfill-floating-panel";
+      panel.setAttribute("data-xfill-ignore", "true");
+      Object.assign(panel.style, {
+        position: "fixed",
+        top: "24px",
+        right: "24px",
+        width: "330px",
+        backgroundColor: "#09090b",
+        color: "#f4f4f5",
+        border: "1px solid #3f3f46",
+        borderRadius: "12px",
+        boxShadow: "0 20px 45px rgba(0,0,0,0.65)",
+        zIndex: "2147483647",
+        fontFamily: "Inter, -apple-system, sans-serif",
+        padding: "10px",
+        display: "flex",
+        flexDirection: "column",
+        gap: "8px",
+      });
+
+      panel.innerHTML = `
+        <div id="xfill-drag-handle" data-xfill-ignore="true" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:6px;border-bottom:1px solid #27272a;cursor:grab;user-select:none;">
+          <span style="font-weight:800;font-size:12px;letter-spacing:0.08em;color:#ffffff;">✥ XFILL (DRAG TO MOVE)</span>
+          <button id="xfill-float-close" type="button" style="background:#2e1065;color:#f3e8ff;border:1px solid #4c1d95;border-radius:5px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+        <textarea id="xfill-float-text" data-xfill-ignore="true" rows="3" placeholder="Paste customer address here..." style="width:100%;background:#ffffff;color:#09090b;border:1.5px solid #3f3f46;border-radius:7px;padding:7px;font-size:12px;font-weight:600;resize:none;outline:none;"></textarea>
+        <div style="display:flex;gap:6px;">
+          <button id="xfill-float-fill" type="button" style="flex:1;background:#6d28d9;color:#ffffff;border:none;border-radius:7px;padding:8px;font-size:11px;font-weight:700;cursor:pointer;">⚡ Parse & Auto-Fill</button>
+          <button id="xfill-float-undo" type="button" style="background:#2e1065;color:#f3e8ff;border:1px solid #4c1d95;border-radius:7px;padding:8px 10px;font-size:11px;font-weight:700;cursor:pointer;">Undo</button>
+        </div>
+        <div id="xfill-float-status" style="font-size:11px;font-weight:600;color:#a1a1aa;min-height:14px;"></div>
+      `;
+
+      document.body.appendChild(panel);
+
+      // Drag mechanics
+      const handle = document.getElementById("xfill-drag-handle")!;
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      handle.addEventListener("mousedown", (e) => {
+        dragging = true;
+        handle.style.cursor = "grabbing";
+        const rect = panel.getBoundingClientRect();
+        origLeft = rect.left;
+        origTop = rect.top;
+        startX = e.clientX;
+        startY = e.clientY;
+        panel.style.right = "auto";
+        panel.style.left = origLeft + "px";
+        panel.style.top = origTop + "px";
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        panel.style.left = Math.max(0, origLeft + (e.clientX - startX)) + "px";
+        panel.style.top = Math.max(0, origTop + (e.clientY - startY)) + "px";
+      });
+      window.addEventListener("mouseup", () => {
+        dragging = false;
+        handle.style.cursor = "grab";
+      });
+
+      document.getElementById("xfill-float-close")!.onclick = () => panel.remove();
+      document.getElementById("xfill-float-undo")!.onclick = () => {
+        const restored = undoLastFill();
+        document.getElementById("xfill-float-status")!.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
+      };
+      document.getElementById("xfill-float-fill")!.onclick = () => {
+        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_AND_FILL", rawText: (document.getElementById("xfill-float-text") as HTMLTextAreaElement).value }, (resp) => {
+          const st = document.getElementById("xfill-float-status")!;
+          st.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
+          st.textContent = resp?.message || (resp?.filledCount > 0 ? `Filled ${resp.filledCount} fields.` : "No matching fields.");
+        });
+      };
+    }
+
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (msg.action === "TOGGLE_FLOAT") {
+        openFloatingXFill();
+        sendResponse({ ok: true });
+        return true;
+      }
       if (msg?.action === 'UNDO_FILL') sendResponse({ success: true, restoredCount: undoLastFill() });
       else if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
         sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });

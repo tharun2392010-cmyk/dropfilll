@@ -244,6 +244,22 @@ export default function App() {
           >
             Alt+Shift+F
           </button>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={async () => {
+              const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+              if (tab?.id) {
+                await chrome.tabs.sendMessage(tab.id, { action: "TOGGLE_FLOAT" }).catch(async () => {
+                  await chrome.scripting.executeScript({ target: { tabId: tab.id! }, files: ["content-scripts/content.js"] }).catch(() => {});
+                  await chrome.tabs.sendMessage(tab.id!, { action: "TOGGLE_FLOAT" }).catch(() => {});
+                });
+                window.close();
+              }
+            }}
+          >
+            Float ✥
+          </button>
           <button className="btn btn-secondary btn-sm" onClick={() => setShowKeyModal(!showKeyModal)}>
             {licenseKey ? 'Key ✓' : 'Key'}
           </button>

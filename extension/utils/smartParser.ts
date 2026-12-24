@@ -109,7 +109,7 @@ function canonicalizeInput(raw: string): string {
     .replace(/[*_~`]+/g, '')
     .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9+(])/gm, '')
     // 4. Strip greetings & negated/cancelled clauses
-    .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|urgent|new order|order details)[^\n]*\n+/i, '')
+    .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|urgent|new order|order details|whatsapp order|customer details|shipping details|delivery details|delivery address|shipping address|address|to)\s*[:\-]?\s*\n+/i, '')
     .replace(/^(?:(?:hi|hello|hey|pls|please|bro|sir|madam|urgent)\s+)+/i, '')
     .replace(/^send\s+(?:fast|now|soon|pls|please)?\s*/i, '')
     .replace(/(?:don'?t|do not|never|avoid|skip)\s+(?:send|deliver|ship|use)\s+(?:to|at)?\s*[^\n,;|]+[,;|]?\s*(?:(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*)?/gi, '')
@@ -408,7 +408,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
 
-    if (!row.customerName && !/\d/.test(part) && part.length >= 2 && part.length <= 50) {
+    if (!row.customerName && !/\d/.test(part) && !/^(?:whatsapp|order|details|address|delivery|shipping|customer|buyer|recipient|consignee|to|from|cod|prepaid|paid)\s*[:\-]?$/i.test(part) && part.length >= 2 && part.length <= 50) {
       row.customerName = part;
       continue;
     }
@@ -417,8 +417,8 @@ function parseSingleOrder(block: string): OrderRow | null {
   }
 
   if (addrChunks.length > 0 && !row.address) {
-    if (addrChunks.length >= 2 && !row.city && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 22) {
-      row.city = addrChunks.pop()!;
+    if (addrChunks.length >= 2 && !row.city && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 26) {
+      row.city = addrChunks.pop()!.replace(/\b(?:dist|district|tk|taluk)\b\.?/gi, "").trim();
     }
     const cleanAddrChunks = addrChunks.filter(ch => {
       if (!row.phone && isPhoneChunk(ch)) {

@@ -1,56 +1,55 @@
+import { parseAnyClipboardData } from '../utils/smartParser';
+import { autoDetectMapping } from '../utils/mapper';
+
 export default defineBackground(() => {
-  const url = "https://" + "getdropfill" + ".vercel.app/thank-you";
-  chrome.runtime?.setUninstallURL?.(url);
+  chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === 'install') {
+      chrome.storage.local.set({ syncCount: 0, installedAt: Date.now() });
+    }
+    chrome.runtime.setUninstallURL('https://vercel.app');
+  });
 
-  chrome.commands?.onCommand?.addListener(async (cmd) => {
-    if (cmd !== "autofill-active") return;
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) return;
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.action === 'FLOAT_PARSE_AND_FILL' && sender.tab?.id) {
+      (async () => {
+        try {
+          const rawText = String(msg.rawText || '').trim();
+          if (!rawText) {
+            sendResponse({ filledCount: 0, message: 'Paste text first.' });
+            return;
+          }
+          const parsed = await parseAnyClipboardData(rawText);
+          const row = parsed.rows[0];
+          if (!row) {
+            sendResponse({ filledCount: 0, message: 'Could not detect order fields.' });
+            return;
+          }
+          const mapping = autoDetectMapping(parsed.headers);
+          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }).catch(() => null);
+          sendResponse({
+            filledCount: res?.filledCount || 0,
+            message: res?.filledCount > 0 ? `Filled ${res.filledCount} fields.` : 'No matching fields on page.',
+          });
+        } catch {
+          sendResponse({ filledCount: 0, message: 'Parse error.' });
+        }
+      })();
+      return true;
+    }
+  });
 
-    chrome.storage.local.get(
-      ["orders", "currentIndex", "mapping", "isPro", "syncCount"],
-      async (r) => {
-        const orders = r.orders || [];
-        const idx = r.currentIndex || 0;
-        const row = orders[idx];
-        if (!row) return;
-
-        const isSandbox =
-          (tab.url || "").includes("/dashboard") ||
-          (tab.url || "").includes("/playground") ||
-          (tab.url || "").includes("localhost");
-
-        const syncCount = typeof r.syncCount === "number" ? r.syncCount : 0;
-        if (!r.isPro && !isSandbox && syncCount >= 15) {
+  chrome.commands?.onCommand?.addListener(async (command) => {
+    if (command === 'trigger-xfill') {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id) return;
+      chrome.storage.local.get(['orders', 'currentIndex', 'mapping'], async (r) => {
+        const row = r.orders?.[r.currentIndex || 0];
+        if (!row) {
+          await chrome.tabs.sendMessage(tab.id!, { action: 'TOGGLE_FLOAT' }).catch(() => null);
           return;
         }
-
-        let res: any = await chrome.tabs
-          .sendMessage(tab.id!, { action: "FILL_ROW", row, mapping: r.mapping || {} })
-          .catch(() => null);
-
-        if (!res) {
-          await chrome.scripting
-            .executeScript({ target: { tabId: tab.id! }, files: ["content-scripts/content.js"] })
-            .catch(() => {});
-          res = await chrome.tabs
-            .sendMessage(tab.id!, { action: "FILL_ROW", row, mapping: r.mapping || {} })
-            .catch(() => null);
-        }
-
-        if (res?.filledCount > 0) {
-          const updates: Record<string, any> = {};
-          if (!isSandbox) {
-            updates.syncCount = syncCount + 1;
-          }
-          if (idx < orders.length - 1) {
-            updates.currentIndex = idx + 1;
-          }
-          if (Object.keys(updates).length > 0) {
-            chrome.storage.local.set(updates);
-          }
-        }
-      }
-    );
+        await chrome.tabs.sendMessage(tab.id!, { action: 'FILL_ROW', row, mapping: r.mapping || {} }).catch(() => null);
+      });
+    }
   });
 });
