@@ -203,6 +203,15 @@ export default defineContentScript({
       return best;
     }
 
+    function isCompatibleValue(el: HTMLElement, key: string, val: string): boolean {
+      const type = (el.getAttribute("type") || "").toLowerCase();
+      const digitsOnly = val.replace(/\D/g, "");
+      if ((key === "customerName" || key === "firstName" || key === "lastName" || key === "city" || key === "state") && (type === "tel" || type === "number")) return false;
+      if ((key === "phone" || key === "altPhone") && digitsOnly.length < 7) return false;
+      if (key === "pincode" && val.length < 4) return false;
+      return true;
+    }
+
     function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string, recordUndo = true) {
       if (recordUndo) {
         undoSnapshot.push({ el, prevVal: el.value, prevChecked: el instanceof HTMLInputElement ? el.checked : undefined });
@@ -377,7 +386,7 @@ export default defineContentScript({
           if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
         }
 
-        if (bestKey && bestScore >= 48 && data[bestKey]) {
+        if (bestKey && bestScore >= 65 && data[bestKey] && isCompatibleValue(el, bestKey, data[bestKey])) {
           setNativeValue(el, data[bestKey]);
           usedKeys.add(bestKey);
           filled++;

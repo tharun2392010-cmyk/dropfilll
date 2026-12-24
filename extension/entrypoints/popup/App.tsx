@@ -111,7 +111,21 @@ export default function App() {
         try { text = await navigator.clipboard.readText(); } catch {}
       }
       if (!text) throw new Error('Empty.');
-      const parsed = await parseAnyClipboardData(text);
+      let parsed = await parseAnyClipboardData(text);
+      const first = parsed.rows[0] || {};
+      if (!first.customerName || !first.phone || !first.address) {
+        try {
+          const aiRes = await fetch(`${SITE}/api/ai-parse`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ text }),
+          });
+          const aiData = await aiRes.json();
+          if (aiData?.rows?.length) {
+            parsed = { headers: Object.keys(aiData.rows[0]), rows: aiData.rows };
+          }
+        } catch {}
+      }
       if (!parsed.rows.length) throw new Error('No match.');
       const det = autoDetectMapping(parsed.headers);
       setOrders(parsed.rows);
