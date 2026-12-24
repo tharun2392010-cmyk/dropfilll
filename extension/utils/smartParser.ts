@@ -81,7 +81,7 @@ function mergeQuotedNewlines(raw: string): string {
       continue;
     }
     if (inQuotes && (ch === '\n' || ch === '\r')) {
-      out += ', ';
+      if (!out.endsWith(',') && !out.endsWith(', ')) out += ', '; else if (out.endsWith(',')) out += ' ';
     } else {
       out += ch;
     }
@@ -92,13 +92,13 @@ function mergeQuotedNewlines(raw: string): string {
 function canonicalizeInput(raw: string): string {
   return String(raw || '')
     // 0. Collapse multi-spaces & normalize Unicode punctuation first
-    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ {2,}/g, ' ')
     .replace(/[،，]/g, ',')
     .replace(/[；]/g, ';')
     .replace(/[—–]/g, '-')
     // 1. Strip emojis & dingbats
     .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ {2,}/g, ' ')
     // 2. Preserve sender phone from WhatsApp timestamp header if present, strip timestamp
     .replace(/\[\d{1,2}:\d{2}(?::\d{2})?\s*(?:AM|PM)?,?\s*[\d\/\-]+\]\s*([^:\n]+):\s*/gi, (_m, sender) => {
       const d = sender.replace(/\D/g, '');
@@ -120,12 +120,12 @@ function canonicalizeInput(raw: string): string {
     .replace(/(\d),(\d{3})\b/g, '$1$2')
     .replace(/\/-/g, '')
     .replace(/(\b\d{10}\s*\/\s*\d{10}\b)\s+/g, '$1, ')
-    .replace(/([a-zA-Z])\s+([1-9]\d{5})\b/g, '$1, $2')
+    .replace(/([a-zA-Z]) +([1-9]\d{5})\b/g, '$1, $2')
     // 6. Separate glued tokens
     .replace(/([a-zA-Z]{2,})(\d{7,})/g, '$1, $2')
     .replace(/(\d{5,})([a-zA-Z]{2,})/g, '$1, $2')
     .replace(/\b(cod|prepaid|paid|rs|inr|usd|eur|gbp|aed|sgd)(\d+)/gi, '$1 $2')
-    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/ {2,}/g, ' ')
     .trim();
 }
 
@@ -417,7 +417,7 @@ function parseSingleOrder(block: string): OrderRow | null {
   }
 
   if (addrChunks.length > 0 && !row.address) {
-    if (addrChunks.length >= 2 && !row.city && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 26) {
+    if (addrChunks.length >= 2 && !row.city && /[a-zA-Z]{2,}/.test(addrChunks[addrChunks.length - 1]) && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 26) {
       row.city = addrChunks.pop()!.replace(/\b(?:dist|district|tk|taluk)\b\.?/gi, "").trim();
     }
     const cleanAddrChunks = addrChunks.filter(ch => {
