@@ -148,7 +148,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
     .trim();
   const row: OrderRow = {};
 
-  const payMatch = rem.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd))[\s:.-]*(\d+(?:\.\d+)?)?\s*(?:rupees|rs|inr|only)?/i);
+  const payMatch = rem.match(/(?:\b(cash on delivery|cod|prepaid|paid)\b\s*(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd)?|(?:rs\.?|₹|\$|€|£|inr|usd|eur|gbp|aed|sgd))[\s:.-]*(\d+(?:\.\d+)?)?\s*(?:rupees|rs|inr|only)?/i);
   if (payMatch && (payMatch[1] || payMatch[2])) {
     if (payMatch[1]) row.paymentMode = /cod|cash/i.test(payMatch[1]) ? 'COD' : 'Prepaid';
     if (payMatch[2]) row.price = payMatch[2];
