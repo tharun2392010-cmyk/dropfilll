@@ -106,7 +106,7 @@ function canonicalizeInput(raw: string): string {
 
 function normalizePhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');
-  if (digits.length === 10 && !raw.trim().startsWith('+')) return digits;
+  if (digits.length === 10 && !raw.trim().startsWith('+') && !digits.startsWith('65')) return digits;
   if (digits.length === 11 && digits.startsWith('0') && /^[6-9]\d{9}$/.test(digits.slice(1))) {
     return digits.slice(1);
   }
@@ -182,7 +182,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
   rem = rem.replace(/\s+/g, ' ').trim();
   const splitIdx = rem.search(/(?:\b(?:s\/o|w\/o|c\/o|d\/o|no\.?|plot|flat|door|house|h\.no|blk)\b|\b\d+)/i);
   if (splitIdx > 1) {
-    row.customerName = rem.slice(0, splitIdx).replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
+    row.customerName = rem.slice(0, splitIdx).replace(/^[+\-.,:;]+\s*/g, '').replace(/\b(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*$/i, '').trim();
     let addrPart = rem.slice(splitIdx).trim();
     const streetEnd = addrPart.match(/^(.*?\b(?:street|st|road|rd|nagar|colony|sector|phase|lane|avenue|ave|main|cross|layout|extension|extn|park|villa|enclave|puram|pudur|palayam)\b)\s+([a-zA-Z]{3,20})$/i);
     if (streetEnd) {
