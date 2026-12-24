@@ -134,7 +134,7 @@ export default function PlaygroundPage() {
           <div className="flex items-center gap-3">
             <ThemeToggle />
             <span className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-white border border-white/25 bg-[#12151b] px-3 py-1.5">
-              <Cpu className="w-3.5 h-3.5" /> MISSION LAB // ZERO QUOTA BURNED
+              <Cpu className="w-3.5 h-3.5" /> MISSION LAB // NO CREDITS USED
             </span>
           </div>
         </div>
@@ -147,7 +147,7 @@ export default function PlaygroundPage() {
             <div className="max-w-2xl">
               <div className="inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#cbd5e1] mb-2.5">
                 <Zap className="w-3.5 h-3.5 text-white" />
-                <span>FIRST-PRINCIPLES LOGISTICS BENCHMARK</span>
+                <span>LIVE SPEED & TIME-SAVED TEST</span>
               </div>
               <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-white leading-tight">
                 HUMANS WERE NOT BUILT TO BE COPY-PASTE ROBOTS.
@@ -250,7 +250,7 @@ export default function PlaygroundPage() {
           <div className="bg-[#12151b] border border-white/20 p-5 flex flex-col justify-between">
             <div>
               <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-white mb-2">
-                SENDER SHIELD // ORIGIN LOCK
+                YOUR WAREHOUSE ADDRESS (SAFE)
               </h2>
               <p className="text-xs text-[#cbd5e1] mb-4 leading-relaxed">
                 Real shipping portals put your warehouse address above the buyer form. XFill detects and shields origin boxes automatically so you never ship a parcel to yourself.
@@ -290,7 +290,7 @@ export default function PlaygroundPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/20">
               <div>
                 <h2 className="font-display text-base font-bold uppercase tracking-wider text-white">
-                  TARGET DISPATCH PORTAL // LIVE RECEIVER
+                  SAMPLE SHIPPING FORM (TEST HERE)
                 </h2>
                 <p className="font-mono-tech text-[11px] text-[#cbd5e1]">
                   {injectedFields > 0

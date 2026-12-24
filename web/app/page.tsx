@@ -28,7 +28,7 @@ export default function HomePage() {
           <nav className="hidden md:flex items-center gap-7 font-display font-semibold text-xs tracking-normal uppercase text-[#cbd5e1]">
             <Link href="/playground" className="text-white hover:text-[#CCCCCC] transition">SANDBOX</Link>
             <a href="#telemetry" className="hover:text-white transition">01 // TELEMETRY</a>
-            <a href="#benchmark" className="hover:text-white transition">02 // BENCHMARK</a>
+            <a href="#benchmark" className="hover:text-white transition">02 // COMPARE</a>
             <a href="#architecture" className="hover:text-white transition">03 // SYSTEM</a>
             <a href="#deploy" className="hover:text-white transition">04 // DEPLOY</a>
             <a href="#pricing" className="hover:text-white transition">05 // ACCESS</a>
@@ -157,10 +157,10 @@ export default function HomePage() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 gap-6">
             <div className="max-w-2xl">
               <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#94a3b8]">
-                02 // FIRST-PRINCIPLES BENCHMARK
+                02 // WHY XFILL IS BETTER
               </span>
               <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight mt-2 leading-[1.04]">
-                THE BEST CLOUD AI CALL IS NO CLOUD AI CALL.
+                FASTER THAN AI. SMARTER THAN NORMAL TOOLS.
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-[#cbd5e1] max-w-md leading-relaxed">
@@ -237,7 +237,7 @@ export default function HomePage() {
                   XFILL // DETERMINISTIC V8 ENGINE
                 </div>
                 <h3 className="font-display text-xl font-bold uppercase text-white mb-6">
-                  ZERO-ENTROPY EXECUTION
+                  BUILT FOR REAL SELLERS
                 </h3>
                 <ul className="space-y-4 font-mono-tech text-xs text-white">
                   <li className="pb-3 border-b border-white/20">
@@ -253,7 +253,7 @@ export default function HomePage() {
                     1 SHORTCUT = PARSE + FILL + NEXT ORDER
                   </li>
                   <li>
-                    <span className="block text-[10px] text-[#cbd5e1] mb-0.5">DATA SOVEREIGNTY</span>
+                    <span className="block text-[10px] text-[#cbd5e1] mb-0.5">100% PRIVATE</span>
                     100% AIR-GAPPED IN CHROME · 0 KB SENT
                   </li>
                 </ul>
@@ -264,7 +264,7 @@ export default function HomePage() {
                   href="/playground"
                   className="w-full py-3.5 px-4 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-[0.16em] inline-flex items-center justify-center gap-2 transition"
                 >
-                  <span>VERIFY IN LIVE MISSION LAB</span>
+                  <span>TRY IT FREE IN MISSION LAB</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </Link>
               </div>
