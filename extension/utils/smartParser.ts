@@ -72,7 +72,7 @@ async function resolveGlobalPostal(code: string): Promise<{ city?: string; state
 }
 
 function canonicalizeInput(raw: string): string {
-  return String(raw || '').replace(/[ \t]{2,}/g, ' ').replace(/[،，]/g, ',').replace(/[；]/g, ';').replace(/[—–]/g, '-')
+  return String(raw || '').replace(/[ \t]{2,}/g, ' ').replace(/[،，]/g, ',').replace(/[；]/g, ';').replace(/[—–]/g, '-').replace(/(?:don'?t|do not|never|avoid|skip)\s+(?:send|deliver|ship|use)\s+(?:to|at)?\s*[^\n,;|]+(?:[,;|]|\s+(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s*)/gi, '')
     // 0b. Normalize Unicode commas/semicolons/dashes & collapse multi-spaces per line
     .replace(/[،，]/g, ",")
     .replace(/[；]/g, ";")
