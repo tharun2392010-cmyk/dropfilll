@@ -151,49 +151,35 @@ export default function App() {
 
   return (
     <div className="container">
-      {/* Top Bar: Customer Name + Rare Utility Controls (EDIT / MAXIMIZE) */}
-      <div className="header">
-        <div className="title">
-          <img src="/icon/48.png" alt="XFill" style={{ width: 18, height: 18 }} />
-          <span style={{ maxWidth: '165px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {orders.length > 0 ? `${currentIndex + 1}/${orders.length} · ${cur.customerName || 'Order'}` : 'XFILL'}
-          </span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <button
-            type="button"
-            className="btn btn-utility"
-            style={{ padding: '5px 7px' }}
-            disabled={orders.length <= 1 || currentIndex === 0}
-            title="Previous Order"
-            onClick={() => { const i = currentIndex - 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
-          >
-            &lt;
-          </button>
-          <button
-            type="button"
-            className="btn btn-utility"
-            style={{ padding: '5px 7px' }}
-            disabled={orders.length <= 1 || currentIndex >= orders.length - 1}
-            title="Next Order"
-            onClick={() => { const i = currentIndex + 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
-          >
-            &gt;
-          </button>
-          <button
-            type="button"
-            className={`btn btn-utility ${showFields ? 'btn-utility-active' : ''}`}
-            onClick={() => setShowFields(!showFields)}
-          >
-            {showFields ? 'CLOSE EDIT' : 'EDIT'}
-          </button>
-          <button
-            type="button"
-            className={`btn btn-utility ${maximized ? 'btn-utility-active' : ''}`}
-            onClick={() => setMaximized(!maximized)}
-          >
-            {maximized ? 'MINIMIZE' : 'MAXIMIZE'}
-          </button>
+      {/* Top Bar: Full-Width Logo + Customer Name + Close */}
+      <div className="header" style={{ flexDirection: "column", alignItems: "stretch", gap: "8px" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+          <div className="title" style={{ flex: 1, minWidth: 0 }}>
+            <img src="/icon/48.png" alt="XFill" style={{ width: 18, height: 18, flexShrink: 0 }} />
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: "13px" }}>
+              {orders.length > 0 ? `${currentIndex + 1}/${orders.length} - ${cur.customerName || 'Order'}` : 'XFILL'}
+            </span>
+            {isPro && (
+              <span style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "4px",
+                padding: "2px 7px",
+                borderRadius: "999px",
+                background: "linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%)",
+                color: "#09090b",
+                fontSize: "9px",
+                fontWeight: 900,
+                letterSpacing: "0.08em",
+                boxShadow: "0 0 14px rgba(255,255,255,0.45)",
+                border: "1px solid #ffffff",
+                flexShrink: 0
+              }}>
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#09090b" strokeWidth="2.4" strokeLinecap="square"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/><path d="M12 22V12"/><path d="M21 7L12 12L3 7"/><circle cx="12" cy="7" r="1.5" fill="#09090b" stroke="none"/></svg>
+                {planTier.toUpperCase()}
+              </span>
+            )}
+          </div>
           <button
             type="button"
             className="btn btn-utility"
@@ -202,6 +188,48 @@ export default function App() {
           >
             CLOSE
           </button>
+        </div>
+
+        {/* Dedicated Controls Row: Queue < > + Edit + Maximize */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "6px", paddingTop: "6px", borderTop: "1px solid rgba(255,255,255,0.1)" }}>
+          <div style={{ display: "flex", gap: "5px" }}>
+            <button
+              type="button"
+              className="btn btn-utility"
+              style={{ padding: "5px 9px" }}
+              disabled={orders.length <= 1 || currentIndex === 0}
+              title="Previous Order"
+              onClick={() => { const i = currentIndex - 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
+            >
+              &lt;
+            </button>
+            <button
+              type="button"
+              className="btn btn-utility"
+              style={{ padding: "5px 9px" }}
+              disabled={orders.length <= 1 || currentIndex >= orders.length - 1}
+              title="Next Order"
+              onClick={() => { const i = currentIndex + 1; setCurrentIndex(i); saveState(orders, headers, i, mapping); }}
+            >
+              &gt;
+            </button>
+          </div>
+          <div style={{ display: "flex", gap: "5px" }}>
+            <button
+              type="button"
+              className={`btn btn-utility ${showFields ? 'btn-utility-active' : ''}`}
+              onClick={() => setShowFields(!showFields)}
+            >
+              {showFields ? 'CLOSE EDIT' : 'EDIT'}
+            </button>
+            <button
+              type="button"
+              className={`btn btn-utility ${maximized ? 'btn-utility-active' : ''}`}
+              onClick={() => setMaximized(!maximized)}
+            >
+              {maximized ? 'MINIMIZE' : 'MAXIMIZE'}
+            </button>
+          </div>
         </div>
       </div>
 
