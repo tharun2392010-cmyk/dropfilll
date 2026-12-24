@@ -1,24 +1,190 @@
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }
-body { width: 350px; background: #0b0d10; color: #ffffff; }
-.container { padding: 12px; display: flex; flex-direction: column; gap: 10px; background: #0b0d10; }
-.header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.18); }
-.title { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 13px; letter-spacing: 0.04em; color: #ffffff; }
-.card { background: #12151b; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 10px; color: #ffffff; }
-textarea, input { width: 100%; background: #ffffff; border: 1.5px solid rgba(255,255,255,0.35); border-radius: 4px; color: #09090b; font-size: 12px; font-weight: 600; padding: 7px 9px; outline: none; }
-textarea:focus, input:focus { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
-.btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 4px; font-size: 11px; font-weight: 800; padding: 8px 11px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.03em; border: 1px solid transparent; transition: all 0.15s ease; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-primary { background: #ffffff; color: #09090b; flex: 1; }
-.btn-primary:hover:not(:disabled) { background: #e2e8f0; }
-.btn-secondary { background: #161a22; color: #ffffff; border-color: rgba(255,255,255,0.28); }
-.btn-secondary:hover:not(:disabled) { background: #222733; border-color: #ffffff; }
-.btn-ghost { background: transparent; color: #cbd5e1; border-color: rgba(255,255,255,0.16); padding: 4px 8px; font-size: 10px; }
-.btn-ghost:hover { color: #ffffff; border-color: rgba(255,255,255,0.45); }
-.btn-sm { padding: 4px 8px; font-size: 10px; }
-.fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,0.16); }
-.field-full { grid-column: span 2; }
-.field-label { display: block; font-size: 10px; font-weight: 800; color: #ffffff; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 3px; }
-.status-box { font-size: 11px; font-weight: 700; padding: 7px 10px; border-radius: 4px; }
-.status-success { background: #052e16; color: #ffffff; border: 1px solid #22c55e; }
-.status-error { background: #450a0a; color: #ffffff; border: 1px solid #ef4444; }
-.status-info { background: #161a22; color: #ffffff; border: 1px solid rgba(255,255,255,0.25); }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  width: 360px;
+  background: #08090c;
+  color: #ffffff;
+}
+
+.container {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  background: radial-gradient(circle at top center, rgba(255, 255, 255, 0.05), transparent 60%), #08090c;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.card {
+  background: linear-gradient(180deg, #13161d 0%, #0f1117 100%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 11px;
+  color: #ffffff;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+textarea,
+input {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  border-radius: 6px;
+  color: #09090b;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 10px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+textarea::placeholder,
+input::placeholder {
+  color: #64748b;
+  font-weight: 500;
+}
+
+textarea:focus,
+input:focus {
+  border-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 9px 12px;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid transparent;
+  transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+/* #1 Primary Action (AUTO-FILL) — Stark White with Obsidian Ink */
+.btn-primary {
+  background: #ffffff;
+  color: #09090b;
+  box-shadow: 0 4px 14px rgba(255, 255, 255, 0.16);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* #2 Secondary Action (PARSE) — Architectural Charcoal with Crisp Border */
+.btn-secondary {
+  background: #1a1e26;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #232833;
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* #3 Rare / Utility Controls (FLOAT, UNDO, EDIT, MAXIMIZE, KEY) — Distinct Hairline Glass */
+.btn-utility {
+  background: rgba(255, 255, 255, 0.03);
+  color: #cbd5e1;
+  border-color: rgba(255, 255, 255, 0.14);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 6px 9px;
+  letter-spacing: 0.06em;
+}
+
+.btn-utility:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.btn-utility-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.fields-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.field-full {
+  grid-column: span 2;
+}
+
+.field-label {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.status-box {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 8px 11px;
+  border-radius: 6px;
+  line-height: 1.35;
+}
+
+.status-success {
+  background: rgba(6, 78, 59, 0.65);
+  color: #ffffff;
+  border: 1px solid #34d399;
+}
+
+.status-error {
+  background: rgba(127, 29, 29, 0.65);
+  color: #ffffff;
+  border: 1px solid #f87171;
+}
+
+.status-info {
+  background: #13161d;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
