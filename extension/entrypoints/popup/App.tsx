@@ -213,15 +213,15 @@ export default function App() {
             <button type="button" className="btn btn-utility" onClick={handleReportSite}>
               REPORT SITE
             </button>
-            <a href={`${SITE}/#pricing`} target="_blank" rel="noreferrer" className="btn btn-utility" style={{ textDecoration: 'none' }}>
-              GET LICENSE KEY
+            <a href={`${SITE}/dashboard`} target="_blank" rel="noreferrer" className="btn btn-utility" style={{ textDecoration: 'none' }}>
+              DASHBOARD
             </a>
           </div>
           {showKeyBox && (
             <div style={{ display: 'flex', gap: '6px', marginTop: '2px' }}>
               <input value={licenseKey} onChange={(e) => setLicenseKey(e.target.value)} placeholder="XF-XXXX-XXXX" />
               <button type="button" className="btn btn-primary" style={{ padding: '7px 11px' }} onClick={handleSaveKey}>SAVE</button>
-              <a href={`${SITE}/#pricing`} target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ padding: '7px 10px', textDecoration: 'none', whiteSpace: 'nowrap' }}>GET KEY</a>
+              <a href={`${SITE}/dashboard`} target="_blank" rel="noreferrer" className="btn btn-secondary" style={{ padding: '7px 10px', textDecoration: 'none', whiteSpace: 'nowrap' }}>GET LICENSE KEY</a>
             </div>
           )}
         </div>

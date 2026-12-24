@@ -432,7 +432,7 @@ export default defineContentScript({
       panel.setAttribute("data-xfill-ignore", "true");
       Object.assign(panel.style, {
         position: "fixed",
-        top: "12px",
+        top: "6px",
         right: "24px",
         width: "352px",
         background: "linear-gradient(165deg, rgba(22, 26, 35, 0.88) 0%, rgba(10, 12, 16, 0.92) 100%)",
@@ -675,7 +675,7 @@ export default defineContentScript({
       // Initialize with explicit numeric left/top so CSS transitions & magnetic snap always animate smoothly
       const getHomePos = () => ({
         left: Math.max(12, window.innerWidth - panel.offsetWidth - 24),
-        top: 12,
+        top: 6,
       });
       const initPos = getHomePos();
       panel.style.right = "auto";
