@@ -107,7 +107,7 @@ function canonicalizeInput(raw: string): string {
     .replace(/^\s*(?:forwarded(?:\s+message)?[:\-]?\s*)/gim, '')
     // 3. Strip markdown stars & bullets (including before +country codes)
     .replace(/[*_~`]+/g, '')
-    .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9+])/gm, '')
+    .replace(/^[\s•●▪▸►\-]+(?=[A-Za-z0-9+(])/gm, '')
     // 4. Strip greetings & negated/cancelled clauses
     .replace(/^(?:hi|hello|hey|pls|please|bro|sir|madam|urgent|new order|order details)[^\n]*\n+/i, '')
     .replace(/^(?:(?:hi|hello|hey|pls|please|bro|sir|madam|urgent)\s+)+/i, '')
@@ -182,7 +182,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
   }
 
   // 2. Peel Phone (supports +country, parentheses, 5+5 spaced, 3+3+4 spaced, or 10-15 digits)
-  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?){1,3}\d{4,10})(?!\d)/i);
+  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?<!\d)(?:\+?\d{1,3}[\s\-])?(?:\(\d{3}\)[\s\-]?\d{3}[\s\-]\d{4}|(?:0)?[6-9]\d{4}[\s\-]?\d{5}|\d{2,4}[\s\-]\d{3,4}[\s\-]\d{4,6}|\d{10,12}))(?!\d)/i);
   if (phoneMatch) {
     const d = phoneMatch[1].replace(/\D/g, '');
     if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
@@ -290,8 +290,9 @@ function parseSingleOrder(block: string): OrderRow | null {
   }
 
   // Case 2: Unpunctuated Run-On Sentence
-  const delimCount = (clean.match(/[\n,|;]/g) || []).length + (clean.match(/\s+-\s+/g) || []).length;
-  const hasDelims = clean.includes('\t') || delimCount >= 2;
+  const structDelims = (clean.match(/[\n|;]/g) || []).length + (clean.match(/\s+-\s+/g) || []).length;
+  const commaCount = (clean.match(/,/g) || []).length;
+  const hasDelims = clean.includes('\t') || structDelims >= 1 || commaCount >= 3;
   if (!hasDelims) {
     return parseRunOnSentence(clean);
   }
@@ -419,7 +420,14 @@ function parseSingleOrder(block: string): OrderRow | null {
     if (addrChunks.length >= 2 && !row.city && !/\d/.test(addrChunks[addrChunks.length - 1]) && addrChunks[addrChunks.length - 1].length < 22) {
       row.city = addrChunks.pop()!;
     }
-    row.address = addrChunks.join(', ').replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, '');
+    const cleanAddrChunks = addrChunks.filter(ch => {
+      if (!row.phone && isPhoneChunk(ch)) {
+        const ph = extractPhonesFromChunk(ch);
+        if (ph.primary) { row.phone = ph.primary; return false; }
+      }
+      return true;
+    });
+    row.address = cleanAddrChunks.join(", ").replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, "");
   }
 
   return Object.keys(row).length >= 2 ? row : null;
