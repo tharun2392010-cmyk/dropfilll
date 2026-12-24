@@ -194,6 +194,14 @@ export default function App() {
           >
             {maximized ? 'MINIMIZE' : 'MAXIMIZE'}
           </button>
+          <button
+            type="button"
+            className="btn btn-utility"
+            title="Close Panel"
+            onClick={() => window.close()}
+          >
+            CLOSE
+          </button>
         </div>
       </div>
 

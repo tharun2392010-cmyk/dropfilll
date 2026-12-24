@@ -723,6 +723,7 @@ export default defineContentScript({
     }
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+      if (window !== window.top && document.querySelectorAll("input, textarea, select").length === 0) return false;
       if (msg.action === "TOGGLE_FLOAT") {
         openFloatingXFill();
         sendResponse({ ok: true });

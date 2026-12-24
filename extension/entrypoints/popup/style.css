@@ -7,7 +7,7 @@
 }
 
 body {
-  width: 360px;
+  width: 100%; min-width: 320px; min-height: 100vh;
   background: #06070a;
   color: #ffffff;
 }
