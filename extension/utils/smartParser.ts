@@ -155,7 +155,7 @@ function parseRunOnSentence(text: string): OrderRow | null {
     rem = rem.replace(payMatch[0], ' ').trim();
   }
 
-  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{4}|(?:0)?[6-9]\d{9}|\d{8,15}))\b/i);
+  const phoneMatch = rem.match(/(?:\b(?:phone|ph|mob|mobile|tel|contact|whatsapp|call)\s*[:\-]?\s*)?((?:\+\d{1,3}[\s\-]?)?(?:\(?\d{2,4}\)?[\s\-]?\d{3,5}[\s\-]?\d{4,5}|(?:0)?[6-9]\d{9}|\d{8,15}))\b/i);
   if (phoneMatch) {
     const d = phoneMatch[1].replace(/\D/g, '');
     if (d.length >= 7 && d.length <= 15 && d.length !== 6) {
