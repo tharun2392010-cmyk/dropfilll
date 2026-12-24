@@ -20,12 +20,12 @@ export default function HomePage() {
     <div className="min-h-screen bg-[#0b0d10] text-white">
       {/* FIXED MINIMAL HEADER */}
       <header className="fixed top-0 inset-x-0 z-50 bg-[#0b0d10]/85 backdrop-blur-md border-b border-white/20">
-        <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 font-display font-bold text-base tracking-[0.25em] uppercase">
+        <div className="max-w-7xl mx-auto px-6 sm:px-10 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2.5 font-display font-bold text-base tracking-tight uppercase text-white">
             <img src="/boxlogo.svg" alt="XFill" className="w-6 h-6" />
             <span>XFILL</span>
           </Link>
-          <nav className="hidden md:flex items-center gap-8 font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#cbd5e1]">
+          <nav className="hidden md:flex items-center gap-7 font-display font-semibold text-xs tracking-normal uppercase text-[#cbd5e1]">
             <Link href="/playground" className="text-white hover:text-[#CCCCCC] transition">SANDBOX</Link>
             <a href="#telemetry" className="hover:text-white transition">01 // TELEMETRY</a>
             <a href="#architecture" className="hover:text-white transition">02 // SYSTEM</a>
@@ -37,8 +37,8 @@ export default function HomePage() {
       </header>
 
       {/* STAGE 01: FULL-VIEWPORT HERO (NEW VISITORS + SUBSCRIBER ACCESS) */}
-      <section className="min-h-screen flex flex-col justify-center pt-24 pb-16 px-6 border-b border-white/20">
-        <div className="max-w-6xl mx-auto w-full">
+      <section className="min-h-screen flex flex-col justify-center pt-24 pb-16 px-6 sm:px-10 border-b border-white/20">
+        <div className="max-w-7xl mx-auto w-full">
           <p className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#94a3b8] mb-6">
             CHROME AUTOFILL ENGINE // V3
           </p>
@@ -88,8 +88,8 @@ export default function HomePage() {
       </section>
 
       {/* STAGE 02: RESERVED VIDEO TELEMETRY VIEWPORT + RAW METRICS */}
-      <section id="telemetry" className="py-28 px-6 border-b border-white/20">
-        <div className="max-w-6xl mx-auto">
+      <section id="telemetry" className="py-28 px-6 sm:px-10 border-b border-white/20">
+        <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
               <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#94a3b8]">01 // EXECUTION FEED</span>
@@ -151,8 +151,8 @@ export default function HomePage() {
       </section>
 
       {/* STAGE 03: SYSTEM ARCHITECTURE */}
-      <section id="architecture" className="py-28 px-6 border-b border-white/20">
-        <div className="max-w-6xl mx-auto">
+      <section id="architecture" className="py-28 px-6 sm:px-10 border-b border-white/20">
+        <div className="max-w-7xl mx-auto">
           <div className="mb-14">
             <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#94a3b8]">02 // SYSTEM ARCHITECTURE</span>
             <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight mt-2">
@@ -179,8 +179,8 @@ export default function HomePage() {
       </section>
 
       {/* STAGE 04A: DEPLOYMENT */}
-      <section id="deploy" className="py-28 px-6 border-b border-white/20">
-        <div className="max-w-6xl mx-auto">
+      <section id="deploy" className="py-28 px-6 sm:px-10 border-b border-white/20">
+        <div className="max-w-7xl mx-auto">
           <div className="mb-12">
             <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#94a3b8]">03 // 30-SECOND DEPLOYMENT</span>
             <h2 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight mt-2">
@@ -213,8 +213,8 @@ export default function HomePage() {
       <PricingSection />
 
       {/* MINIMAL FOOTER */}
-      <footer className="border-t border-white/20 py-12 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-tech text-xs uppercase tracking-[0.2em] text-[#94a3b8]">
+      <footer className="border-t border-white/20 py-12 px-6 sm:px-10">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 font-mono-tech text-xs uppercase tracking-[0.2em] text-[#94a3b8]">
           <div className="flex items-center gap-3">
             <img src="/boxlogo.svg" alt="XFill" className="w-5 h-5" />
             <span>XFILL © 2026</span>

@@ -51,7 +51,7 @@ html:not(.dark) .hover\:bg-\[\#0B0B0B\]:hover {
 html:not(.dark) .text-white,
 html:not(.dark) .text-\[\#E5E5E5\],
 html:not(.dark) .text-\[\#CCCCCC\] {
-  color: #0f172a !important;
+  color: #09090b !important;
 }
 
 html:not(.dark) .text-\[\#cbd5e1\],
@@ -62,7 +62,7 @@ html:not(.dark) .text-\[\#888888\],
 html:not(.dark) .text-\[\#777777\],
 html:not(.dark) .text-\[\#666666\],
 html:not(.dark) .text-\[\#555555\] {
-  color: #475569 !important;
+  color: #1e293b !important;
 }
 
 html:not(.dark) .border-white,
@@ -73,14 +73,14 @@ html:not(.dark) .border-white\/20,
 html:not(.dark) .border-white\/15,
 html:not(.dark) .border-white\/10,
 html:not(.dark) .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
-  border-color: #cbd5e1 !important;
+  border-color: #09090b2e !important;
 }
 
 /* Primary Buttons & Badges in Light Mode */
 html:not(.dark) a.bg-white,
 html:not(.dark) button.bg-white,
 html:not(.dark) span.bg-white {
-  background-color: #0f172a !important;
+  background-color: #09090b !important;
   color: #ffffff !important;
 }
 
@@ -93,13 +93,13 @@ html:not(.dark) button.bg-white:hover {
 /* Secondary Ghost Buttons in Light Mode */
 html:not(.dark) a.hover\:bg-white:hover,
 html:not(.dark) button.hover\:bg-white:hover {
-  background-color: #0f172a !important;
+  background-color: #09090b !important;
   color: #ffffff !important;
-  border-color: #0f172a !important;
+  border-color: #09090b !important;
 }
 
 html:not(.dark) .hover\:text-white:hover {
-  color: #0f172a !important;
+  color: #09090b !important;
 }
 
 html:not(.dark) input,
@@ -107,13 +107,13 @@ html:not(.dark) textarea,
 html:not(.dark) select,
 html:not(.dark) code {
   background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
+  color: #09090b !important;
+  border-color: #09090b2e !important;
 }
 
 html:not(.dark) pre {
   background-color: #ffffff !important;
-  color: #0f172a !important;
+  color: #09090b !important;
   border-color: #e2e8f0 !important;
 }
 
