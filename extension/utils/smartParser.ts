@@ -394,8 +394,27 @@ function parseSingleOrder(block: string): OrderRow | null {
   return Object.keys(row).length >= 2 ? row : null;
 }
 
+
+function mergeQuotedNewlines(raw: string): string {
+  let out = "";
+  let inQuotes = false;
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (ch === '"') {
+      inQuotes = !inQuotes;
+      continue;
+    }
+    if (inQuotes && (ch === "\n" || ch === "\r")) {
+      out += ", ";
+    } else {
+      out += ch;
+    }
+  }
+  return out;
+}
+
 export async function parseAnyClipboardData(rawText: string): Promise<{ headers: string[]; rows: OrderRow[] }> {
-  const text = String(rawText || '').trim();
+  const text = mergeQuotedNewlines(String(rawText || '')).trim();
   if (!text) return { headers: [], rows: [] };
 
   const blocks = text.includes('\n\n')

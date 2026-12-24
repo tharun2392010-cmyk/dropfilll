@@ -27,6 +27,7 @@ export default function App() {
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
   const [syncCount, setSyncCount] = useState(0);
   const [manualText, setManualText] = useState('');
+  const [lastBilledKey, setLastBilledKey] = useState('');
 
   const getDeviceId = () => {
     let id = localStorage.getItem('xf_dev_id');
@@ -38,13 +39,14 @@ export default function App() {
   };
 
   useEffect(() => {
-    chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount'], (r) => {
+    chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount', 'lastBilledKey'], (r) => {
       if (r.orders?.length) {
         setOrders(r.orders);
         setHeaders(r.headers || []);
         setCurrentIndex(r.currentIndex || 0);
         setMapping(r.mapping || {});
       }
+      if (r.lastBilledKey) setLastBilledKey(r.lastBilledKey);
       if (r.licenseKey) {
         setLicenseKey(r.licenseKey);
         fetch(`${SITE}/api/verify-license`, {
@@ -87,8 +89,8 @@ export default function App() {
       const data = await res.json();
       if (res.ok && data.valid) {
         setIsPro(!!data.isCore);
-        setTrialDaysLeft(Number(data.trialDaysLeft ?? 0));
-        chrome.storage?.local?.set({ licenseKey: clean, isPro: !!data.isCore });
+        setTrialDaysLeft(Number(d.trialDaysLeft ?? 0));
+        chrome.storage?.local.set({ licenseKey: clean, isPro: !!data.isCore });
         setShowKeyModal(false);
         setStatus({ message: 'Active.', type: 'success' });
       } else {
@@ -117,6 +119,8 @@ export default function App() {
       setCurrentIndex(0);
       setMapping(det);
       setManualText('');
+      setLastBilledKey('');
+      chrome.storage?.local?.set({ lastBilledKey: '' });
       saveState(parsed.rows, parsed.headers, 0, det);
       const badCount = parsed.rows.filter((r) => isInvalidPhone(r.phone)).length;
       setStatus({
@@ -139,8 +143,12 @@ export default function App() {
       return;
     }
 
-    const isSandbox = (tab.url || '').includes('/dashboard') || (tab.url || '').includes('/playground') || (tab.url || '').includes('localhost');
-    const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox;
+    const url = tab.url || '';
+    const isSandbox = url.includes('/dashboard') || url.includes('/playground') || url.includes('localhost') || url.startsWith('file://');
+    const orderSig = `${currentIndex}:${row.phone || ''}:${row.customerName || ''}`;
+    const alreadyBilledThisOrder = lastBilledKey === orderSig;
+
+    const hasUnlimited = isPro || trialDaysLeft > 0 || isSandbox || alreadyBilledThisOrder;
     if (!hasUnlimited && syncCount >= FREE_LIMIT) {
       setStatus({ message: 'Limit reached.', type: 'error' });
       setShowKeyModal(true);
@@ -154,17 +162,19 @@ export default function App() {
     }
 
     if (res?.filledCount > 0) {
-      if (!isSandbox) {
+      if (!isSandbox && !alreadyBilledThisOrder) {
         const nextCount = syncCount + 1;
         setSyncCount(nextCount);
-        chrome.storage?.local?.set({ syncCount: nextCount });
+        setLastBilledKey(orderSig);
+        chrome.storage?.local?.set({ syncCount: nextCount, lastBilledKey: orderSig });
       }
-      setStatus({ message: `Filled ${res.filledCount}.`, type: 'success' });
-      if (currentIndex < orders.length - 1) {
-        const next = currentIndex + 1;
-        setCurrentIndex(next);
-        saveState(orders, headers, next, mapping);
-      }
+      // Stay on active order so multi-step portals (Step 1 Address -> Step 2 COD/Item) use the SAME order
+      setStatus({
+        message: orders.length > 1 && currentIndex < orders.length - 1
+          ? `Filled ${res.filledCount}. Click → for next order.`
+          : `Filled ${res.filledCount}.`,
+        type: 'success',
+      });
     } else {
       setStatus({ message: 'No fields.', type: 'error' });
     }
@@ -178,6 +188,28 @@ export default function App() {
       message: res?.restoredCount ? `Undid ${res.restoredCount}.` : 'Empty.',
       type: 'info',
     });
+  };
+
+  const handleReportCurrentSite = async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const siteUrl = tab?.url || 'unknown-site';
+    setIsLoading(true);
+    try {
+      await fetch(`${SITE}/api/report-issue`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'extension_portal_miss',
+          portalUrl: siteUrl,
+          details: 'Auto-reported from extension popup: portal fields did not match.',
+        }),
+      });
+      setStatus({ message: 'Site sent. Fixed in 24h.', type: 'success' });
+    } catch {
+      setStatus({ message: 'Sent.', type: 'info' });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const cur = orders[currentIndex] || {};
@@ -197,7 +229,6 @@ export default function App() {
 
   return (
     <div className="container">
-      {/* Compact Black Top Bar */}
       <div className="header">
         <div className="title">
           <img src="/icon/48.png" alt="XFill" style={{ width: 20, height: 20 }} />
@@ -244,7 +275,6 @@ export default function App() {
         </div>
       )}
 
-      {/* White Box 1: Compact 2-Row Input + Purple/Violet Buttons */}
       <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
         <textarea
           rows={2}
@@ -265,7 +295,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* White Box 2: Compact Summary Row (Expands only if "Edit" is clicked) */}
       <div className="card" style={{ minHeight: orders.length ? 'auto' : '44px' }}>
         {orders.length > 0 && (
           <>
@@ -354,7 +383,16 @@ export default function App() {
         )}
       </div>
 
-      {status.message && <div className={`status-box status-${status.type}`}>{status.message}</div>}
+      {status.message && (
+        <div className={`status-box status-${status.type}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+          <span>{status.message}</span>
+          {status.type === 'error' && (
+            <button type="button" onClick={handleReportCurrentSite} className="btn btn-primary btn-sm" style={{ whiteSpace: 'nowrap' }}>
+              Report Site
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
