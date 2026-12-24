@@ -78,10 +78,62 @@ export default function App() {
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.id) throw new Error('No active tab.');
-      let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }).catch(() => null);
-      if (!res) {
+      let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+      if (!res || !res.filledCount) {
         await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-scripts/content.js'] }).catch(() => {});
-        res = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }).catch(() => null);
+        res = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+      }
+      if (!res || !res.filledCount) {
+        const exec = await chrome.scripting.executeScript({
+          target: { tabId: tab.id },
+          args: [row],
+          func: (r: Record<string, any>) => {
+            const rules: Array<[string, RegExp]> = [
+              ["customerName", /name|consignee|buyer|recipient|customer/i],
+              ["phone", /phone|mobile|mob|tel|contact/i],
+              ["address", /address|addr|street|house/i],
+              ["landmark", /landmark|near/i],
+              ["pincode", /pin|zip|postal|postcode/i],
+              ["city", /city|town|district/i],
+              ["state", /state|province|region/i],
+              ["productName", /product|item|sku/i],
+              ["price", /price|amount|cod|total/i],
+            ];
+            let count = 0;
+            const used = new Set<string>();
+            document.querySelectorAll("input, textarea, select").forEach((node) => {
+              const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+              if (el.closest("[data-xfill-ignore]") || el.disabled || (el as HTMLInputElement).readOnly) return;
+              const type = (el.getAttribute("type") || "").toLowerCase();
+              if (["hidden", "submit", "button", "file", "search"].includes(type)) return;
+              const sig = (el.name || "") + " " + (el.id || "") + " " + (el.getAttribute("placeholder") || "");
+              if (type === "radio" && /payment/i.test(el.name || "")) {
+                const mode = String(r.paymentMode || "COD").toLowerCase();
+                if (el.value.toLowerCase() === mode) { (el as HTMLInputElement).click(); count++; }
+                return;
+              }
+              for (const [key, rx] of rules) {
+                if (used.has(key) || !r[key]) continue;
+                if (rx.test(sig)) {
+                  let val = String(r[key]);
+                  if (key === "phone" && (el as HTMLInputElement).maxLength === 10) val = val.replace(/D/g, "").slice(-10);
+                  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+                  const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+                  if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, val);
+                  else el.value = val;
+                  if ((el as any)._valueTracker) (el as any)._valueTracker.setValue("");
+                  el.dispatchEvent(new Event("input", { bubbles: true }));
+                  el.dispatchEvent(new Event("change", { bubbles: true }));
+                  used.add(key);
+                  count++;
+                  break;
+                }
+              }
+            });
+            return { filledCount: count };
+          },
+        }).catch(() => []);
+        res = exec?.[0]?.result || res;
       }
       if (res?.filledCount > 0) {
         setStatus({ message: `Filled ${res.filledCount} fields.`, type: 'success' });
