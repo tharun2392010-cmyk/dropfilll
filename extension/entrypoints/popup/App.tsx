@@ -184,8 +184,11 @@ export default function App() {
           style={{ resize: 'none' }}
         />
         <div style={{ display: 'flex', gap: '6px' }}>
-          <button type="button" className="btn btn-primary" onClick={handleParseAndFill} disabled={isLoading}>
-            {isLoading ? 'WORKING...' : 'PARSE & AUTO-FILL'}
+          <button type="button" className="btn btn-secondary" style={{ flex: 1 }} onClick={handleParseOnly} disabled={isLoading}>
+            {isLoading ? '...' : 'PARSE'}
+          </button>
+          <button type="button" className="btn btn-primary" onClick={handleFillOnly} disabled={!orders.length || isLoading}>
+            AUTO-FILL
           </button>
           <button type="button" className="btn btn-secondary" onClick={openFloatPanel}>
             FLOAT

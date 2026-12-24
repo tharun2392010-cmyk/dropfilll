@@ -497,9 +497,23 @@ export default defineContentScript({
       const btnRow = document.createElement("div");
       Object.assign(btnRow.style, { display: "flex", gap: "6px" });
 
+      const parseBtn = document.createElement("button");
+      parseBtn.type = "button";
+      parseBtn.textContent = "PARSE";
+      Object.assign(parseBtn.style, {
+        backgroundColor: "#161a22",
+        color: "#ffffff",
+        border: "1px solid rgba(255,255,255,0.28)",
+        borderRadius: "4px",
+        padding: "8px 10px",
+        fontSize: "11px",
+        fontWeight: "800",
+        cursor: "pointer",
+      });
+
       const fillBtn = document.createElement("button");
       fillBtn.type = "button";
-      fillBtn.textContent = "PARSE & AUTO-FILL";
+      fillBtn.textContent = "AUTO-FILL";
       Object.assign(fillBtn.style, {
         flex: "1",
         backgroundColor: "#ffffff",
@@ -531,8 +545,8 @@ export default defineContentScript({
       Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#cbd5e1", minHeight: "14px" });
 
       fillBtn.onclick = () => {
-        status.textContent = "WORKING...";
-        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_AND_FILL", rawText: ta.value }, (resp) => {
+        status.textContent = "FILLING...";
+        chrome.runtime.sendMessage({ action: "FLOAT_FILL_ONLY", rawText: ta.value }, (resp) => {
           status.style.color = resp?.filledCount > 0 ? "#86efac" : "#fca5a5";
           status.textContent = resp?.message || (resp?.filledCount > 0 ? `Filled ${resp.filledCount} fields.` : "No matching fields.");
         });
@@ -544,6 +558,14 @@ export default defineContentScript({
         status.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
       };
 
+      parseBtn.onclick = () => {
+        status.textContent = "PARSING...";
+        chrome.runtime.sendMessage({ action: "FLOAT_PARSE_ONLY", rawText: ta.value }, (resp) => {
+          status.style.color = resp?.ok ? "#86efac" : "#fca5a5";
+          status.textContent = resp?.message || "Parsed.";
+        });
+      };
+      btnRow.appendChild(parseBtn);
       btnRow.appendChild(fillBtn);
       btnRow.appendChild(undoBtn);
       panel.appendChild(header);
