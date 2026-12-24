@@ -38,7 +38,7 @@ export default defineContentScript({
       if (digits.length < 7 || digits.length > 15) return false;
       if (/^(\d)\1+$/.test(digits)) return false;
       const tail10 = digits.slice(-10);
-      const blocked = new Set(['1234567890', '0123456789', '9876543210', '5555555555']);
+      const blocked = new Set(['0000000000']);
       if (blocked.has(tail10)) return false;
       return true;
     }
@@ -228,7 +228,7 @@ export default defineContentScript({
         if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(-10);
         if (el instanceof HTMLInputElement && el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(0, 6);
         if (setter) setter.call(el, finalVal); else el.value = finalVal;
-        if ((el as any)._valueTracker) (el as any)._valueTracker.setValue(finalVal);
+        if ((el as any)._valueTracker) (el as any)._valueTracker.setValue("");
       }
       el.dispatchEvent(new Event('focus', { bubbles: true }));
       el.dispatchEvent(new Event('input', { bubbles: true }));

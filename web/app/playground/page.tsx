@@ -109,6 +109,7 @@ export default function PlaygroundPage() {
               </button>
             </div>
             <textarea
+              data-xfill-ignore="true"
               rows={3}
               value={customOrder}
               onChange={(e) => setCustomOrder(e.target.value)}
@@ -193,7 +194,7 @@ export default function PlaygroundPage() {
                   <option value="Karnataka">Karnataka</option>
                   <option value="Kerala">Kerala</option>
                   <option value="Maharashtra">Maharashtra</option>
-                  <option value="Delhi">Delhi</option>
+                  <option value="Delhi">Delhi</option><option value="Uttar Pradesh">Uttar Pradesh</option><option value="Gujarat">Gujarat</option><option value="Telangana">Telangana</option><option value="Andhra Pradesh">Andhra Pradesh</option><option value="Rajasthan">Rajasthan</option><option value="West Bengal">West Bengal</option><option value="Punjab">Punjab</option><option value="Haryana">Haryana</option>
                 </select>
               </div>
               <div><label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">PRODUCT / ITEM</label><input name="productName" placeholder="Item description" className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white" /></div>
@@ -227,7 +228,7 @@ export default function PlaygroundPage() {
               <Check className="w-4 h-4" /> ISSUE LOGGED. ENGINEERING TEAM NOTIFIED.
             </div>
           ) : (
-            <form onSubmit={handleIssueSubmit} className="grid sm:grid-cols-12 gap-3">
+            <form data-xfill-ignore="true" onSubmit={handleIssueSubmit} className="grid sm:grid-cols-12 gap-3">
               <input
                 type="text"
                 value={issueUrl}
