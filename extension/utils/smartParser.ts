@@ -296,9 +296,9 @@ function parseSingleOrder(block: string): OrderRow | null {
         else if (/note/.test(k)) {
           // Ignore delivery notes like "call before delivery"
         }
-        else if (/price|amt|amount|cod|total|payment/.test(k)) {
-          if (/prepaid|paid/i.test(v)) row.paymentMode = 'Prepaid';
-          else if (/cod|cash/i.test(v)) row.paymentMode = 'COD';
+        else if (/price|amt|amount|cod|prepaid|total|payment/.test(k)) {
+          if (/prepaid|paid/i.test(k) || /prepaid|paid/i.test(v)) row.paymentMode = 'Prepaid';
+          else if (/cod|cash/i.test(k) || /cod|cash/i.test(v)) row.paymentMode = 'COD';
           const num = v.match(/\d+(\.\d+)?/);
           if (num) row.price = num[0];
         }
@@ -309,7 +309,8 @@ function parseSingleOrder(block: string): OrderRow | null {
           else if (/cod/i.test(line)) row.paymentMode = 'COD';
           row.price = currencyMatch[1];
         } else if (!CHATTER_REGEX.test(line)) {
-          addrParts.push(line);
+          if (!row.customerName && !/\d/.test(line) && line.length >= 2 && line.length <= 45) row.customerName = line;
+          else addrParts.push(line);
         }
       }
     }
@@ -376,11 +377,11 @@ function parseSingleOrder(block: string): OrderRow | null {
     if (!part) continue;
 
     // Skip chatter / delivery instructions
-    if (CHATTER_REGEX.test(part)) continue;
+    if (CHATTER_REGEX.test(part) && !/(?:paid|prepaid|cod|rs\.?|₹|\$|€|£)\s*\d+/i.test(part)) continue;
 
-    if (isPhoneChunk(part)) {
+    const partNoPhoneLabel=part.replace(/^(?:mob|mobile|ph|phone|phn|tel|whatsapp|contact)\s*[:\-]\s*/i,"").trim();if (isPhoneChunk(partNoPhoneLabel)) {
       if (!row.phone) {
-        const ph = extractPhonesFromChunk(part);
+        const ph = extractPhonesFromChunk(partNoPhoneLabel);
         if (ph.primary) {
           row.phone = ph.primary;
           if (ph.alt) row.altPhone = ph.alt;
@@ -410,7 +411,7 @@ function parseSingleOrder(block: string): OrderRow | null {
     if (pinMatch && !row.pincode) {
       row.pincode = pinMatch[0];
       const textWithoutPin = part.replace(pinMatch[0], '').replace(/\b(?:dist|district|pin|zip|postal)\b/gi, '').replace(/[-–]/g, '').trim();
-      const matchedState = REGIONS.find(st => textWithoutPin.toLowerCase().includes(st));
+      const usCodeMatch=textWithoutPin.match(/\b(AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)\b/);if (usCodeMatch && !row.state) { row.state = usCodeMatch[1]; continue; }const matchedState = REGIONS.find(st => textWithoutPin.toLowerCase().includes(st));
       if (matchedState) {
         row.state = matchedState.replace(/\b\w/g, c => c.toUpperCase());
         const cityLeft = textWithoutPin.replace(new RegExp(matchedState, 'i'), '').trim();
@@ -437,8 +438,8 @@ function parseSingleOrder(block: string): OrderRow | null {
       continue;
     }
     const matchedState = REGIONS.find(st => lowerPart === st);
-    if (matchedState && !row.state) {
-      row.state = matchedState.replace(/\b\w/g, c => c.toUpperCase());
+    if (matchedState) {
+      if (!row.state) row.state = matchedState.toUpperCase() === "UAE" ? "UAE" : matchedState.replace(/\b\w/g, c => c.toUpperCase());
       continue;
     }
 
