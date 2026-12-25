@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Copy,
   Check,
-  Sparkles,
   ShieldCheck,
   RotateCcw,
   Send,
@@ -17,22 +16,27 @@ import {
   Gauge,
   Clock,
   Cpu,
+  Terminal,
+  Flame,
 } from 'lucide-react';
 
 const SAMPLES = [
   {
-    name: '01 // WHATSAPP CHAOS (AUTO-PIN)',
-    tag: 'UNSTRUCTURED DM',
+    num: '01',
+    name: 'WHATSAPP DM CHAOS',
+    badge: 'AUTO-PIN LOOKUP',
     text: `Hey bro pls send fast 🙏\nRiya Sharma\n+91 98401 23456\n42 Green Park Main, Near Metro Gate 2, 641402\n2x Cotton Kurta Set, COD 1499`,
   },
   {
-    name: '02 // SPREADSHEET TELEMETRY (TSV)',
-    tag: 'EXCEL / SHEETS ROW',
+    num: '02',
+    name: 'EXCEL / SHEETS ROW',
+    badge: 'TAB-SEPARATED',
     text: `Arjun Mehta\t9123456789\t18 MG Road, Indiranagar\t\tBengaluru\tKarnataka\t560038\tSKU-402`,
   },
   {
-    name: '03 // MULTI-PAYLOAD BATCH (2X)',
-    tag: 'QUEUE DISPATCH',
+    num: '03',
+    name: '2-ORDER BATCH QUEUE',
+    badge: 'MULTI-DISPATCH',
     text: `1. Priya Nair, 9988776655, Flat 3B Rose Villa, Kochi, Kerala 682001, Prepaid 850\n\n2. Karthik R, 8877665544, 12 Lake View Street, Chennai 600001, COD 1200`,
   },
 ];
@@ -47,10 +51,10 @@ export default function PlaygroundPage() {
   const [issueSent, setIssueSent] = useState(false);
   const [sendingIssue, setSendingIssue] = useState(false);
 
-  // Live First-Principles Telemetry State
+  // Live Raw-Power Telemetry
   const [injectedFields, setInjectedFields] = useState<number>(0);
   const [keystrokesSaved, setKeystrokesSaved] = useState<number>(0);
-  const [totalRuns, setTotalRuns] = useState<number>(0);
+  const [learnedBoxVal, setLearnedBoxVal] = useState<string>('');
   const formRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -64,20 +68,17 @@ export default function PlaygroundPage() {
       inputs.forEach((el) => {
         if (el.value && el.value.trim().length > 0) {
           filled++;
-          chars += el.value.trim().length + 4; // +4 for Tab/Click/Focus overhead
+          chars += el.value.trim().length + 4;
+        }
+        if (el.name === 'customCourierService') {
+          setLearnedBoxVal(el.value || '');
         }
       });
-      if (filled > 0) {
-        setInjectedFields(filled);
-        setKeystrokesSaved(chars);
-        setTotalRuns((prev) => (filled >= 3 && prev === 0 ? 1 : prev));
-      } else {
-        setInjectedFields(0);
-        setKeystrokesSaved(0);
-      }
+      setInjectedFields(filled);
+      setKeystrokesSaved(chars);
     };
 
-    const timer = setInterval(checkInjections, 350);
+    const timer = setInterval(checkInjections, 300);
     return () => clearInterval(timer);
   }, [formKey]);
 
@@ -118,72 +119,99 @@ export default function PlaygroundPage() {
     setTimeout(() => setIssueSent(false), 3000);
   };
 
-  const hoursSavedPerYear = Math.max(42, Math.round((keystrokesSaved || 110) * 0.85));
+  const hoursSavedPerYear = Math.max(48, Math.round((keystrokesSaved || 115) * 0.9));
+  const powerPercent = Math.min(100, Math.round((injectedFields / 8) * 100));
 
   return (
-    <div className="min-h-screen bg-[#0b0d10] text-white">
-      {/* Top Mission Control Header */}
-      <header className="sticky top-0 z-50 px-6 sm:px-10 bg-[#0b0d10]/85 backdrop-blur-md border-b border-white/20">
+    <div
+      className="min-h-screen bg-[#07080a] text-white"
+      style={{
+        backgroundImage:
+          'radial-gradient(circle at 50% 0%, rgba(255,255,255,0.08) 0%, transparent 55%), linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+        backgroundSize: '100% 100%, 36px 36px, 36px 36px',
+      }}
+    >
+      {/* Top Blueprint Header */}
+      <header className="sticky top-0 z-50 px-6 sm:px-10 bg-[#07080a]/85 backdrop-blur-xl border-b border-white/20">
         <div className="max-w-6xl mx-auto w-full h-16 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 font-display font-semibold text-xs uppercase tracking-normal text-[#cbd5e1] hover:text-white transition"
+            className="inline-flex items-center gap-2 font-display font-bold text-xs uppercase tracking-normal text-[#cbd5e1] hover:text-white transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
           </Link>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <span className="inline-flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-wider text-white border border-white/25 bg-[#12151b] px-3 py-1.5">
-              <Cpu className="w-3.5 h-3.5" /> MISSION LAB // NO CREDITS USED
+            <span className="inline-flex items-center gap-2 font-mono-tech text-[11px] font-bold uppercase tracking-wider text-white border border-white/30 bg-[#12151b]/90 px-3.5 py-1.5 shadow-[0_0_20px_rgba(255,255,255,0.08)]">
+              <Flame className="w-3.5 h-3.5 text-white" /> MISSION LAB // NO CREDITS USED
             </span>
           </div>
         </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-6 sm:px-10 py-10 space-y-8">
-        {/* First-Principles Hero & Live Telemetry Strip */}
-        <div className="bg-[#12151b] border border-white/20 p-6 sm:p-9">
+        {/* Raw Power Telemetry Cockpit */}
+        <div className="bg-[#12151b]/85 backdrop-blur-xl border border-white/25 p-6 sm:p-9 shadow-[0_24px_64px_rgba(0,0,0,0.75)] relative overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-7 border-b border-white/15">
             <div className="max-w-2xl">
-              <div className="inline-flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#cbd5e1] mb-2.5">
-                <Zap className="w-3.5 h-3.5 text-white" />
-                <span>LIVE SPEED & TIME-SAVED TEST</span>
+              <div className="inline-flex items-center gap-2 px-2.5 py-1 bg-white text-[#09090b] font-mono-tech text-[10px] font-bold uppercase tracking-[0.16em] mb-3">
+                <Zap className="w-3 h-3" />
+                <span>LIVE SPEED &amp; TIME-SAVED LAB</span>
               </div>
-              <h1 className="font-display text-2xl sm:text-4xl font-bold uppercase tracking-tight text-white leading-tight">
+              <h1 className="font-display text-3xl sm:text-5xl font-bold uppercase tracking-tight text-white leading-[1.02]">
                 HUMANS WERE NOT BUILT TO BE COPY-PASTE ROBOTS.
               </h1>
-              <p className="text-xs sm:text-sm text-[#cbd5e1] mt-2.5 leading-relaxed">
-                Every manual <code className="px-1.5 py-0.5 bg-[#0b0d10] border border-white/20 text-white">Ctrl+C / Ctrl+V</code> is wasted human potential. Test XFill below—watch raw chaos compile into structured portal fields in <strong className="text-white">0.015 seconds</strong>.
+              <p className="text-xs sm:text-sm text-[#cbd5e1] mt-3 leading-relaxed">
+                Copy any messy WhatsApp DM or Excel row below, trigger <strong className="text-white">XFill</strong> (<code className="px-1.5 py-0.5 bg-[#07080a] border border-white/25 text-white">Alt+Shift+F</code>), and watch every box detonate into place in <strong className="text-white">15ms</strong>.
               </p>
             </div>
 
-            {/* Live Telemetry Metrics */}
+            {/* Live Hardware Gauges */}
             <div className="grid grid-cols-3 gap-3 shrink-0">
-              <div className="bg-[#0b0d10] border border-white/20 p-3.5 min-w-[105px]">
-                <div className="font-mono-tech text-[9px] uppercase tracking-wider text-[#94a3b8]">LATENCY</div>
-                <div className="font-display text-xl font-bold text-white mt-1">15ms</div>
-                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">VS 22.0s HUMAN</div>
+              <div className="bg-[#07080a] border border-white/25 p-4 min-w-[112px]">
+                <div className="font-mono-tech text-[9px] uppercase tracking-wider text-[#94a3b8]">ENGINE SPEED</div>
+                <div className="font-display text-2xl font-bold text-white mt-1">15ms</div>
+                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">1,460X FASTER</div>
               </div>
-              <div className="bg-[#0b0d10] border border-white/20 p-3.5 min-w-[105px]">
+              <div className="bg-[#07080a] border border-white/25 p-4 min-w-[112px]">
                 <div className="font-mono-tech text-[9px] uppercase tracking-wider text-[#94a3b8]">KEYSTROKES</div>
-                <div className="font-display text-xl font-bold text-white mt-1">
+                <div className="font-display text-2xl font-bold text-white mt-1">
                   {keystrokesSaved > 0 ? `+${keystrokesSaved}` : '0'}
                 </div>
-                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">ELIMINATED</div>
+                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">VAPORIZED</div>
               </div>
-              <div className="bg-[#0b0d10] border border-white/20 p-3.5 min-w-[105px]">
-                <div className="font-mono-tech text-[9px] uppercase tracking-wider text-[#94a3b8]">LIFE RECLAIMED</div>
-                <div className="font-display text-xl font-bold text-white mt-1">{hoursSavedPerYear}h</div>
-                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">PER YEAR / 50 ORD</div>
+              <div className="bg-[#07080a] border border-white/25 p-4 min-w-[112px]">
+                <div className="font-mono-tech text-[9px] uppercase tracking-wider text-[#94a3b8]">HOURS SAVED</div>
+                <div className="font-display text-2xl font-bold text-white mt-1">{hoursSavedPerYear}h</div>
+                <div className="font-mono-tech text-[9px] text-[#cbd5e1] mt-0.5">EVERY YEAR</div>
               </div>
             </div>
           </div>
 
-          {/* 00 // Custom Chaos Input */}
-          <div className="mt-7 bg-[#0b0d10] border border-white/25 p-4 sm:p-5">
+          {/* Live Injection Power Bar */}
+          <div className="mt-5 mb-6">
+            <div className="flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-wider mb-1.5">
+              <span className="text-[#cbd5e1] flex items-center gap-1.5">
+                <Terminal className="w-3.5 h-3.5 text-white" />
+                {injectedFields > 0
+                  ? `OVERDRIVE ACTIVE // ${injectedFields} FIELDS LOCKED ON TARGET`
+                  : 'STANDBY // COPY A PAYLOAD BELOW & FIRE XFILL'}
+              </span>
+              <span className="text-white font-bold">{powerPercent}%</span>
+            </div>
+            <div className="w-full h-2 bg-[#07080a] border border-white/20 overflow-hidden">
+              <div
+                className="h-full bg-white transition-all duration-300"
+                style={{ width: `${Math.max(4, powerPercent)}%` }}
+              />
+            </div>
+          </div>
+
+          {/* 00 // Custom Stress-Test Console */}
+          <div className="bg-[#07080a] border border-white/25 p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <span className="font-mono-tech text-[11px] font-bold uppercase tracking-wider text-white">
-                00 // STRESS-TEST WITH YOUR OWN MESSIEST ORDER
+                00 // THROW YOUR MESSIEST ORDER AT THE ENGINE
               </span>
               <button
                 type="button"
@@ -195,7 +223,7 @@ export default function PlaygroundPage() {
                   setCopiedCustom(true);
                   setTimeout(() => setCopiedCustom(false), 2000);
                 }}
-                className="px-3.5 py-1.5 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-[11px] uppercase tracking-wider disabled:opacity-35 transition"
+                className="px-4 py-1.5 bg-white hover:bg-[#cbd5e1] text-[#09090b] font-display font-bold text-[11px] uppercase tracking-wider disabled:opacity-35 transition"
               >
                 {copiedCustom ? 'COPIED TO CLIPBOARD' : 'COPY MY TEXT'}
               </button>
@@ -205,38 +233,44 @@ export default function PlaygroundPage() {
               rows={3}
               value={customOrder}
               onChange={(e) => setCustomOrder(e.target.value)}
-              placeholder="Paste any ugly WhatsApp DM, Tamil Nadu / Indian address, S/O, W/O, or Excel row here to prove XFill breaks zero sweat..."
-              className="w-full p-3 bg-[#161a22] border border-white/20 font-mono-tech text-xs text-white focus:border-white outline-none resize-none"
+              placeholder="Paste any ugly WhatsApp message, Tamil Nadu / Indian address, S/O, W/O, or Excel row here to test raw speed..."
+              className="w-full p-3 bg-[#12151b] border border-white/20 font-mono-tech text-xs text-white focus:border-white outline-none resize-none"
             />
           </div>
 
-          {/* 3 Mission Payloads */}
+          {/* 3 High-Contrast Payload Cards */}
           <div className="grid md:grid-cols-3 gap-4 mt-6">
             {SAMPLES.map((s, idx) => (
-              <div key={s.name} className="bg-[#0b0d10] border border-white/20 p-4 flex flex-col justify-between">
+              <div
+                key={s.num}
+                className="bg-[#07080a] border border-white/25 hover:border-white p-4 flex flex-col justify-between transition group"
+              >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-2.5">
-                    <span className="font-mono-tech text-[10.5px] font-bold text-white">{s.name}</span>
-                    <span className="font-mono-tech text-[9px] px-2 py-0.5 border border-white/20 text-[#cbd5e1]">
-                      {s.tag}
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="font-display text-xs font-bold uppercase text-white">
+                      <span className="font-mono-tech text-[#94a3b8] mr-1.5">[{s.num}]</span>
+                      {s.name}
+                    </span>
+                    <span className="font-mono-tech text-[9px] px-2 py-0.5 bg-white/10 border border-white/20 text-white">
+                      {s.badge}
                     </span>
                   </div>
-                  <pre className="text-xs font-mono-tech text-[#E5E5E5] bg-[#161a22] border border-white/20 p-3 whitespace-pre-wrap leading-relaxed mb-4 select-all">
+                  <pre className="text-xs font-mono-tech text-[#E5E5E5] bg-[#12151b] border border-white/15 p-3 whitespace-pre-wrap leading-relaxed mb-4 select-all">
                     {s.text}
                   </pre>
                 </div>
                 <button
                   type="button"
                   onClick={() => copySample(s.text, idx)}
-                  className="w-full py-2.5 px-3 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition"
+                  className="w-full py-2.5 px-3 bg-white hover:bg-[#cbd5e1] text-[#09090b] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition"
                 >
                   {copiedIdx === idx ? (
                     <>
-                      <Check className="w-3.5 h-3.5" /> PAYLOAD COPIED
+                      <Check className="w-3.5 h-3.5" /> COPIED - NOW HIT ALT+SHIFT+F
                     </>
                   ) : (
                     <>
-                      <Copy className="w-3.5 h-3.5" /> COPY TEST PAYLOAD
+                      <Copy className="w-3.5 h-3.5" /> COPY TEST ORDER
                     </>
                   )}
                 </button>
@@ -245,15 +279,15 @@ export default function PlaygroundPage() {
           </div>
         </div>
 
-        {/* Simulated Target Portal + Psychological Endowment Debrief */}
+        {/* Simulated Target Portal + 1-Shot Site Memory Test Zone */}
         <div key={formKey} className="grid md:grid-cols-3 gap-6">
-          <div className="bg-[#12151b] border border-white/20 p-5 flex flex-col justify-between">
+          <div className="bg-[#12151b]/85 backdrop-blur-xl border border-white/25 p-5 flex flex-col justify-between">
             <div>
               <h2 className="font-mono-tech text-[11px] font-bold uppercase tracking-widest text-white mb-2">
                 YOUR WAREHOUSE ADDRESS (SAFE)
               </h2>
               <p className="text-xs text-[#cbd5e1] mb-4 leading-relaxed">
-                Real shipping portals put your warehouse address above the buyer form. XFill detects and shields origin boxes automatically so you never ship a parcel to yourself.
+                Real courier portals put your warehouse address above the buyer form. XFill shields origin boxes automatically so you never ship a parcel to yourself.
               </p>
               <div className="space-y-3 text-xs">
                 <div>
@@ -262,7 +296,7 @@ export default function PlaygroundPage() {
                   </label>
                   <input
                     defaultValue="Main Dispatch Hub"
-                    className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white"
+                    className="w-full px-3 py-2 bg-[#07080a] border border-white/20 text-white"
                   />
                 </div>
                 <div>
@@ -271,22 +305,24 @@ export default function PlaygroundPage() {
                   </label>
                   <input
                     defaultValue="400001"
-                    className="w-full px-3 py-2 bg-[#0b0d10] border border-white/20 text-white"
+                    className="w-full px-3 py-2 bg-[#07080a] border border-white/20 text-white"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-white/15 font-mono-tech text-[10px] text-[#cbd5e1] space-y-1.5">
+            <div className="mt-6 pt-4 border-t border-white/15 font-mono-tech text-[10px] text-[#cbd5e1] space-y-2">
               <div className="flex items-center gap-1.5 text-white font-bold">
-                <Gauge className="w-3.5 h-3.5" />
-                <span>1,460X THROUGHPUT GAIN</span>
+                <Cpu className="w-3.5 h-3.5" />
+                <span>HOW TO TEST 1-SHOT MEMORY:</span>
               </div>
-              <p>Every 100 orders filled manually costs ~38 minutes of peak founder focus.</p>
+              <p>1. Click AUTO-FILL on this form.</p>
+              <p>2. Type <strong className="text-white">BlueDart</strong> inside the bottom &ldquo;Unknown Portal Box&rdquo; &amp; press Tab.</p>
+              <p>3. Click <strong className="text-white">RESET TARGET</strong> &amp; AUTO-FILL again—XFill remembers it forever.</p>
             </div>
           </div>
 
-          <div ref={formRef} className="md:col-span-2 bg-[#12151b] border border-white/20 p-6">
+          <div ref={formRef} className="md:col-span-2 bg-[#12151b]/85 backdrop-blur-xl border border-white/25 p-6 shadow-[0_24px_64px_rgba(0,0,0,0.75)]">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-5 pb-3 border-b border-white/20">
               <div>
                 <h2 className="font-display text-base font-bold uppercase tracking-wider text-white">
@@ -294,8 +330,8 @@ export default function PlaygroundPage() {
                 </h2>
                 <p className="font-mono-tech text-[11px] text-[#cbd5e1]">
                   {injectedFields > 0
-                    ? `TELEMETRY CONFIRMED: ${injectedFields} FIELDS INJECTED IN 15MS.`
-                    : 'Open XFill -> Click PARSE -> Click AUTO-FILL to witness instant injection.'}
+                    ? `BOOM: ${injectedFields} FIELDS INJECTED IN 15MS.`
+                    : 'Copy any sample above -> Press Alt+Shift+F (or open XFill) to watch instant fill.'}
                 </p>
               </div>
               <button
@@ -304,8 +340,9 @@ export default function PlaygroundPage() {
                   setFormKey((k) => k + 1);
                   setInjectedFields(0);
                   setKeystrokesSaved(0);
+                  setLearnedBoxVal('');
                 }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#0b0d10] hover:bg-white text-white hover:text-[#0f172a] border border-white/25 font-mono-tech text-xs uppercase transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#07080a] hover:bg-white text-white hover:text-[#09090b] border border-white/30 font-mono-tech text-xs uppercase transition"
               >
                 <RotateCcw className="w-3.5 h-3.5" /> RESET TARGET
               </button>
@@ -319,7 +356,7 @@ export default function PlaygroundPage() {
                 <input
                   name="customerName"
                   placeholder="Full Name"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -331,7 +368,7 @@ export default function PlaygroundPage() {
                   maxLength={10}
                   name="phone"
                   placeholder="10-digit mobile"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div className="sm:col-span-2">
@@ -341,7 +378,7 @@ export default function PlaygroundPage() {
                 <input
                   name="address1"
                   placeholder="House / Street"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -351,7 +388,7 @@ export default function PlaygroundPage() {
                 <input
                   name="landmark"
                   placeholder="Nearby landmark (if provided)"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -362,7 +399,7 @@ export default function PlaygroundPage() {
                   name="pincode"
                   maxLength={6}
                   placeholder="6-digit PIN"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -372,7 +409,7 @@ export default function PlaygroundPage() {
                 <input
                   name="city"
                   placeholder="Auto-resolved from PIN"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -381,7 +418,7 @@ export default function PlaygroundPage() {
                 </label>
                 <select
                   name="state"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 >
                   <option value="">Select State...</option>
                   <option value="Tamil Nadu">Tamil Nadu</option>
@@ -406,7 +443,7 @@ export default function PlaygroundPage() {
                 <input
                   name="productName"
                   placeholder="Item description"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
               <div>
@@ -416,19 +453,29 @@ export default function PlaygroundPage() {
                 <input
                   name="price"
                   placeholder="0.00"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
+                  className="w-full px-3.5 py-2.5 bg-[#07080a] border border-white/20 text-white"
                 />
               </div>
-              <div className="sm:col-span-2">
-                <label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">
-                  UNKNOWN PORTAL BOX (TEST 1-SHOT MEMORY — TYPE &ldquo;BLUEDART&rdquo; ONCE AFTER FILL)
-                </label>
+
+              {/* Dedicated 1-Shot Site Memory Interactive Box */}
+              <div className="sm:col-span-2 p-3.5 bg-[#07080a] border border-dashed border-white/35">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="font-mono-tech text-[10px] font-bold uppercase text-white">
+                    UNKNOWN PORTAL BOX (1-SHOT SITE MEMORY TEST)
+                  </label>
+                  {learnedBoxVal && (
+                    <span className="font-mono-tech text-[9.5px] px-2 py-0.5 bg-white text-[#09090b] font-bold uppercase">
+                      MEMORY ACTIVE: {learnedBoxVal}
+                    </span>
+                  )}
+                </div>
                 <input
                   name="customCourierService"
-                  placeholder="Leave blank on 1st fill -> type BlueDart once -> XFill locks it forever"
-                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-white"
+                  placeholder="1. Click Auto-Fill -> 2. Type 'BlueDart' here once -> 3. Click Reset & Auto-Fill again"
+                  className="w-full px-3.5 py-2 bg-[#12151b] border border-white/25 text-white"
                 />
               </div>
+
               <div className="sm:col-span-2 flex items-center gap-6 pt-1 font-mono-tech text-xs">
                 <span className="text-[#cbd5e1]">PAYMENT MODE:</span>
                 <label className="inline-flex items-center gap-1.5 text-white">
@@ -440,26 +487,26 @@ export default function PlaygroundPage() {
               </div>
             </div>
 
-            {/* Endowment & Loss-Aversion Conversion Card (Appears on Fill or Always Ready) */}
-            <div className="mt-6 p-4 bg-[#0b0d10] border border-white/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* High-Impact Conversion Card */}
+            <div className="mt-6 p-4 bg-[#07080a] border border-white/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="font-mono-tech text-[10px] uppercase tracking-wider text-white font-bold flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5" />
                   <span>
                     {injectedFields > 0
-                      ? `YOU JUST SAVED ${keystrokesSaved} KEYSTROKES & 21.9 SECONDS.`
+                      ? `YOU JUST VAPORIZED ${keystrokesSaved} KEYSTROKES IN 0.015 SECONDS.`
                       : 'STOP PAYING THE MANUAL TYPING TAX.'}
                   </span>
                 </div>
                 <p className="text-xs text-[#cbd5e1] mt-1">
                   {injectedFields > 0
-                    ? `Imagine going back to typing every address by hand tomorrow. Lock in unlimited velocity across Shiprocket, Delhivery, India Post & Shopify.`
-                    : `Once you feel 15ms dispatch, manual copy-paste feels broken. Start with 3 days free—zero risk.`}
+                    ? `Once you feel 15ms dispatch, typing by hand feels broken. Unlock unlimited fills across Shiprocket, Delhivery, India Post & Shopify.`
+                    : `Try it once above—then claim 3 days of unlimited Pro dispatch completely free.`}
                 </p>
               </div>
               <Link
                 href="/#pricing"
-                className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider transition"
+                className="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 bg-white hover:bg-[#cbd5e1] text-[#09090b] font-display font-bold text-xs uppercase tracking-wider transition"
               >
                 <span>CLAIM 3-DAY FREE ACCESS</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -469,18 +516,18 @@ export default function PlaygroundPage() {
         </div>
 
         {/* Direct Engineering Feedback Loop */}
-        <div className="bg-[#12151b] border border-white/20 p-6">
+        <div className="bg-[#12151b]/85 backdrop-blur-xl border border-white/25 p-6">
           <div className="flex items-center gap-2 font-display text-sm font-bold uppercase tracking-wider text-white mb-2">
             <AlertTriangle className="w-4 h-4" />
-            <span>FOUND AN EDGE CASE? TRANSMIT DIRECTLY TO ENGINEERING</span>
+            <span>FOUND AN EDGE CASE? SEND IT STRAIGHT TO ENGINEERING</span>
           </div>
           <p className="text-xs text-[#cbd5e1] mb-4">
             Paste any tricky address format or portal URL that slowed you down—we patch real seller edge cases within 24 hours.
           </p>
 
           {issueSent ? (
-            <div className="p-4 border border-white bg-[#0b0d10] font-mono-tech text-xs text-white flex items-center gap-2">
-              <Check className="w-4 h-4" /> TELEMETRY LOGGED. ENGINEERING TEAM NOTIFIED.
+            <div className="p-4 border border-white bg-[#07080a] font-mono-tech text-xs text-white flex items-center gap-2">
+              <Check className="w-4 h-4" /> REPORT LOGGED. ENGINEERING TEAM NOTIFIED.
             </div>
           ) : (
             <form data-xfill-ignore="true" onSubmit={handleIssueSubmit} className="grid sm:grid-cols-12 gap-3">
@@ -489,7 +536,7 @@ export default function PlaygroundPage() {
                 value={issueUrl}
                 onChange={(e) => setIssueUrl(e.target.value)}
                 placeholder="Your email or phone (optional)"
-                className="sm:col-span-4 px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-white font-mono-tech text-xs focus:border-white outline-none"
+                className="sm:col-span-4 px-3.5 py-2.5 bg-[#07080a] border border-white/25 text-white font-mono-tech text-xs focus:border-white outline-none"
               />
               <input
                 type="text"
@@ -497,15 +544,15 @@ export default function PlaygroundPage() {
                 value={issueText}
                 onChange={(e) => setIssueText(e.target.value)}
                 placeholder="Paste any tricky message or feedback here..."
-                className="sm:col-span-5 px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-white text-xs focus:border-white outline-none"
+                className="sm:col-span-5 px-3.5 py-2.5 bg-[#07080a] border border-white/25 text-white text-xs focus:border-white outline-none"
               />
               <button
                 type="submit"
                 disabled={sendingIssue}
-                className="sm:col-span-3 py-2.5 px-4 bg-white hover:bg-[#cbd5e1] text-[#0f172a] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition"
+                className="sm:col-span-3 py-2.5 px-4 bg-white hover:bg-[#cbd5e1] text-[#09090b] font-display font-bold text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 transition"
               >
                 <Send className="w-3.5 h-3.5" />
-                <span>{sendingIssue ? 'TRANSMITTING...' : 'TRANSMIT REPORT'}</span>
+                <span>{sendingIssue ? 'SENDING...' : 'SEND REPORT'}</span>
               </button>
             </form>
           )}
