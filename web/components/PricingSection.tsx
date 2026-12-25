@@ -72,20 +72,20 @@ export default function PricingSection() {
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3 font-mono-tech">
-            <div className="inline-flex bg-[#0b0d10] border border-white/20">
-              <button onClick={() => setCurrency('INR')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'INR' ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>INR (₹)</button>
-              <button onClick={() => setCurrency('USD')} className={`px-4 py-1.5 text-xs uppercase transition ${currency === 'USD' ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>USD ($)</button>
+            <div className="inline-flex rounded-xl p-1 bg-[#0f1219] border border-white/15">
+              <button onClick={() => setCurrency('INR')} className={`px-4 py-1.5 rounded-lg text-xs uppercase transition ${currency === 'INR' ? 'bg-white text-[#09090b] font-bold' : 'text-[#94a3b8] hover:text-white'}`}>INR (₹)</button>
+              <button onClick={() => setCurrency('USD')} className={`px-4 py-1.5 rounded-lg text-xs uppercase transition ${currency === 'USD' ? 'bg-white text-[#09090b] font-bold' : 'text-[#94a3b8] hover:text-white'}`}>USD ($)</button>
             </div>
-            <div className="inline-flex bg-[#0b0d10] border border-white/20">
-              <button onClick={() => setYearly(false)} className={`px-4 py-1.5 text-xs uppercase transition ${!yearly ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>MONTHLY</button>
-              <button onClick={() => setYearly(true)} className={`px-4 py-1.5 text-xs uppercase transition ${yearly ? 'bg-white text-[#0f172a] font-bold' : 'text-[#cbd5e1]'}`}>YEARLY · -20%</button>
+            <div className="inline-flex rounded-xl p-1 bg-[#0f1219] border border-white/15">
+              <button onClick={() => setYearly(false)} className={`px-4 py-1.5 rounded-lg text-xs uppercase transition ${!yearly ? 'bg-white text-[#09090b] font-bold' : 'text-[#94a3b8] hover:text-white'}`}>MONTHLY</button>
+              <button onClick={() => setYearly(true)} className={`px-4 py-1.5 rounded-lg text-xs uppercase transition ${yearly ? 'bg-white text-[#09090b] font-bold' : 'text-[#94a3b8] hover:text-white'}`}>YEARLY · -20%</button>
             </div>
           </div>
         </div>
 
         <div className="grid md:grid-cols-3 gap-5 items-stretch">
           {plans.map((p) => (
-            <div key={p.name} className={`p-7 flex flex-col justify-between bg-[#12151b] transition ${p.featured ? 'border-2 border-white' : 'border border-white/20'}`}>
+            <div key={p.name} className={`rounded-2xl p-7 flex flex-col justify-between transition ${p.featured ? 'bg-[#141925] border-2 border-white shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]' : 'bg-[#0f1219] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'}`}>
               <div>
                 <span className={`inline-block font-mono-tech text-[10px] tracking-widest px-2.5 py-1 mb-4 ${p.featured ? 'bg-white text-[#0f172a] font-bold' : 'border border-white/20 text-[#cbd5e1]'}`}>
                   {p.tag}
@@ -105,7 +105,7 @@ export default function PricingSection() {
                   ))}
                 </ul>
               </div>
-              <Link href={p.href} className={`mt-8 block text-center py-3.5 px-5 font-display text-xs font-bold uppercase tracking-[0.15em] transition ${p.featured ? 'bg-white hover:bg-[#cbd5e1] text-[#0f172a]' : 'bg-[#0b0d10] hover:bg-white text-white hover:text-[#0f172a] border border-white'}`}>
+              <Link href={p.href} className={`mt-8 block text-center py-3.5 px-5 rounded-xl font-display text-xs font-bold uppercase tracking-[0.15em] transition ${p.featured ? 'bg-white hover:bg-slate-200 text-[#09090b] shadow-[0_10px_25px_rgba(255,255,255,0.14)]' : 'bg-white/[0.05] hover:bg-white text-white hover:text-[#09090b] border border-white/25 hover:border-white'}`}>
                 {p.cta}
               </Link>
             </div>
