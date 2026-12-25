@@ -6,7 +6,8 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 
 function makeDeterministicKey(email: string) {
-  const hash = crypto.createHash("sha256").update("dropfill:" + email.toLowerCase()).digest("hex").slice(0, 20).toUpperCase();
+  const secret = process.env.SUPABASE_SERVICE_ROLE_KEY || crypto.randomBytes(16).toString("hex");
+  const hash = crypto.createHmac("sha256", secret).update(email.toLowerCase()).digest("hex").slice(0, 20).toUpperCase();
   return "DF-FREE-" + hash;
 }
 

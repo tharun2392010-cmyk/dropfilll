@@ -747,6 +747,7 @@ export default defineContentScript({
     }, true);
 
     window.addEventListener("message", (e: MessageEvent) => {
+      if (e.source !== window) return;
       if (e?.data?.type === "XFILL_COPIED") {
         const txt = String(e.data.text || "").trim();
         if (txt.length >= 4) chrome.storage?.local?.set({ lastCopiedText: txt });

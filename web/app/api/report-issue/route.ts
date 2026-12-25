@@ -5,7 +5,13 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const FOUNDER_EMAIL = (process.env.NEXT_PUBLIC_FOUNDER_EMAIL || 'tharun2392010@gmail.com').toLowerCase();
 
+const reportRate = new Map<string, { count: number; resetAt: number }>();
 export async function POST(req: Request) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const now = Date.now();
+  const entry = reportRate.get(ip);
+  if (!entry || now > entry.resetAt) { reportRate.set(ip, { count: 1, resetAt: now + 60_000 }); }
+  else if (++entry.count > 10) { return NextResponse.json({ success: false, error: "Too many reports. Try later." }, { status: 429 }); }
   try {
     const body = await req.json().catch(() => ({}));
     const type = String(body.type || 'general').slice(0, 40);
