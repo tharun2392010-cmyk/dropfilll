@@ -268,6 +268,8 @@ export default defineContentScript({
       if (keyName === "address2" && /\b(line 1|address 1|address1)\b/.test(label)) return 0;
       if (keyName === "phone" && /\b(alt|alternate|secondary|phone 2|mobile 2|pin|zip)\b/.test(label)) return 0;
       if (keyName === "price" && /\b(qty|quantity|weight|length|breadth|height|pin|zip|phone|mobile)\b/.test(label)) return 0;
+      if (keyName === "state" && /\b(pin|pincode|zip|zipcode|postal|postcode)\b/.test(label)) return 0;
+      if (keyName === "pincode" && /\b(state|province|city|country)\b/.test(label)) return 0;
 
       let best = 0;
       const tokens = label.split(" ").filter(t => t.length >= 2);

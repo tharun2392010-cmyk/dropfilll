@@ -531,6 +531,10 @@ function parseSingleOrder(block: string): OrderRow | null {
     // Skip chatter / delivery instructions
     if (CHATTER_REGEX.test(part) && !/(?:paid|prepaid|cod|rs\.?|₹|\$|€|£)\s*\d+/i.test(part)) continue;
 
+    if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(part)) {
+      if (!row.email) row.email = part.toLowerCase();
+      continue;
+    }
     const partNoPhoneLabel=part.replace(/^(?:mob|mobile|ph|phone|phn|tel|whatsapp|contact)\s*[:\-]\s*/i,"").trim();if (isPhoneChunk(partNoPhoneLabel)) {
       if (!row.phone) {
         const ph = extractPhonesFromChunk(partNoPhoneLabel);
