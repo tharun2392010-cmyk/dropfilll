@@ -279,7 +279,7 @@ export default defineContentScript({
         delete el.dataset.dfFilled;
         fallbackCount++;
       });
-      if (lastUndoSnapshot.length === 0) return fallbackCount;
+      if (fallbackCount > 0) return fallbackCount;
 
       if (!undoSnapshot.length) return 0;
       const count = undoSnapshot.length;
