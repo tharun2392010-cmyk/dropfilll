@@ -91,7 +91,7 @@ export default function PlaygroundPage() {
   return (
     <div className="xfill-studio bg-studio-grid min-h-screen transition-colors duration-200">
       {/* Top Studio Header */}
-      <header className="sticky top-0 z-40 px-6 sm:px-10 backdrop-blur-xl bg-[#07080b]/80 dark:bg-[#07080b]/80 border-b" style={{ borderColor: "var(--sb-border)" }}>
+      <header className="sticky top-0 z-40 px-6 sm:px-10 sb-card border-b">
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
           <Link
             href="/"
