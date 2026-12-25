@@ -10,6 +10,56 @@ export default defineBackground(() => {
   });
 
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.action === 'RUN_SHORTCUT_PARSE_AND_FILL' && sender.tab?.id) {
+      (async () => {
+        try {
+          const st: any = await chrome.storage.local.get(['orders', 'headers', 'currentIndex', 'mapping', 'lastShortcutClip']);
+          let orders: any[] = st.orders || [];
+          let headers: string[] = st.headers || [];
+          let currentIndex: number = st.currentIndex || 0;
+          let mapping: any = st.mapping || {};
+
+          // Read clipboard via tab execution or extension clipboard
+          let clipText = '';
+          try {
+            const clipRes = await chrome.scripting.executeScript({
+              target: { tabId: sender.tab!.id! },
+              func: async () => { try { return await navigator.clipboard.readText(); } catch { return ''; } },
+            });
+            clipText = String(clipRes?.[0]?.result || '').trim();
+          } catch {}
+
+          if (clipText && (clipText !== st.lastShortcutClip || !orders.length)) {
+            const parsed = await parseAnyClipboardData(clipText);
+            if (parsed.rows.length > 0) {
+              orders = parsed.rows;
+              headers = parsed.headers;
+              currentIndex = 0;
+              mapping = autoDetectMapping(parsed.headers);
+              await chrome.storage.local.set({ orders, headers, currentIndex: 0, mapping, lastShortcutClip: clipText });
+            }
+          }
+
+          const row = orders[currentIndex];
+          if (!row) {
+            sendResponse({ ok: false, message: 'XFILL // COPY AN ORDER FIRST' });
+            return;
+          }
+
+          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+          if (res?.filledCount > 0 && orders.length > 1) {
+            const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
+            await chrome.storage.local.set({ currentIndex: nextIdx });
+            sendResponse({ ok: true, message: `XFILL // FILLED ${res.filledCount} -> NEXT: ${nextIdx + 1}/${orders.length}` });
+          } else {
+            sendResponse({ ok: (res?.filledCount || 0) > 0, message: '' });
+          }
+        } catch {
+          sendResponse({ ok: false, message: 'XFILL // COPY AN ORDER FIRST' });
+        }
+      })();
+      return true;
+    }
     if ((msg.action === 'FLOAT_PARSE_ONLY' || msg.action === 'FLOAT_FILL_ONLY' || msg.action === 'FLOAT_PARSE_AND_FILL') && sender.tab?.id) {
       (async () => {
         try {

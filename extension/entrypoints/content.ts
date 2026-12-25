@@ -723,46 +723,20 @@ export default defineContentScript({
     }
 
     
-    // XFILL_INPAGE_SHORTCUT: Works immediately on any webpage (Alt+Shift+F or Alt+X) without needing chrome://extensions/shortcuts setup
-    window.addEventListener("keydown", async (e) => {
-      const isAltShiftF = e.altKey && e.shiftKey && e.key.toLowerCase() === "f";
-      const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "x";
+    
+    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> delegates clipboardRead + parse + fill to background worker
+    window.addEventListener("keydown", (e) => {
+      const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
+      const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
       if (!isAltShiftF && !isAltX) return;
       e.preventDefault();
-      try {
-        let clip = "";
-        try { clip = (await navigator.clipboard.readText()).trim(); } catch {}
-        const st: any = await new Promise((res) =>
-          chrome.storage?.local?.get(["orders", "headers", "currentIndex", "mapping", "lastShortcutClip"], res)
-        );
-        let orders: any[] = st?.orders || [];
-        let currentIndex: number = st?.currentIndex || 0;
-        let mapping: any = st?.mapping || {};
-
-        if (clip && (clip !== st?.lastShortcutClip || !orders.length)) {
-          const parsed = await parseAnyClipboardData(clip);
-          if (parsed.rows.length > 0) {
-            orders = parsed.rows;
-            currentIndex = 0;
-            mapping = autoDetectMapping(parsed.headers);
-            chrome.storage?.local?.set({ orders, headers: parsed.headers, currentIndex: 0, mapping, lastShortcutClip: clip });
-          }
-        }
-        const row = orders[currentIndex];
-        if (!row) {
-          showToast("XFILL // COPY ORDER TEXT FIRST");
-          return;
-        }
-        const count = fillOrder(row, mapping);
-        if (count > 0 && orders.length > 1) {
-          const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
-          chrome.storage?.local?.set({ currentIndex: nextIdx });
-          showToast(`XFILL // FILLED ${count} FIELDS -> NEXT: ${nextIdx + 1}/${orders.length}`);
-        }
-      } catch {}
+      e.stopPropagation();
+      chrome.runtime.sendMessage({ action: "RUN_SHORTCUT_PARSE_AND_FILL" }, (resp) => {
+        if (resp?.message) showToast(resp.message);
+      });
     }, true);
 
-    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (window !== window.top && document.querySelectorAll("input, textarea, select").length === 0) return false;
       if (msg.action === "TOGGLE_FLOAT") {
         openFloatingXFill();
