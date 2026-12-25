@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Check, Copy, RotateCcw, MousePointer2, Lock, Plus, FileSpreadsheet, ShoppingBag, MessageCircle, Zap } from 'lucide-react';
+import { Check, Copy, RotateCcw, Play, MousePointer2, Lock, Plus, FileSpreadsheet, ShoppingBag, MessageCircle, Zap } from 'lucide-react';
 
 const SCENARIOS = [
   {
@@ -103,8 +103,10 @@ const SCENARIOS = [
 // 4 (11.8s): Extension "UNDO" button clicked -> restores form cleanly
 export default function AnimatedWorkflowDemo() {
   const [scenarioIdx, setScenarioIdx] = useState(0);
+  const [playRun, setPlayRun] = useState(0);
   const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [progress, setProgress] = useState(0);
+  const [finished, setFinished] = useState(false);
 
   const active = SCENARIOS[scenarioIdx];
 
@@ -115,27 +117,30 @@ export default function AnimatedWorkflowDemo() {
 
     setStep(0);
     setProgress(0);
+    setFinished(false);
 
-    timers.push(setTimeout(() => setStep(1), 1800));
-    timers.push(setTimeout(() => setStep(2), 4000));
-    timers.push(setTimeout(() => setStep(3), 5000));
-    timers.push(setTimeout(() => setStep(4), 11800));
+    timers.push(setTimeout(() => setStep(1), 1800));   // 1.8s: Copy source order
+    timers.push(setTimeout(() => setStep(2), 4200));   // 4.2s: Click XFill Auto-Fill
+    timers.push(setTimeout(() => setStep(3), 5200));   // 5.2s: All 8 fields filled in 14ms
+    timers.push(setTimeout(() => setStep(4), 12200));  // 12.2s: Click Undo to restore
     timers.push(
       setTimeout(() => {
-        setScenarioIdx((prev) => (prev + 1) % SCENARIOS.length);
+        setFinished(true);
+        setProgress(100);
       }, CYCLE_MS)
     );
 
     const ticker = setInterval(() => {
       const pct = Math.min(100, ((Date.now() - start) / CYCLE_MS) * 100);
       setProgress(pct);
+      if (pct >= 100) clearInterval(ticker);
     }, 60);
 
     return () => {
       timers.forEach(clearTimeout);
       clearInterval(ticker);
     };
-  }, [scenarioIdx]);
+  }, [scenarioIdx, playRun]);
 
   const isFilled = step === 3;
   const isUndone = step === 4;
@@ -151,7 +156,7 @@ export default function AnimatedWorkflowDemo() {
               <button
                 key={sc.id}
                 type="button"
-                onClick={() => setScenarioIdx(i)}
+                onClick={() => { setScenarioIdx(i); setPlayRun((r) => r + 1); }}
                 className={`px-4 py-1.5 rounded-full text-xs font-semibold transition border ${
                   selected
                     ? 'bg-white text-[#09090b] border-white shadow-sm'
@@ -166,10 +171,11 @@ export default function AnimatedWorkflowDemo() {
 
         <button
           type="button"
-          onClick={() => setStep(0)}
-          className="inline-flex items-center gap-1.5 text-xs text-[#94a3b8] hover:text-white transition"
+          onClick={() => setPlayRun((r) => r + 1)}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0f1219] border border-white/15 text-xs font-semibold text-white hover:border-white/40 transition"
         >
-          <RotateCcw className="w-3.5 h-3.5" /> Replay (15s Loop)
+          {finished ? <Play className="w-3.5 h-3.5" /> : <RotateCcw className="w-3.5 h-3.5" />}
+          <span>{finished ? 'Play Again (15s)' : 'Restart'}</span>
         </button>
       </div>
 
@@ -179,6 +185,30 @@ export default function AnimatedWorkflowDemo() {
         <div className="absolute top-0 inset-x-0 h-[3px] bg-white/10 z-30">
           <div className="h-full bg-white transition-all duration-75 ease-linear" style={{ width: `${progress}%` }} />
         </div>
+
+        {finished && (
+          <div className="absolute inset-0 z-30 bg-[#07080b]/75 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
+            <div className="rounded-2xl bg-[#0f1219] border border-white/20 p-6 max-w-sm shadow-2xl">
+              <div className="text-xs font-mono-tech uppercase tracking-widest text-emerald-400 mb-1.5">
+                Demo Complete · 15s
+              </div>
+              <h3 className="font-display text-lg font-bold text-white">
+                Copy → Auto-Fill → Done in 15ms.
+              </h3>
+              <p className="text-xs text-[#cbd5e1] mt-1.5 mb-5">
+                Watch the workflow again or switch portals above to see Shopify &amp; Google Sheets.
+              </p>
+              <button
+                type="button"
+                onClick={() => setPlayRun((r) => r + 1)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-[#09090b] font-display font-bold text-xs uppercase tracking-wider shadow-lg transition"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Play Again</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Side-by-Side Chrome Windows */}
         <div className="grid lg:grid-cols-12 gap-4 items-stretch">
