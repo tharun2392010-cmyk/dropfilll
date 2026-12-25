@@ -30,6 +30,19 @@ export default defineContentScript({
     };
 
     const STATE_CODES: Record<string, string[]> = {
+      'alabama': ['al'], 'alaska': ['ak'], 'arizona': ['az'], 'arkansas': ['ar'], 'california': ['ca', 'calif'],
+      'colorado': ['co'], 'connecticut': ['ct'], 'delaware': ['de'], 'district of columbia': ['dc', 'washington dc'],
+      'florida': ['fl', 'fla'], 'georgia': ['ga'], 'hawaii': ['hi'], 'idaho': ['id'], 'illinois': ['il'],
+      'indiana': ['in'], 'iowa': ['ia'], 'kansas': ['ks'], 'kentucky': ['ky'], 'louisiana': ['la'],
+      'maine': ['me'], 'maryland': ['md'], 'massachusetts': ['ma', 'mass'], 'michigan': ['mi', 'mich'],
+      'minnesota': ['mn', 'minn'], 'mississippi': ['ms'], 'missouri': ['mo'], 'montana': ['mt'],
+      'nebraska': ['ne', 'neb'], 'nevada': ['nv'], 'new hampshire': ['nh'], 'new jersey': ['nj'],
+      'new mexico': ['nm'], 'new york': ['ny'], 'north carolina': ['nc'], 'north dakota': ['nd'],
+      'ohio': ['oh'], 'oklahoma': ['ok'], 'oregon': ['or'], 'pennsylvania': ['pa', 'penn'],
+      'rhode island': ['ri'], 'south carolina': ['sc'], 'south dakota': ['sd'], 'tennessee': ['tn'],
+      'texas': ['tx', 'tex'], 'utah': ['ut'], 'vermont': ['vt'], 'virginia': ['va'],
+      'washington': ['wa', 'wash'], 'west virginia': ['wv'], 'wisconsin': ['wi', 'wis'], 'wyoming': ['wy'],
+      'ontario': ['on'], 'quebec': ['qc'], 'british columbia': ['bc'], 'alberta': ['ab'],
       'tamil nadu': ['tn', 'tamilnadu', '33'], 'karnataka': ['ka', '29'], 'maharashtra': ['mh', '27'],
       'delhi': ['dl', 'new delhi', '07'], 'kerala': ['kl', '32'], 'telangana': ['ts', 'tg', '36'],
       'andhra pradesh': ['ap', '37'], 'gujarat': ['gj', '24'], 'rajasthan': ['rj', '08'],
@@ -205,7 +218,7 @@ export default defineContentScript({
       const inputMode = (el.getAttribute('inputmode') || '').toLowerCase();
       if (type === 'email') return 'email';
       if (type === 'tel') return 'phone';
-      if (maxLen === 6 && (inputMode === 'numeric' || type === 'number' || !label)) return 'pincode';
+      if ((maxLen === 5 || maxLen === 6 || maxLen === 10) && (inputMode === 'numeric' || type === 'number' || /zip|postal|pin/.test(label))) return 'pincode';
       if (maxLen === 10 && (inputMode === 'tel' || inputMode === 'numeric')) return 'phone';
       if (el instanceof HTMLTextAreaElement && !label) return 'address';
       return '';
@@ -286,7 +299,8 @@ export default defineContentScript({
     function applyDomValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string) {
       if (el instanceof HTMLSelectElement) {
         const target = val.toLowerCase().trim();
-        const aliases = [target, ...(STATE_CODES[target] || [])];
+        const reverseMatches = Object.entries(STATE_CODES).filter(([, codes]) => codes.includes(target)).map(([full]) => full);
+        const aliases = Array.from(new Set([target, ...(STATE_CODES[target] || []), ...reverseMatches]));
         const opt = Array.from(el.options).find(o => aliases.some(a => o.value.toLowerCase() === a || o.text.toLowerCase() === a || (a.length >= 3 && o.text.toLowerCase().includes(a))));
         el.value = opt ? opt.value : val;
       } else {

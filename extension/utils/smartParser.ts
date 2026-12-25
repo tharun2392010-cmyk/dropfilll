@@ -27,6 +27,35 @@ const GLOBAL_HUBS: Record<string, string> = {
 };
 
 
+
+const US_ZIP3_STATE: Array<[number, number, string]> = [
+  [5, 5, "New York"], [6, 9, "Puerto Rico"], [10, 27, "Massachusetts"], [28, 29, "Rhode Island"],
+  [30, 38, "New Hampshire"], [39, 49, "Maine"], [50, 59, "Vermont"], [60, 69, "Connecticut"],
+  [70, 89, "New Jersey"], [100, 149, "New York"], [150, 196, "Pennsylvania"], [197, 199, "Delaware"],
+  [200, 200, "District of Columbia"], [201, 201, "Virginia"], [202, 205, "District of Columbia"],
+  [206, 219, "Maryland"], [220, 246, "Virginia"], [247, 268, "West Virginia"], [270, 289, "North Carolina"],
+  [290, 299, "South Carolina"], [300, 319, "Georgia"], [320, 349, "Florida"], [350, 369, "Alabama"],
+  [370, 385, "Tennessee"], [386, 397, "Mississippi"], [398, 399, "Georgia"], [400, 427, "Kentucky"],
+  [430, 459, "Ohio"], [460, 479, "Indiana"], [480, 499, "Michigan"], [500, 528, "Iowa"],
+  [530, 549, "Wisconsin"], [550, 567, "Minnesota"], [570, 577, "South Dakota"], [580, 588, "North Dakota"],
+  [590, 599, "Montana"], [600, 629, "Illinois"], [630, 658, "Missouri"], [660, 679, "Kansas"],
+  [680, 693, "Nebraska"], [700, 714, "Louisiana"], [716, 729, "Arkansas"], [730, 749, "Oklahoma"],
+  [750, 799, "Texas"], [800, 816, "Colorado"], [820, 831, "Wyoming"], [832, 838, "Idaho"],
+  [840, 847, "Utah"], [850, 865, "Arizona"], [870, 884, "New Mexico"], [885, 885, "Texas"],
+  [889, 898, "Nevada"], [900, 961, "California"], [967, 968, "Hawaii"], [970, 979, "Oregon"],
+  [980, 994, "Washington"], [995, 999, "Alaska"]
+];
+
+function inferUSStateFromZip(zip: string): string {
+  const m = zip.trim().match(/^(\d{5})(?:-\d{4})?$/);
+  if (!m) return "";
+  const prefix = parseInt(m[1].slice(0, 3), 10);
+  for (const [min, max, st] of US_ZIP3_STATE) {
+    if (prefix >= min && prefix <= max) return st;
+  }
+  return "";
+}
+
 const IN_PIN_PREFIX: Record<string, string> = {
   "11": "Delhi", "12": "Haryana", "13": "Haryana", "14": "Punjab", "15": "Punjab", "16": "Chandigarh",
   "17": "Himachal Pradesh", "18": "Jammu and Kashmir", "19": "Jammu and Kashmir",
@@ -117,10 +146,23 @@ function enrichRowIntelligence(row: OrderRow, rawSource: string): OrderRow {
       row.address = row.address.replace(lm[0], "").replace(/,\s*,/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").trim();
     }
   }
-  // 4. Offline Indian 6-digit PIN -> State inference
-  if (row.pincode && !row.state && /^[1-9]\d{5}$/.test(row.pincode)) {
-    const inferred = IN_PIN_PREFIX[row.pincode.slice(0, 2)];
-    if (inferred) row.state = inferred;
+  // 4. Offline Global Postal -> State inference (US 5-digit/ZIP+4 & Indian 6-digit PIN)
+  if (row.pincode && !row.state) {
+    if (/^\d{5}(?:-\d{4})?$/.test(row.pincode)) {
+      const usState = inferUSStateFromZip(row.pincode);
+      if (usState) row.state = usState;
+    } else if (/^[1-9]\d{5}$/.test(row.pincode)) {
+      const inferred = IN_PIN_PREFIX[row.pincode.slice(0, 2)];
+      if (inferred) row.state = inferred;
+    }
+  }
+  // 4b. Split US Apt / Suite / Unit / Floor cleanly into address2
+  if (row.address && !row.address2) {
+    const aptMatch = row.address.match(/(?:,\s*|\s+)((?:apt|apartment|suite|ste|unit|fl|floor|bldg|building|rm|room)\.?\s*#?[a-z0-9-]+)\s*$/i);
+    if (aptMatch && aptMatch[1]) {
+      row.address2 = aptMatch[1].trim();
+      row.address = row.address.slice(0, aptMatch.index).replace(/[,\s]+$/, "").trim();
+    }
   }
   // 5. Clean trailing city/state duplicates from address
   if (row.address && row.city) {
@@ -241,6 +283,9 @@ function canonicalizeInput(raw: string): string {
 
 function normalizePhone(raw: string): string {
   const digits = raw.replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('1') && /^[2-9]\d{2}[2-9]\d{6}$/.test(digits.slice(1))) {
+    return digits.slice(1);
+  }
   if (digits.length === 10 && !raw.trim().startsWith('+') && !digits.startsWith('65')) return digits;
   if (digits.length === 11 && digits.startsWith('0') && /^[6-9]\d{9}$/.test(digits.slice(1))) {
     return digits.slice(1);
