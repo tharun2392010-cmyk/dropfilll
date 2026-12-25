@@ -89,7 +89,7 @@ export default function PlaygroundPage() {
   };
 
   return (
-    <div className="xfill-studio min-h-screen transition-colors duration-200">
+    <div className="xfill-studio bg-studio-grid min-h-screen transition-colors duration-200">
       {/* Top Studio Header */}
       <header className="sticky top-0 z-40 px-6 sm:px-10 backdrop-blur-xl bg-[#07080b]/80 dark:bg-[#07080b]/80 border-b" style={{ borderColor: "var(--sb-border)" }}>
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
@@ -144,7 +144,7 @@ export default function PlaygroundPage() {
                   type="button"
                   onClick={() => copyToClipboard(s.text, idx)}
                   style={{ borderColor: isCopied ? 'var(--sb-border-strong)' : 'var(--sb-border)' }}
-                  className="w-full text-left rounded-2xl p-5 sb-card border-2 transition-all duration-150 shadow-sm"
+                  className="w-full text-left rounded-2xl p-5 sb-card border transition-all duration-150"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
@@ -181,7 +181,7 @@ export default function PlaygroundPage() {
             })}
 
             {/* Custom Paste Card */}
-            <div className="rounded-2xl p-5 sb-card border-2 shadow-sm">
+            <div className="rounded-2xl p-5 sb-card border">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-extrabold uppercase tracking-wider">
                   Or Paste Your Own Order
@@ -229,7 +229,7 @@ export default function PlaygroundPage() {
               key={formKey}
               ref={formRef}
               style={{ borderColor: filledCount > 0 ? 'var(--sb-border-strong)' : 'var(--sb-border)' }}
-              className="rounded-2xl p-6 sm:p-8 sb-card border-2 transition-all duration-200 shadow-lg"
+              className="rounded-2xl p-6 sm:p-8 sb-card border transition-all duration-200"
             >
               <div className="flex items-center justify-between pb-4 mb-6 border-b" style={{ borderColor: 'var(--sb-border)' }}>
                 <div>
@@ -369,7 +369,7 @@ export default function PlaygroundPage() {
             </div>
 
             {/* Clean Upgrade Card */}
-            <div className="rounded-2xl p-5 sb-card border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+            <div className="rounded-2xl p-5 sb-card border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <div className="text-sm font-extrabold">Ready to use XFill on your real shipping portals?</div>
                 <div className="text-xs sb-muted mt-0.5">

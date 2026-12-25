@@ -80,18 +80,18 @@ export default function DemoStressSandbox() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">First Name *</label>
-                <input name="first_name" placeholder="Consignee First Name" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required />
+                <input name="first_name" placeholder="Consignee First Name" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Last Name *</label>
-                <input name="last_name" placeholder="Surname" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required />
+                <input name="last_name" placeholder="Surname" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Mobile No (Strict 10-Digit) *</label>
-                <input name="mobile_no" maxLength={10} placeholder="10-digit number" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required />
+                <input name="mobile_no" maxLength={10} placeholder="10-digit number" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">6-Digit PIN Code *</label>
@@ -102,7 +102,7 @@ export default function DemoStressSandbox() {
                   onChange={(e) => {
                     if (e.target.value.length === 6) setPinNote('PIN detected — verifying 2-stage cascade...');
                   }}
-                  className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm"
+                  className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm"
                   required
                 />
                 {pinNote && <span className="text-[10px] text-blue-600 font-semibold">{pinNote}</span>}
@@ -111,28 +111,28 @@ export default function DemoStressSandbox() {
 
             <div>
               <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Address Line 1 (House / Flat / Street) *</label>
-              <input name="address_line_1" placeholder="Door No, Street" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required />
+              <input name="address_line_1" placeholder="Door No, Street" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Address Line 2 (Locality / Area)</label>
-                <input name="address_line_2" placeholder="Locality / Area" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" />
+                <input name="address_line_2" placeholder="Locality / Area" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Landmark</label>
-                <input name="landmark" placeholder="Near / Opp" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" />
+                <input name="landmark" placeholder="Near / Opp" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">City / District *</label>
-                <input name="city" placeholder="Auto-resolved from PIN" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required />
+                <input name="city" placeholder="Auto-resolved from PIN" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required />
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">State / UT *</label>
-                <select name="state" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" required>
+                <select name="state" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" required>
                   <option value="">Select State</option>
                   <option value="Tamil Nadu">Tamil Nadu</option>
                   <option value="Karnataka">Karnataka</option>
@@ -147,7 +147,7 @@ export default function DemoStressSandbox() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center pt-1">
               <div>
                 <label className="block text-xs font-bold text-[#CCCCCC] mb-1">Collectable / Order Value (₹)</label>
-                <input name="cod_amount" placeholder="Amount" className="w-full border border-white/20 bg-black text-white  px-3 py-2 text-sm" />
+                <input name="cod_amount" placeholder="Amount" className="w-full border border-white/15 bg-black text-white  px-3 py-2 text-sm" />
               </div>
               <div>
                 <span className="block text-xs font-bold text-[#CCCCCC] mb-1">Payment Mode</span>

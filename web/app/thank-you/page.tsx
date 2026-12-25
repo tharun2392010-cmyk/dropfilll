@@ -40,7 +40,7 @@ export default function ThankYouDiagnosticPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0b0d10] text-white flex flex-col justify-between p-6">
+    <div className="min-h-screen bg-[#07080b] text-white flex flex-col justify-between p-6">
       <header className="max-w-3xl mx-auto w-full flex items-center justify-between pt-2">
         <Link href="/" className="inline-flex items-center gap-2 font-mono-tech text-xs uppercase tracking-[0.2em] text-[#cbd5e1] hover:text-white transition">
           <ArrowLeft className="w-3.5 h-3.5" /> XFILL HOME
@@ -52,7 +52,7 @@ export default function ThankYouDiagnosticPage() {
       </header>
 
       <main className="max-w-3xl mx-auto w-full my-12">
-        <div className="inline-flex items-center gap-2 border border-white/20 bg-[#12151b] px-3 py-1 mb-6 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#cbd5e1]">
+        <div className="inline-flex items-center gap-2 border border-white/15 bg-[#0f1219] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] px-3 py-1 mb-6 font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#cbd5e1]">
           <Terminal className="w-3 h-3 text-white" />
           <span>DIRECT FEEDBACK</span>
         </div>
@@ -66,7 +66,7 @@ export default function ThankYouDiagnosticPage() {
           Tell us honestly what problem you faced—whether it was setup, pricing, support, or how it worked. Every message goes straight to the founder.
         </p>
 
-        <div className="mt-10 border border-white/20 bg-[#12151b] p-6 sm:p-8">
+        <div className="mt-10 border border-white/15 bg-[#0f1219] rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] p-6 sm:p-8">
           {submitted ? (
             <div className="py-8 space-y-5">
               <div className="inline-flex items-center gap-2 bg-white text-[#0f172a] px-3 py-1 font-mono-tech text-xs font-bold uppercase tracking-widest">
@@ -104,7 +104,7 @@ export default function ThankYouDiagnosticPage() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Write anything in your own words — e.g. payment didn't work, couldn't understand how to start, didn't fill my page, pricing issue..."
-                  className="w-full p-4 bg-[#0b0d10] border border-white/25 text-white text-sm focus:border-white outline-none resize-none leading-relaxed"
+                  className="w-full p-4 bg-[#07080b] border border-white/25 text-white text-sm focus:border-white outline-none resize-none leading-relaxed"
                 />
               </div>
 
@@ -123,7 +123,7 @@ export default function ThankYouDiagnosticPage() {
                         className={`px-3.5 py-2 text-xs font-mono-tech border transition ${
                           active
                             ? 'bg-white text-[#0f172a] border-white font-bold'
-                            : 'bg-[#0b0d10] text-[#AAAAAA] border-white/20 hover:border-white/40'
+                            : 'bg-[#07080b] text-[#AAAAAA] border-white/15 hover:border-white/40'
                         }`}
                       >
                         {tag}
@@ -142,7 +142,7 @@ export default function ThankYouDiagnosticPage() {
                   value={contact}
                   onChange={(e) => setContact(e.target.value)}
                   placeholder="you@email.com or WhatsApp number"
-                  className="w-full px-4 py-3 bg-[#0b0d10] border border-white/20 text-white text-xs focus:border-white outline-none"
+                  className="w-full px-4 py-3 bg-[#07080b] border border-white/15 text-white text-xs focus:border-white outline-none"
                 />
               </div>
 
@@ -159,7 +159,7 @@ export default function ThankYouDiagnosticPage() {
         </div>
       </main>
 
-      <footer className="max-w-3xl mx-auto w-full border-t border-white/20 pt-6 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#94a3b8]">
+      <footer className="max-w-3xl mx-auto w-full border-t border-white/15 pt-6 flex items-center justify-between font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#94a3b8]">
         <span>XFILL // DIRECT SUPPORT</span>
         <Link href="/privacy" className="hover:text-white transition">PRIVACY</Link>
       </footer>

@@ -741,7 +741,7 @@ export default defineContentScript({
     document.addEventListener("copy", () => {
       try {
         const sel = String(window.getSelection()?.toString() || "").trim();
-        if (sel.length >= 4) chrome.storage?.local?.set({ lastCopiedText: sel });
+        if (sel.length >= 4) chrome.storage?.local?.set({ lastCopiedText: sel, lastCopiedAt: Date.now() });
       } catch {}
     }, true);
 
@@ -749,7 +749,7 @@ export default defineContentScript({
       if (e.source !== window) return;
       if (e?.data?.type === "XFILL_COPIED") {
         const txt = String(e.data.text || "").trim();
-        if (txt.length >= 4) chrome.storage?.local?.set({ lastCopiedText: txt });
+        if (txt.length >= 4) chrome.storage?.local?.set({ lastCopiedText: txt, lastCopiedAt: Date.now() });
       }
     });
 

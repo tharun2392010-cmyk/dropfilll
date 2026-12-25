@@ -145,6 +145,49 @@ export default function HomePage() {
         </div>
       </section>
 
+      
+      {/* LAPTOP DEMO VIDEO */}
+      <section className="py-20 px-6 sm:px-10 border-b border-white/10">
+        <div className="max-w-5xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#94a3b8]">Real Laptop Workflow</p>
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-2">
+                See it fill a real portal in 15ms.
+              </h2>
+            </div>
+            <Link href="/playground" className="text-xs font-semibold text-white hover:opacity-80 inline-flex items-center gap-1.5 transition">
+              <span>Try it yourself in Sandbox</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="rounded-2xl overflow-hidden bg-[#0f1219] border border-white/15 shadow-[0_24px_70px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <div className="px-4 py-3 bg-[#131722] border-b border-white/10 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+                <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
+              </div>
+              <span className="font-mono-tech text-[11px] text-[#94a3b8]">xfill-live-dispatch.mp4</span>
+              <span className="font-mono-tech text-[10px] text-emerald-400">60 FPS</span>
+            </div>
+            <div className="relative aspect-video bg-[#07080b]">
+              <video
+                src="/demo.mp4"
+                autoPlay
+                loop
+                muted
+                playsInline
+                controls
+                poster="/boxlogo.svg"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* FEATURES */}
       <section id="features" className="py-24 px-6 sm:px-10 border-b border-white/10">
         <div className="max-w-6xl mx-auto">
