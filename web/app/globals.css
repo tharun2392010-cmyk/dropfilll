@@ -142,15 +142,15 @@ html:not(.dark) .bg-\[\#12151b\] {
 
 /* Dedicated High-Contrast Studio Theme (Immune to Tailwind darkMode conflicts) */
 html.dark .xfill-studio {
-  --sb-bg: #f4f5f7;
-  --sb-surface: #ffffff;
-  --sb-surface-alt: #f8fafc;
-  --sb-border: #d8dee6;
-  --sb-border-strong: #09090b;
-  --sb-text: #09090b;
-  --sb-muted: #475569;
-  --sb-accent-bg: #09090b;
-  --sb-accent-fg: #ffffff;
+  --sb-bg: #0b0d10;
+  --sb-surface: #141821;
+  --sb-surface-alt: #1b202c;
+  --sb-border: rgba(255, 255, 255, 0.22);
+  --sb-border-strong: #ffffff;
+  --sb-text: #ffffff;
+  --sb-muted: #e2e8f0;
+  --sb-accent-bg: #ffffff;
+  --sb-accent-fg: #09090b;
 }
 html:not(.dark) .xfill-studio {
   --sb-bg: #f8fafc;
@@ -159,7 +159,7 @@ html:not(.dark) .xfill-studio {
   --sb-border: #cbd5e1;
   --sb-border-strong: #09090b;
   --sb-text: #09090b;
-  --sb-muted: #475569;
+  --sb-muted: #334155;
   --sb-accent-bg: #09090b;
   --sb-accent-fg: #ffffff;
 }
@@ -179,12 +179,11 @@ html:not(.dark) .xfill-studio {
 }
 .xfill-studio input, .xfill-studio select, .xfill-studio textarea {
   background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
   color: #09090b !important;
 }
-.xfill-studio input:focus, .xfill-studio select:focus, .xfill-studio textarea:focus {
-  border-color: #09090b !important;
-  box-shadow: 0 0 0 3px rgba(9, 9, 11, 0.08) !important;
+.xfill-studio input::placeholder, .xfill-studio textarea::placeholder {
+  color: #64748b !important;
 }
 .xfill-studio .sb-muted {
   color: var(--sb-muted) !important;
