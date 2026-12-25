@@ -496,7 +496,9 @@ export async function parseAnyClipboardData(rawText: string): Promise<{ headers:
         : [text];
 
   const rows: OrderRow[] = [];
-  for (const b of blocks) {
+  for (let bi = 0; bi < blocks.length; bi++) {
+    const b = blocks[bi];
+    if (bi === 0 && blocks.length > 1 && b.includes("\t") && /^(?:order|name|customer|consignee|phone|mobile|address|city|state|pin)/i.test(b.trim())) continue;
     const parsed = parseSingleOrder(b);
     if (parsed) {
       if (parsed.pincode && (!parsed.city || !parsed.state) && !(globalThis as any).__XFILL_OFFLINE_FUZZ__) {

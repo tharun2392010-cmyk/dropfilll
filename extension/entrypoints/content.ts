@@ -135,7 +135,7 @@ export default defineContentScript({
         return;
       }
 
-      if (learnedValues[fieldKey] !== rawVal) {
+      const isOrderSpecific = Object.values(lastActiveOrder).some(v => v && v.toLowerCase() === typed); if (!isOrderSpecific && !/name|phone|mobile|address|addr|order|awb|track|email/i.test(fieldKey) && learnedValues[fieldKey] !== rawVal) {
         if (sig) learnedValues[sig] = rawVal;
         learnedValues[fieldKey] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
@@ -312,7 +312,7 @@ export default defineContentScript({
           el.checked = false;
           el.dispatchEvent(new Event("change", { bubbles: true }));
         } else {
-          applyDomValue(el, el.defaultValue || "");
+          applyDomValue(el, "defaultValue" in el ? (el.defaultValue || "") : "");
         }
         delete el.dataset.dfFilled;
         el.style.outline = '';
@@ -324,10 +324,18 @@ export default defineContentScript({
       return count;
     }
 
-    function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
+    function fillOrder(order: Record<string, any>, defaults?: Record<string, any>, customMap?: Record<string, string>): number {
+      const remappedOrder: Record<string, any> = { ...(order || {}) };
+      if (customMap && typeof customMap === "object") {
+        for (const [rawKey, canonicalKey] of Object.entries(customMap)) {
+          if (canonicalKey && remappedOrder[rawKey] !== undefined && remappedOrder[canonicalKey] === undefined) {
+            remappedOrder[canonicalKey] = remappedOrder[rawKey];
+          }
+        }
+      }
       const myGen = ++fillGen;
       undoSnapshot = [];
-      const merged = { ...(defaults || {}), ...(order || {}) };
+      const merged = { ...(defaults || {}), ...remappedOrder };
       const data: Record<string, string> = {};
       const sanitize = (v: any) => String(v ?? '').replace(/[<>\x00-\x1F\x7F]/g, '').trim().slice(0, 300);
 
@@ -709,7 +717,7 @@ export default defineContentScript({
         return true;
       }
       if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
-        sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });
+        sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults, msg.mapping) });
         return true;
       }
       return true;

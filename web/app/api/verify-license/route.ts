@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ valid: false, error: bindRes?.error || 'License key invalid.' }, { status, headers });
     }
 
-    const isCore = bindRes.plan === 'core' || bindRes.plan === 'pro';
+    const isCore = bindRes.plan === 'core' || bindRes.plan === 'pro' || bindRes.plan === 'team';
     const createdAtMs = bindRes.created_at ? new Date(bindRes.created_at).getTime() : Date.now();
     const trialDaysLeft = isCore ? 0 : Math.max(0, Math.ceil((createdAtMs + TRIAL_DAYS * 86400000 - Date.now()) / 86400000));
     const trialActive = !isCore && trialDaysLeft > 0;

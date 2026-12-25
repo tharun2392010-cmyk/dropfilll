@@ -177,6 +177,9 @@ export default function App() {
         res = exec?.[0]?.result || res;
       }
       if (res?.filledCount > 0) {
+        const nextSync = syncCount + 1;
+        setSyncCount(nextSync);
+        chrome.storage?.local?.set({ syncCount: nextSync });
         setStatus({ message: `Filled ${res.filledCount} fields.`, type: 'success' });
       } else {
         setStatus({ message: 'No matching fields on page.', type: 'error' });
@@ -206,11 +209,11 @@ export default function App() {
               if ((el as HTMLInputElement).checked) { (el as HTMLInputElement).checked = false; count++; }
               return;
             }
-            if (el.dataset.dfFilled === "1" || (el.value && el.defaultValue !== el.value)) {
+            const defVal = "defaultValue" in el ? (el.defaultValue || "") : ""; if (el.dataset.dfFilled === "1" || (el.value && defVal !== el.value)) {
               const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
               const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-              if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, el.defaultValue || '');
-              else el.value = el.defaultValue || '';
+              if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, defVal);
+              else el.value = defVal;
               if ((el as any)._valueTracker) (el as any)._valueTracker.setValue('');
               el.dispatchEvent(new Event('input', { bubbles: true }));
               el.dispatchEvent(new Event('change', { bubbles: true }));
