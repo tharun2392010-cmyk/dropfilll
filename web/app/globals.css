@@ -142,30 +142,30 @@ html:not(.dark) .bg-\[\#12151b\] {
 
 /* Dedicated High-Contrast Studio Theme (Dark & Light Modes) */
 html.dark .xfill-studio {
-  --sb-bg: #0b0d10;
-  --sb-surface: #131720;
-  --sb-surface-alt: #1a202c;
-  --sb-input-bg: #1e2533;
-  --sb-input-border: rgba(255, 255, 255, 0.28);
-  --sb-input-text: #ffffff;
-  --sb-border: rgba(255, 255, 255, 0.18);
+  --sb-bg: #090b10;
+  --sb-surface: #151a24;
+  --sb-surface-alt: #1e2534;
+  --sb-input-bg: #f8fafc;
+  --sb-input-border: #ffffff;
+  --sb-input-text: #09090b;
+  --sb-border: rgba(255, 255, 255, 0.28);
   --sb-border-strong: #ffffff;
   --sb-text: #ffffff;
-  --sb-muted: #cbd5e1;
+  --sb-muted: #f1f5f9;
   --sb-accent-bg: #ffffff;
   --sb-accent-fg: #09090b;
 }
 html:not(.dark) .xfill-studio {
-  --sb-bg: #f8fafc;
+  --sb-bg: #f1f5f9;
   --sb-surface: #ffffff;
-  --sb-surface-alt: #f1f5f9;
+  --sb-surface-alt: #f8fafc;
   --sb-input-bg: #ffffff;
   --sb-input-border: #cbd5e1;
   --sb-input-text: #09090b;
   --sb-border: #cbd5e1;
   --sb-border-strong: #09090b;
   --sb-text: #09090b;
-  --sb-muted: #475569;
+  --sb-muted: #334155;
   --sb-accent-bg: #09090b;
   --sb-accent-fg: #ffffff;
 }
@@ -177,6 +177,7 @@ html:not(.dark) .xfill-studio {
   background-color: var(--sb-surface) !important;
   border-color: var(--sb-border) !important;
   color: var(--sb-text) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 .xfill-studio .sb-well {
   background-color: var(--sb-surface-alt) !important;
@@ -188,8 +189,8 @@ html:not(.dark) .xfill-studio {
   border-color: var(--sb-input-border) !important;
   color: var(--sb-input-text) !important;
 }
-.xfill-studio input:focus, .xfill-studio select:focus, .xfill-studio textarea:focus {
-  border-color: var(--sb-border-strong) !important;
+.xfill-studio input::placeholder, .xfill-studio textarea::placeholder {
+  color: #64748b !important;
 }
 .xfill-studio .sb-muted {
   color: var(--sb-muted) !important;
