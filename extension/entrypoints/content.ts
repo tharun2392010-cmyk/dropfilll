@@ -190,10 +190,10 @@ export default defineContentScript({
       if (pLbl?.textContent) parts.push(pLbl.textContent);
       const prev = el.previousElementSibling;
       if (prev?.textContent && prev.textContent.length < 60) parts.push(prev.textContent);
-      const wrap = el.closest('div, td, li, fieldset, .form-group, .MuiFormControl-root');
-      if (wrap) {
-        const near = wrap.querySelector('label, span, legend, th');
-        if (near && near !== el && (near.textContent || '').length < 60) parts.push(near.textContent || '');
+      const wrap = el.closest('.form-group, .MuiFormControl-root, .ant-form-item, td, li, fieldset') || el.parentElement;
+      if (wrap && wrap.querySelectorAll('input, textarea, select').length <= 2) {
+        const near = wrap.querySelector('label, legend, th, .label, [class*="label"]');
+        if (near && near !== el && (near.textContent || '').length < 50) parts.push(near.textContent || '');
       }
       return norm(parts.join(' '));
     }
@@ -210,15 +210,27 @@ export default defineContentScript({
       return '';
     }
 
-    function scoreMatch(label: string, keywords: string[]): number {
+    function scoreMatch(label: string, keywords: string[], keyName = ""): number {
+      if (!label) return 0;
+      if (keyName === "customerName" && /\b(company|store|shop|brand|product|item|street|area|city|bank|account|user)\b/.test(label)) return 0;
+      if (keyName === "address" && /\b(line 2|address 2|address2|street 2|landmark|email|ip)\b/.test(label)) return 0;
+      if (keyName === "address2" && /\b(line 1|address 1|address1)\b/.test(label)) return 0;
+      if (keyName === "phone" && /\b(alt|alternate|secondary|phone 2|mobile 2|pin|zip)\b/.test(label)) return 0;
+      if (keyName === "price" && /\b(qty|quantity|weight|length|breadth|height|pin|zip|phone|mobile)\b/.test(label)) return 0;
+
       let best = 0;
-      const tokens = label.split(' ').filter(t => t.length >= 2);
+      const tokens = label.split(" ").filter(t => t.length >= 2);
+      const compactLabel = label.replace(/\s+/g, "");
       for (const kw of keywords) {
-        if (label === kw) return 100;
-        if (label.includes(kw)) { best = Math.max(best, 72 + kw.length); continue; }
-        for (const kt of kw.split(' ').filter(t => t.length >= 3)) {
-          const stem = kt.slice(0, 4);
-          if (tokens.some(lt => lt.startsWith(stem) || kt.startsWith(lt.slice(0, 4)))) best = Math.max(best, 48);
+        const compactKw = kw.replace(/\s+/g, "");
+        if (label === kw || compactLabel === compactKw) return 100;
+        const escapedKw = kw.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\$&");
+        const kwRegex = new RegExp("\\b" + escapedKw + "\\b");
+        if (kwRegex.test(label)) { best = Math.max(best, 78 + kw.length); continue; }
+        if (kw.length >= 5 && label.includes(kw)) { best = Math.max(best, 70 + kw.length); continue; }
+        const kwTokens = kw.split(" ").filter(t => t.length >= 3);
+        if (kwTokens.length > 0 && kwTokens.every(kt => tokens.includes(kt))) {
+          best = Math.max(best, 68 + kw.length);
         }
       }
       return best;
@@ -345,7 +357,7 @@ export default defineContentScript({
         if (SYNONYMS[k]) { data[k] = sanitize(v); continue; }
         let bestKey = '', bestScore = 0;
         for (const [ck, kws] of Object.entries(SYNONYMS)) {
-          const s = scoreMatch(norm(k), kws);
+          const s = scoreMatch(norm(k), kws, ck);
           if (s > bestScore) { bestScore = s; bestKey = ck; }
         }
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
@@ -393,14 +405,16 @@ export default defineContentScript({
       const hasCity = labels.some(l => scoreMatch(l, SYNONYMS.city) >= 65);
       const hasPin = labels.some(l => scoreMatch(l, SYNONYMS.pincode) >= 60);
 
-      if (addr1Idx !== -1 && data.address && hasAddr2) {
-        const maxLen = (inputs[addr1Idx] as HTMLInputElement).maxLength;
-        if (maxLen > 10 && maxLen < 120 && data.address.length > maxLen) {
-          const cut = data.address.lastIndexOf(' ', maxLen);
-          const splitAt = cut > 10 ? cut : maxLen;
-          const overflow = data.address.slice(splitAt).trim();
-          data.address = data.address.slice(0, splitAt).trim();
-          data.address2 = [overflow, data.address2].filter(Boolean).join(', ');
+      if (addr1Idx !== -1 && data.address && hasAddr2 && !data.address2) {
+        const rawMax = (inputs[addr1Idx] as HTMLInputElement).maxLength;
+        const limit = rawMax > 10 && rawMax < 120 ? rawMax : 55;
+        if (data.address.length > limit) {
+          const commaCut = data.address.lastIndexOf(",", limit);
+          const spaceCut = data.address.lastIndexOf(" ", limit);
+          const splitAt = commaCut > 12 ? commaCut : spaceCut > 12 ? spaceCut : limit;
+          const overflow = data.address.slice(splitAt).replace(/^[,\s]+/, "").trim();
+          data.address = data.address.slice(0, splitAt).replace(/[,\s]+$/, "").trim();
+          if (overflow) data.address2 = overflow;
         }
       }
 
@@ -455,7 +469,7 @@ export default defineContentScript({
           for (const [ck, kws] of Object.entries(SYNONYMS)) {
             if (!data[ck] || usedKeys.has(ck)) continue;
             if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
-            const s = scoreMatch(labels[i], kws);
+            const s = scoreMatch(labels[i], kws, ck);
             if (s > bestScore) { bestScore = s; bestKey = ck; }
           }
         }

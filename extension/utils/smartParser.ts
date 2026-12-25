@@ -519,13 +519,17 @@ export async function parseAnyClipboardData(rawText: string): Promise<{ headers:
 
   const text = mergeQuotedNewlines(rawStr).trim();
 
-  const blocks = text.includes('\n\n')
-    ? text.split(/\n\s*\n+/)
-    : /^\s*1[\.\)]\s+/m.test(text)
-      ? text.split(/\n(?=\s*\d+[\.\)]\s+)/)
-      : text.includes('\t')
-        ? text.split(/\n+/)
-        : [text];
+  const blocks = /\n\s*(?:[-=*_]{3,})\s*\n/.test(text)
+    ? text.split(/\n\s*(?:[-=*_]{3,})\s*\n+/)
+    : text.includes("\n\n")
+      ? text.split(/\n\s*\n+/)
+      : /^\s*1[\.\)]\s+/m.test(text)
+        ? text.split(/\n(?=\s*\d+[\.\)]\s+)/)
+        : (text.match(/^\s*(?:name|customer|consignee|buyer)\s*[:\-]/gim) || []).length >= 2
+          ? text.split(/\n(?=\s*(?:name|customer|consignee|buyer)\s*[:\-])/i)
+          : text.includes("\t")
+            ? text.split(/\n+/)
+            : [text];
 
   const rows: OrderRow[] = [];
   for (let bi = 0; bi < blocks.length; bi++) {
