@@ -1,4 +1,5 @@
-import { OrderRow } from './parser';
+import { OrderRow, parseClipboardData } from './parser';
+import { autoDetectMapping } from './mapper';
 
 const REGIONS = [
   'andhra pradesh', 'arunachal pradesh', 'assam', 'bihar', 'chhattisgarh', 'goa', 'gujarat',
@@ -484,8 +485,39 @@ function parseSingleOrder(block: string): OrderRow | null {
 }
 
 export async function parseAnyClipboardData(rawText: string): Promise<{ headers: string[]; rows: OrderRow[] }> {
-  const text = mergeQuotedNewlines(String(rawText || '')).trim();
-  if (!text) return { headers: [], rows: [] };
+  const rawStr = String(rawText || "").trim();
+  if (!rawStr) return { headers: [], rows: [] };
+
+  // Detect structured multi-line CSV (header row + data rows with commas)
+  const rawLines = rawStr.split(/\r?\n/).filter(l => l.trim());
+  if (rawLines.length >= 2 && !rawStr.includes("\t") && rawLines[0].includes(",") && /^(?:order|name|customer|consignee|phone|mobile|address|city|state|pin|zip|email|product|item|price|amount)/i.test(rawLines[0].replace(/^"|"$/g, "").trim())) {
+    const csv = parseClipboardData(rawStr);
+    if (csv.rows.length > 0) {
+      const colMap = autoDetectMapping(csv.headers);
+      const mappedRows: OrderRow[] = [];
+      for (const r of csv.rows) {
+        const out: OrderRow = {};
+        for (const [h, val] of Object.entries(r)) {
+          if (!val) continue;
+          const canonical = colMap[h] || h;
+          out[canonical] = canonical === "phone" ? normalizePhone(val) : val;
+        }
+        if (out.pincode && (!out.city || !out.state) && !(globalThis as any).__XFILL_OFFLINE_FUZZ__) {
+          const geo = await resolveGlobalPostal(out.pincode);
+          if (!out.city && geo.city) out.city = geo.city;
+          if (!out.state && geo.state) out.state = geo.state;
+        }
+        if (Object.keys(out).length >= 2) mappedRows.push(out);
+      }
+      if (mappedRows.length > 0) {
+        const hSet = new Set<string>();
+        mappedRows.forEach(r => Object.keys(r).forEach(k => hSet.add(k)));
+        return { headers: Array.from(hSet), rows: mappedRows };
+      }
+    }
+  }
+
+  const text = mergeQuotedNewlines(rawStr).trim();
 
   const blocks = text.includes('\n\n')
     ? text.split(/\n\s*\n+/)

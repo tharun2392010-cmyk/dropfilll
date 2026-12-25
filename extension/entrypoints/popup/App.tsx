@@ -234,7 +234,13 @@ export default function App() {
     if (!clean) return;
     setIsLoading(true);
     try {
-      const res = await fetch(`${SITE}/api/verify-license`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ licenseKey: clean, deviceId: 'PC-EXT' }) });
+      const storedDev: any = await new Promise(r => chrome.storage?.local?.get(["df_device_id"], r));
+      let devId = storedDev?.df_device_id;
+      if (!devId) {
+        devId = "XF-" + Math.random().toString(36).slice(2, 10).toUpperCase() + "-" + Date.now().toString(36).toUpperCase();
+        chrome.storage?.local?.set({ df_device_id: devId });
+      }
+      const res = await fetch(`${SITE}/api/verify-license`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ licenseKey: clean, deviceId: devId }) });
       const data = await res.json();
       if (res.ok && data.valid) {
         setIsPro(!!data.isCore);
