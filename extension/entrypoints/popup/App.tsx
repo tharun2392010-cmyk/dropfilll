@@ -171,7 +171,7 @@ export default function App() {
   const handleUndo = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
-    const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }).catch(() => null);
+    const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }, { frameId: 0 }).catch(() => null);
     setStatus({ message: res?.restoredCount ? `Undid ${res.restoredCount} fields.` : 'Nothing to undo.', type: 'info' });
   };
 

@@ -271,6 +271,16 @@ export default defineContentScript({
     }
 
     function undoLastFill(): number {
+      let fallbackCount = 0;
+      document.querySelectorAll('[data-df-filled="1"]').forEach((node) => {
+        const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+        if (el.type === "radio" || el.type === "checkbox") (el as HTMLInputElement).checked = false;
+        else setNativeValue(el, "");
+        delete el.dataset.dfFilled;
+        fallbackCount++;
+      });
+      if (lastUndoSnapshot.length === 0) return fallbackCount;
+
       if (!undoSnapshot.length) return 0;
       const count = undoSnapshot.length;
       for (const item of undoSnapshot) {
@@ -759,9 +769,11 @@ export default defineContentScript({
         if (sel.length >= 5) chrome.storage?.local?.set({ lastCopiedText: sel });
       } catch {}
     }, true);
-    window.addEventListener("xfill-copied", (e: any) => {
-      const txt = String(e?.detail || "").trim();
-      if (txt.length >= 5) chrome.storage?.local?.set({ lastCopiedText: txt });
+    window.addEventListener("message", (e: MessageEvent) => {
+      if (e?.data?.type === "XFILL_COPIED") {
+        const txt = String(e.data.text || "").trim();
+        if (txt.length >= 5) chrome.storage?.local?.set({ lastCopiedText: txt });
+      }
     });
 
     // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> Instant Parse + Auto-Fill + Auto-Advance

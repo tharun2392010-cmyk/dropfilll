@@ -40,6 +40,9 @@ assert(ct.includes('const directLearned ='), 'Smart Learner prioritizes field na
 assert(ct.includes('KeyX') && ct.includes('KeyF'), 'Alt+X and Alt+Shift+F shortcuts active in content.ts');
 assert(wxt.includes("'sidePanel'") && app.includes('sp.open'), 'Native Chrome Side Panel wired in wxt.config.ts & App.tsx');
 
+assert(ct.includes('XFILL_COPIED') && ct.includes('addEventListener("message"'), 'Cross-world postMessage copy bridge active for Alt+X shortcut');
+assert(ct.includes('data-df-filled="1"') && app.includes("'UNDO_FILL'"), 'UNDO_FILL with data-df-filled fallback active');
+
 if (failed > 0) {
   console.error(`\n${failed} TEST(S) FAILED!`);
   process.exit(1);
