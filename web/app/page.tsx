@@ -19,7 +19,7 @@ export default function HomePage() {
     <HomeRouter landing={
     <div className="min-h-screen bg-[#07080b] text-white">
       {/* MINIMAL GLASS HEADER */}
-      <header className="fixed top-0 inset-x-0 z-50 px-6 sm:px-10 bg-[#07080b]/80 backdrop-blur-xl border-b border-white/10">
+      <header className="fixed top-0 inset-x-0 z-50 px-6 sm:px-10 bg-white/95 dark:bg-[#07080b]/85 backdrop-blur-xl border-b border-slate-200 dark:border-white/10">
         <div className="max-w-6xl mx-auto w-full h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5 font-display font-bold text-base tracking-tight text-white">
             <img src="/boxlogo.svg" alt="XFill" className="w-6 h-6 rounded" />

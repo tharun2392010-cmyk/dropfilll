@@ -85,7 +85,7 @@ export default function PricingSection() {
 
         <div className="grid md:grid-cols-3 gap-5 items-stretch">
           {plans.map((p) => (
-            <div key={p.name} className={`rounded-2xl p-7 flex flex-col justify-between transition ${p.featured ? 'bg-[#141925] border-2 border-white shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)]' : 'bg-[#0f1219] border border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'}`}>
+            <div key={p.name} className={`rounded-2xl p-7 flex flex-col justify-between transition ${p.featured ? 'bg-white dark:bg-[#141925] border-2 border-[#09090b] dark:border-white shadow-xl' : 'bg-white dark:bg-[#0f1219] border border-slate-200 dark:border-white/15'}`}>
               <div>
                 <span className={`inline-block font-mono-tech text-[10px] tracking-widest px-2.5 py-1 mb-4 ${p.featured ? 'bg-white text-[#0f172a] font-bold' : 'border border-white/20 text-[#cbd5e1]'}`}>
                   {p.tag}
