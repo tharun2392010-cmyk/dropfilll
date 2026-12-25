@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Check, Copy, RotateCcw, Play, MousePointer2, Lock, Zap, Search, Phone, Video, MoreVertical, Paperclip, Smile, Mic, Package, Truck, FileSpreadsheet, ShoppingBag, MessageCircle } from 'lucide-react';
+import { Check, Copy, RotateCcw, Play, Lock, Search, Phone, Video, MoreVertical, Paperclip, Smile, Mic, Truck, FileSpreadsheet, ShoppingBag, MessageCircle, Puzzle, Pin } from 'lucide-react';
 
 const SCENARIOS = [
   {
@@ -9,7 +9,7 @@ const SCENARIOS = [
     label: 'WhatsApp Web → ShipStation',
     tab1Title: 'WhatsApp',
     tab1Url: 'whatsapp.com',
-    tab2Title: 'ShipStation — Order #1084',
+    tab2Title: 'Orders — ShipStation',
     tab2Url: 'shipstation.com',
     latency: '14.2 ms',
     customer: 'Sarah Jenkins',
@@ -22,14 +22,14 @@ const SCENARIOS = [
       'Prepaid $89.50',
     ],
     fields: [
-      { label: 'Recipient Name', value: 'Sarah Jenkins' },
-      { label: 'Phone Number', value: '4158901234' },
+      { label: 'Full Name', value: 'Sarah Jenkins' },
+      { label: 'Phone', value: '4158901234' },
       { label: 'Address Line 1', value: '742 Market Street' },
       { label: 'Address Line 2', value: 'Apt 4B' },
       { label: 'City', value: 'San Francisco' },
-      { label: 'State / Region', value: 'CA' },
+      { label: 'State', value: 'CA' },
       { label: 'Postal Code', value: '94107' },
-      { label: 'Payment Status', value: 'Prepaid ($89.50)' },
+      { label: 'Billing Type', value: 'Prepaid ($89.50)' },
     ],
   },
   {
@@ -37,7 +37,7 @@ const SCENARIOS = [
     label: 'Shopify Admin → Pirate Ship',
     tab1Title: 'Orders · #4092 · Shopify',
     tab1Url: 'shopify.com',
-    tab2Title: 'Pirate Ship — Create Single Label',
+    tab2Title: 'Pirate Ship — Create Label',
     tab2Url: 'pirateship.com',
     latency: '12.8 ms',
     customer: 'Marcus Vance',
@@ -53,11 +53,11 @@ const SCENARIOS = [
       { label: 'Name', value: 'Marcus Vance' },
       { label: 'Phone', value: '2125550198' },
       { label: 'Address', value: '350 Fifth Avenue' },
-      { label: 'Apt / Suite / Unit', value: 'Suite 2100' },
+      { label: 'Apt / Suite', value: 'Suite 2100' },
       { label: 'City', value: 'New York' },
       { label: 'State', value: 'NY' },
       { label: 'Zipcode', value: '10118' },
-      { label: 'Service / Billing', value: 'Prepaid ($114.00)' },
+      { label: 'Billing Type', value: 'Prepaid ($114.00)' },
     ],
   },
   {
@@ -90,23 +90,34 @@ const SCENARIOS = [
   },
 ];
 
-// 15-Second Realistic Tab-Switching Timeline:
-// 0 (0.0s - 1.8s): Tab 1 (WhatsApp / Shopify / Sheets) open
-// 1 (1.8s - 4.2s): User selects text & copies (Ctrl+C)
-// 2 (4.2s - 5.4s): Browser switches to Tab 2 (ShipStation / Pirate Ship / MyDHL+) & XFill Extension clicks Auto-Fill
-// 3 (5.4s - 12.2s): All 8 fields populated cleanly (holds 6.8s)
-// 4 (12.2s - 15.0s): XFill Extension clicks Undo -> restores form
+// Realistic Gliding Cursor Coordinates (percentage x, y inside the browser frame)
+// 0 (0.0s): Cursor rests on source order
+// 1 (1.6s): Cursor glides over order text -> highlights & copies (Ctrl+C)
+// 2 (3.6s): Cursor glides up to Tab 2 (ShipStation / Pirate Ship / MyDHL+) & clicks tab
+// 3 (4.8s): Cursor glides to XFill toolbar icon -> opens real Chrome Extension dropdown -> clicks AUTO-FILL
+// 4 (5.8s): All 8 real <input> boxes populate cleanly (holds 6.5s)
+// 5 (12.3s): Cursor glides to UNDO button in extension dropdown -> restores form
 export default function AnimatedWorkflowDemo() {
   const [scenarioIdx, setScenarioIdx] = useState(0);
   const [playRun, setPlayRun] = useState(0);
-  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4>(0);
+  const [step, setStep] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [progress, setProgress] = useState(0);
   const [finished, setFinished] = useState(false);
 
   const active = SCENARIOS[scenarioIdx];
-  const onPortalTab = step >= 2;
-  const isFilled = step === 3;
-  const isUndone = step === 4;
+  const onPortalTab = step >= 3;
+  const popupOpen = step >= 3;
+  const isFilled = step === 4;
+  const isUndone = step === 5;
+
+  const cursorPos = (() => {
+    if (step === 0) return { x: 46, y: 54 };
+    if (step === 1) return { x: 48, y: 48 };
+    if (step === 2) return { x: 26, y: 4.5 };  // Clicking Tab 2
+    if (step === 3) return { x: 84, y: 45 };   // Clicking AUTO-FILL inside Chrome Extension dropdown
+    if (step === 4) return { x: 78, y: 56 };   // Resting neatly below button while user reads form
+    return { x: 92, y: 45 };                   // Clicking UNDO inside Chrome Extension dropdown
+  })();
 
   useEffect(() => {
     const CYCLE_MS = 15000;
@@ -117,10 +128,11 @@ export default function AnimatedWorkflowDemo() {
     setProgress(0);
     setFinished(false);
 
-    timers.push(setTimeout(() => setStep(1), 1800));
-    timers.push(setTimeout(() => setStep(2), 4200));
-    timers.push(setTimeout(() => setStep(3), 5300));
-    timers.push(setTimeout(() => setStep(4), 12200));
+    timers.push(setTimeout(() => setStep(1), 1600));   // Select & Ctrl+C
+    timers.push(setTimeout(() => setStep(2), 3500));   // Glide to Tab 2
+    timers.push(setTimeout(() => setStep(3), 4500));   // Switch tab & click XFill Auto-Fill
+    timers.push(setTimeout(() => setStep(4), 5600));   // Form filled (holds 6.7s)
+    timers.push(setTimeout(() => setStep(5), 12300));  // Click Undo
     timers.push(
       setTimeout(() => {
         setFinished(true);
@@ -142,7 +154,7 @@ export default function AnimatedWorkflowDemo() {
 
   return (
     <div className="space-y-4">
-      {/* Top Scenario Switcher & Replay Control */}
+      {/* Top Scenario Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {SCENARIOS.map((sc, i) => {
@@ -177,50 +189,60 @@ export default function AnimatedWorkflowDemo() {
         </button>
       </div>
 
-      {/* Full-Width Single Realistic Chrome Browser Window */}
-      <div className="relative rounded-2xl overflow-hidden bg-white text-[#0f172a] border border-slate-300 dark:border-white/20 shadow-[0_28px_80px_rgba(0,0,0,0.45)]">
-        {/* 15s Progress Bar */}
+      {/* Photorealistic Chrome Desktop Viewport */}
+      <div className="relative rounded-2xl overflow-hidden bg-white text-[#0f172a] border border-slate-300 dark:border-white/20 shadow-[0_28px_80px_rgba(0,0,0,0.45)] select-none">
+        {/* Smooth Gliding OS Mouse Pointer */}
+        {!finished && (
+          <div
+            style={{
+              left: `${cursorPos.x}%`,
+              top: `${cursorPos.y}%`,
+              transition: 'left 0.85s cubic-bezier(0.22, 1, 0.36, 1), top 0.85s cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+            className="pointer-events-none absolute z-40 -translate-x-1 -translate-y-1"
+          >
+            {/* Authentic SVG OS Arrow Cursor */}
+            <svg width="22" height="22" viewBox="0 0 24 24" className="drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]">
+              <path
+                d="M5.5 3.21V20.8c0 .45.54.67.85.35l4.86-4.86a.5.5 0 0 1 .35-.15h6.87a.5.5 0 0 0 .35-.85L6.35 2.85a.5.5 0 0 0-.85.35Z"
+                fill="#09090b"
+                stroke="#ffffff"
+                strokeWidth="1.75"
+              />
+            </svg>
+          </div>
+        )}
+
+        {/* 15s Timeline Bar */}
         <div className="absolute top-0 inset-x-0 h-[3px] bg-black/10 z-40">
           <div className="h-full bg-[#09090b] transition-all duration-75 ease-linear" style={{ width: `${progress}%` }} />
         </div>
 
-        {/* End-of-Demo Replay Overlay */}
+        {/* Play Again Overlay When Finished */}
         {finished && (
-          <div className="absolute inset-0 z-30 bg-[#07080b]/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center">
-            <div className="rounded-2xl bg-[#0f1219] border border-white/20 p-6 max-w-sm shadow-2xl">
-              <div className="text-xs font-mono-tech uppercase tracking-widest text-emerald-400 mb-1.5">
-                Demo Complete · 15s
-              </div>
-              <h3 className="font-display text-lg font-bold text-white">
-                Copy → Auto-Fill → Done in {active.latency}.
-              </h3>
-              <p className="text-xs text-[#cbd5e1] mt-1.5 mb-5">
-                Click Play Again or choose another workflow tab above.
-              </p>
-              <button
-                type="button"
-                onClick={() => setPlayRun((r) => r + 1)}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white hover:bg-slate-200 text-[#09090b] font-display font-bold text-xs uppercase tracking-wider shadow-lg transition"
-              >
-                <Play className="w-3.5 h-3.5 fill-current" />
-                <span>Play Again</span>
-              </button>
-            </div>
+          <div className="absolute inset-0 z-30 bg-[#07080b]/75 backdrop-blur-sm flex items-center justify-center p-6">
+            <button
+              type="button"
+              onClick={() => setPlayRun((r) => r + 1)}
+              className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-white hover:bg-slate-200 text-[#09090b] font-display font-bold text-xs uppercase tracking-wider shadow-2xl transition"
+            >
+              <Play className="w-4 h-4 fill-current" />
+              <span>Play Again</span>
+            </button>
           </div>
         )}
 
-        {/* Authentic Chrome Tab Strip (2 Real Tabs + Pinned XFill Extension Icon) */}
-        <div className="bg-[#dee1e6] px-3 pt-2.5 flex items-center justify-between gap-2 select-none">
-          <div className="flex items-center gap-1.5 overflow-x-auto">
+        {/* Authentic Chrome Tab Strip */}
+        <div className="bg-[#dee1e6] px-3 pt-2 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1 overflow-x-auto">
             <div className="flex items-center gap-1.5 px-2 pb-2">
               <span className="w-3 h-3 rounded-full bg-[#ff5f56]" />
               <span className="w-3 h-3 rounded-full bg-[#ffbd2e]" />
               <span className="w-3 h-3 rounded-full bg-[#27c93f]" />
             </div>
 
-            {/* Tab 1: Source App */}
             <div
-              className={`px-3.5 py-2 rounded-t-lg text-xs font-medium flex items-center gap-2 transition max-w-[220px] truncate ${
+              className={`px-3.5 py-2 rounded-t-lg text-xs flex items-center gap-2 transition max-w-[210px] truncate ${
                 !onPortalTab ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'bg-[#cfd3d9] text-slate-600'
               }`}
             >
@@ -230,9 +252,8 @@ export default function AnimatedWorkflowDemo() {
               <span className="truncate">{active.tab1Title}</span>
             </div>
 
-            {/* Tab 2: Target Shipping Portal */}
             <div
-              className={`px-3.5 py-2 rounded-t-lg text-xs font-medium flex items-center gap-2 transition max-w-[240px] truncate ${
+              className={`px-3.5 py-2 rounded-t-lg text-xs flex items-center gap-2 transition max-w-[230px] truncate ${
                 onPortalTab ? 'bg-white text-slate-900 font-semibold shadow-sm' : 'bg-[#cfd3d9] text-slate-600'
               }`}
             >
@@ -240,42 +261,35 @@ export default function AnimatedWorkflowDemo() {
               <span className="truncate">{active.tab2Title}</span>
             </div>
           </div>
+        </div>
 
-          {/* Right Extensions Toolbar (Pinned XFill Icon) */}
-          <div className="pb-1.5 pr-1 flex items-center gap-2 shrink-0">
+        {/* Authentic Chrome Address Bar + Pinned Extension Toolbar */}
+        <div className="bg-white px-3 py-1.5 border-b border-slate-200 flex items-center gap-2.5">
+          <div className="flex-1 bg-[#f1f3f4] rounded-full px-3.5 py-1 flex items-center gap-2 text-xs text-slate-700 font-mono-tech truncate">
+            <Lock className="w-3 h-3 text-slate-500 shrink-0" />
+            <span className="truncate">https://{onPortalTab ? active.tab2Url : active.tab1Url}</span>
+          </div>
+
+          {/* Real Chrome Extension Toolbar Icons */}
+          <div className="flex items-center gap-1.5 pr-1 shrink-0">
             <div
-              className={`px-2.5 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-bold transition ${
-                onPortalTab ? 'bg-[#09090b] text-white ring-2 ring-emerald-400' : 'bg-white/80 text-slate-800'
+              className={`w-7 h-7 rounded-full flex items-center justify-center transition ${
+                popupOpen ? 'bg-slate-200 ring-2 ring-slate-900' : 'hover:bg-slate-100'
               }`}
             >
-              <img src="/boxlogo.svg" alt="XFill" className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">XFill</span>
+              <img src="/boxlogo.svg" alt="XFill" className="w-4 h-4 rounded-sm" />
+            </div>
+            <div className="w-7 h-7 rounded-full flex items-center justify-center text-slate-500">
+              <Puzzle className="w-4 h-4" />
             </div>
           </div>
         </div>
 
-        {/* Chrome Omnibox / URL Bar */}
-        <div className="bg-white px-4 py-2 border-b border-slate-200 flex items-center gap-3">
-          <div className="flex-1 bg-[#f1f3f4] rounded-full px-3.5 py-1.5 flex items-center gap-2 text-xs text-slate-700 font-mono-tech truncate">
-            <Lock className="w-3 h-3 text-slate-500 shrink-0" />
-            <span className="truncate">https://{onPortalTab ? active.tab2Url : active.tab1Url}</span>
-          </div>
-          <span className="hidden sm:inline-block font-mono-tech text-[11px] text-slate-500">
-            {step === 0 && '1. Incoming order received'}
-            {step === 1 && '2. Highlighted & Copied (Ctrl+C)'}
-            {step === 2 && '3. Switched to portal → Clicking Auto-Fill'}
-            {step === 3 && `4. Filled 8 fields in ${active.latency}`}
-            {step === 4 && '5. Instant Undo (Alt+Z) restores form'}
-          </span>
-        </div>
-
-        {/* VIEW 1: REALISTIC SOURCE TAB (WhatsApp Web / Shopify Admin / Google Sheets) */}
+        {/* TAB 1: REALISTIC WHATSAPP WEB / SHOPIFY ADMIN / GOOGLE SHEETS */}
         {!onPortalTab && (
-          <div className="min-h-[390px] flex flex-col">
-            {/* WHATSAPP WEB REALISTIC SPLIT LAYOUT */}
+          <div className="min-h-[410px] flex flex-col">
             {active.id === 'shipstation' && (
               <div className="flex-1 grid md:grid-cols-12">
-                {/* Left Sidebar Chat List */}
                 <div className="hidden md:flex md:col-span-4 border-r border-slate-200 bg-white flex-col">
                   <div className="h-12 px-4 bg-[#f0f2f5] border-b border-slate-200 flex items-center justify-between">
                     <span className="font-bold text-sm text-slate-800">Chats</span>
@@ -310,7 +324,6 @@ export default function AnimatedWorkflowDemo() {
                   </div>
                 </div>
 
-                {/* Right Chat Conversation */}
                 <div className="md:col-span-8 flex flex-col bg-[#efeae2]">
                   <div className="h-12 px-4 bg-[#f0f2f5] border-b border-slate-200 flex items-center justify-between">
                     <div className="flex items-center gap-2.5">
@@ -327,14 +340,14 @@ export default function AnimatedWorkflowDemo() {
                     </div>
                   </div>
 
-                  <div className="flex-1 p-5 flex flex-col justify-center">
-                    <div className="relative max-w-md bg-white rounded-lg rounded-tl-none p-3.5 shadow-sm border border-black/5">
+                  <div className="flex-1 p-6 flex flex-col justify-center">
+                    <div className="max-w-md bg-white rounded-lg rounded-tl-none p-3.5 shadow-sm border border-black/5">
                       <div className="space-y-0.5 text-xs text-slate-800 leading-relaxed">
                         {active.rawLines.map((line, i) => (
                           <div
                             key={i}
-                            className={`px-1 rounded transition-colors ${
-                              step === 1 ? 'bg-[#0078d4] text-white' : ''
+                            className={`px-1 rounded transition-colors duration-150 ${
+                              step >= 1 ? 'bg-[#0078d4] text-white' : ''
                             }`}
                           >
                             {line}
@@ -342,15 +355,6 @@ export default function AnimatedWorkflowDemo() {
                         ))}
                       </div>
                       <div className="text-right text-[10px] text-slate-400 mt-1">2:14 PM</div>
-
-                      {step === 1 && (
-                        <>
-                          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-slate-900 text-white font-mono-tech text-[10px] font-bold shadow">
-                            <Copy className="w-3 h-3" /> Copied (Ctrl + C)
-                          </div>
-                          <MousePointer2 className="w-5 h-5 text-slate-900 fill-white drop-shadow absolute bottom-3 right-6 animate-bounce" />
-                        </>
-                      )}
                     </div>
                   </div>
 
@@ -364,17 +368,14 @@ export default function AnimatedWorkflowDemo() {
               </div>
             )}
 
-            {/* SHOPIFY ADMIN REALISTIC ORDER VIEW */}
             {active.id === 'pirateship' && (
-              <div className="flex-1 bg-[#f1f2f4] p-5 sm:p-6">
+              <div className="flex-1 bg-[#f1f2f4] p-6">
                 <div className="max-w-3xl mx-auto">
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-2.5">
-                      <span className="px-2 py-0.5 rounded bg-[#1a1a1a] text-[#95bf47] font-bold text-xs">Shopify</span>
-                      <span className="font-bold text-base text-slate-900">#4092</span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Paid</span>
-                      <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Unfulfilled</span>
-                    </div>
+                  <div className="flex items-center gap-2.5 mb-4">
+                    <span className="px-2 py-0.5 rounded bg-[#1a1a1a] text-[#95bf47] font-bold text-xs">Shopify</span>
+                    <span className="font-bold text-base text-slate-900">#4092</span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Paid</span>
+                    <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-semibold">Unfulfilled</span>
                   </div>
 
                   <div className="grid sm:grid-cols-3 gap-4">
@@ -389,34 +390,24 @@ export default function AnimatedWorkflowDemo() {
                       </div>
                     </div>
 
-                    <div className="relative bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
+                    <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-sm">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-slate-800">Shipping address</span>
-                        <span
-                          className={`p-1 rounded transition ${
-                            step === 1 ? 'bg-slate-900 text-white' : 'text-slate-500'
-                          }`}
-                        >
-                          <Copy className="w-3.5 h-3.5" />
-                        </span>
+                        <Copy className="w-3.5 h-3.5 text-slate-400" />
                       </div>
                       <div className="space-y-0.5 text-xs text-slate-700">
                         {active.rawLines.map((line, i) => (
-                          <div key={i} className={`px-1 rounded ${step === 1 ? 'bg-[#0078d4] text-white' : ''}`}>
+                          <div key={i} className={`px-1 rounded ${step >= 1 ? 'bg-[#0078d4] text-white' : ''}`}>
                             {line}
                           </div>
                         ))}
                       </div>
-                      {step === 1 && (
-                        <MousePointer2 className="w-5 h-5 text-slate-900 fill-white drop-shadow absolute top-4 right-3 animate-bounce" />
-                      )}
                     </div>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* GOOGLE SHEETS REALISTIC SPREADSHEET GRID */}
             {active.id === 'dhl' && (
               <div className="flex-1 bg-white flex flex-col">
                 <div className="px-4 py-2 bg-[#f8fafc] border-b border-slate-200 flex items-center gap-3 text-xs text-slate-600">
@@ -425,7 +416,6 @@ export default function AnimatedWorkflowDemo() {
                   <span>Edit</span>
                   <span>View</span>
                   <span>Insert</span>
-                  <span className="ml-auto font-mono-tech text-[11px] text-slate-500">Row 2 Selected · Ctrl+C</span>
                 </div>
                 <div className="px-4 py-1.5 border-b border-slate-200 flex items-center gap-2 text-xs font-mono-tech bg-white">
                   <span className="px-2 py-0.5 bg-slate-100 rounded text-slate-600">A2:E2</span>
@@ -445,7 +435,7 @@ export default function AnimatedWorkflowDemo() {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className={`border-b border-slate-200 transition ${step === 1 ? 'bg-sky-100/80 ring-2 ring-inset ring-sky-500' : ''}`}>
+                      <tr className={`border-b border-slate-200 transition ${step >= 1 ? 'bg-sky-100/90 ring-2 ring-inset ring-sky-500' : ''}`}>
                         <td className="py-2.5 text-center bg-[#f8fafc] border-r border-slate-200 text-slate-500 font-semibold">2</td>
                         <td className="py-2.5 px-3 border-r border-slate-200 font-medium">Riya Sharma</td>
                         <td className="py-2.5 px-3 border-r border-slate-200 font-mono-tech">9840123456</td>
@@ -469,10 +459,10 @@ export default function AnimatedWorkflowDemo() {
           </div>
         )}
 
-        {/* VIEW 2: REALISTIC SHIPPING PORTAL TAB (ShipStation / Pirate Ship / MyDHL+) + NON-OVERLAPPING XFILL POPUP */}
+        {/* TAB 2: REALISTIC SHIPPING PORTAL WITH REAL <INPUT> BOXES & REAL CHROME EXTENSION DROPDOWN */}
         {onPortalTab && (
-          <div className="min-h-[390px] grid lg:grid-cols-12 bg-[#f8fafc]">
-            {/* Left Portal Sidebar + Form (8 cols — zero overlap with extension popup!) */}
+          <div className="min-h-[410px] grid lg:grid-cols-12 bg-[#f8fafc]">
+            {/* Left Portal Form (Real readOnly <input> boxes) */}
             <div className="lg:col-span-8 p-5 sm:p-6 bg-white border-r border-slate-200">
               <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-200">
                 <div className="flex items-center gap-2.5">
@@ -483,83 +473,89 @@ export default function AnimatedWorkflowDemo() {
                 </div>
                 {isFilled && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-mono-tech text-[11px] font-bold">
-                    <Check className="w-3.5 h-3.5" /> Filled in {active.latency}
+                    <Check className="w-3.5 h-3.5" /> {active.latency}
                   </span>
                 )}
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3.5">
-                {active.fields.map((f, idx) => (
+                {active.fields.map((f) => (
                   <div key={f.label}>
                     <label className="block text-[11px] font-semibold text-slate-600 mb-1">
                       {f.label}
                     </label>
-                    <div
-                      style={{ transitionDelay: isFilled ? `${idx * 30}ms` : '0ms' }}
-                      className={`h-9 px-3 rounded-lg border text-xs flex items-center transition-all duration-200 ${
+                    <input
+                      readOnly
+                      value={isFilled ? f.value : ''}
+                      placeholder=""
+                      className={`w-full h-9 px-3 rounded-lg border text-xs outline-none transition-colors duration-150 ${
                         isFilled
-                          ? 'bg-emerald-50/70 border-emerald-500 text-slate-950 font-semibold shadow-[0_0_0_2px_rgba(16,185,129,0.12)]'
-                          : 'bg-slate-50 border-slate-300 text-slate-400'
+                          ? 'bg-[#f0fdf4] border-emerald-500 text-slate-950 font-semibold'
+                          : 'bg-white border-slate-300 text-slate-900'
                       }`}
-                    >
-                      {isFilled ? f.value : ''}
-                    </div>
+                    />
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Right Docked XFill Chrome Extension Popup (4 cols — cleanly beside the form, never covering inputs) */}
-            <div className="lg:col-span-4 p-4 sm:p-5 bg-[#f1f5f9] flex flex-col justify-start">
-              <div className="relative rounded-2xl bg-[#0b0d10] text-white border border-white/15 p-4 shadow-xl">
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
+            {/* Right Authentic Chrome Extension Popup Dropdown (Exact Match to Your Real Extension UI) */}
+            <div className="lg:col-span-4 p-4 bg-[#f1f5f9] flex flex-col justify-start">
+              <div className="rounded-xl bg-[#0b0d10] text-white border border-black/30 p-3.5 shadow-[0_18px_45px_rgba(0,0,0,0.35)]">
+                {/* Extension Header */}
+                <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-white/10">
                   <div className="flex items-center gap-2 font-display font-bold text-xs">
                     <img src="/boxlogo.svg" alt="XFill" className="w-4 h-4 rounded-sm" />
-                    <span>XFill</span>
-                    <span className="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
+                    <span>XFILL</span>
+                    <span className="text-[9px] font-mono-tech px-1.5 py-0.5 rounded bg-white text-[#09090b] font-bold">
                       PRO
                     </span>
                   </div>
-                  <span className="font-mono-tech text-[10px] text-[#94a3b8]">1 Order Queued</span>
+                  <Pin className="w-3.5 h-3.5 text-white/50" />
                 </div>
 
-                <div className="rounded-xl bg-[#141822] border border-white/10 p-3 mb-3 text-xs">
-                  <div className="text-[10px] text-[#94a3b8] uppercase tracking-wider mb-1">Parsed From Clipboard</div>
+                {/* Parsed Order Preview Inside Extension */}
+                <div className="rounded-lg bg-[#141822] border border-white/10 p-2.5 mb-3 text-xs">
+                  <div className="flex justify-between text-[10px] text-[#94a3b8] mb-0.5">
+                    <span>ACTIVE ORDER</span>
+                    <span>1 OF 1</span>
+                  </div>
                   <div className="font-bold text-white">{active.customer}</div>
-                  <div className="text-[11px] text-[#cbd5e1] mt-0.5">{active.fields[2].value}</div>
-                  <div className="text-[11px] text-[#94a3b8]">{active.fields[4].value}, {active.fields[5].value} {active.fields[6].value}</div>
+                  <div className="text-[11px] text-[#cbd5e1]">{active.fields[2].value}</div>
+                  <div className="text-[11px] text-[#94a3b8]">
+                    {active.fields[4].value}, {active.fields[5].value} {active.fields[6].value}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                {/* Primary AUTO-FILL & UNDO Buttons */}
+                <div className="grid grid-cols-3 gap-1.5">
                   <button
                     type="button"
-                    className={`col-span-2 py-2.5 px-3 rounded-xl font-display font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 transition ${
-                      step === 2 || isFilled
-                        ? 'bg-emerald-400 text-[#09090b] scale-[1.02]'
+                    className={`col-span-2 py-2.5 px-3 rounded-lg font-display font-bold text-xs uppercase tracking-wider transition ${
+                      step === 3 || isFilled
+                        ? 'bg-emerald-400 text-[#09090b]'
                         : 'bg-white text-[#09090b]'
                     }`}
                   >
-                    <Zap className="w-3.5 h-3.5" />
-                    <span>{isFilled ? 'Filled ✓' : 'Auto-Fill'}</span>
+                    {isFilled ? 'FILLED ✓' : 'AUTO-FILL'}
                   </button>
                   <button
                     type="button"
-                    className={`py-2.5 px-2 rounded-xl font-display font-bold text-[11px] uppercase border transition ${
+                    className={`py-2.5 px-2 rounded-lg font-display font-bold text-[11px] uppercase border transition ${
                       isUndone
                         ? 'bg-amber-400 text-[#09090b] border-amber-400'
                         : 'bg-white/10 text-white border-white/15'
                     }`}
                   >
-                    Undo
+                    UNDO
                   </button>
                 </div>
 
-                {step === 2 && (
-                  <MousePointer2 className="w-5 h-5 text-white fill-black drop-shadow-md absolute bottom-3 left-20 animate-bounce" />
-                )}
-                {step === 4 && (
-                  <MousePointer2 className="w-5 h-5 text-white fill-black drop-shadow-md absolute bottom-3 right-6 animate-bounce" />
-                )}
+                {/* Status Footer Bar Inside Extension */}
+                <div className="mt-2.5 pt-2 border-t border-white/10 text-[10px] font-mono-tech text-[#94a3b8] flex justify-between">
+                  <span>{isFilled ? `Injected in ${active.latency}` : isUndone ? 'Form restored' : 'Ready to inject'}</span>
+                  <span>0 KB sent</span>
+                </div>
               </div>
             </div>
           </div>
