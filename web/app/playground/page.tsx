@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import ThemeToggle from '../../components/ThemeToggle';
-import { ArrowLeft, ArrowUpRight, Check, Copy, RotateCcw, Sparkles, Send } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, Check, Copy, RotateCcw, Send } from 'lucide-react';
 
 const SAMPLES = [
   {
@@ -102,9 +102,7 @@ export default function PlaygroundPage() {
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold sb-well border">
-              <Sparkles className="w-3.5 h-3.5" /> Interactive Test Lab · Free Practice
-            </span>
+            
             <ThemeToggle />
           </div>
         </div>

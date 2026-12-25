@@ -142,30 +142,30 @@ html:not(.dark) .bg-\[\#12151b\] {
 
 /* Dedicated High-Contrast Studio Theme (Dark & Light Modes) */
 html.dark .xfill-studio {
-  --sb-bg: #090b10;
-  --sb-surface: #151a24;
-  --sb-surface-alt: #1e2534;
-  --sb-input-bg: #f8fafc;
-  --sb-input-border: #ffffff;
-  --sb-input-text: #09090b;
-  --sb-border: rgba(255, 255, 255, 0.28);
+  --sb-bg: #0a0c10;
+  --sb-surface: #12161f;
+  --sb-surface-alt: #181e2a;
+  --sb-input-bg: #1e2536;
+  --sb-input-border: rgba(255, 255, 255, 0.24);
+  --sb-input-text: #ffffff;
+  --sb-border: rgba(255, 255, 255, 0.16);
   --sb-border-strong: #ffffff;
   --sb-text: #ffffff;
-  --sb-muted: #f1f5f9;
+  --sb-muted: #cbd5e1;
   --sb-accent-bg: #ffffff;
   --sb-accent-fg: #09090b;
 }
 html:not(.dark) .xfill-studio {
-  --sb-bg: #f1f5f9;
+  --sb-bg: #f8fafc;
   --sb-surface: #ffffff;
-  --sb-surface-alt: #f8fafc;
+  --sb-surface-alt: #f1f5f9;
   --sb-input-bg: #ffffff;
   --sb-input-border: #cbd5e1;
   --sb-input-text: #09090b;
-  --sb-border: #cbd5e1;
+  --sb-border: #e2e8f0;
   --sb-border-strong: #09090b;
   --sb-text: #09090b;
-  --sb-muted: #334155;
+  --sb-muted: #475569;
   --sb-accent-bg: #09090b;
   --sb-accent-fg: #ffffff;
 }
@@ -177,7 +177,7 @@ html:not(.dark) .xfill-studio {
   background-color: var(--sb-surface) !important;
   border-color: var(--sb-border) !important;
   color: var(--sb-text) !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 .xfill-studio .sb-well {
   background-color: var(--sb-surface-alt) !important;
@@ -188,9 +188,14 @@ html:not(.dark) .xfill-studio {
   background-color: var(--sb-input-bg) !important;
   border-color: var(--sb-input-border) !important;
   color: var(--sb-input-text) !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.xfill-studio input:focus, .xfill-studio select:focus, .xfill-studio textarea:focus {
+  border-color: var(--sb-border-strong) !important;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.12) !important;
 }
 .xfill-studio input::placeholder, .xfill-studio textarea::placeholder {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 .xfill-studio .sb-muted {
   color: var(--sb-muted) !important;
