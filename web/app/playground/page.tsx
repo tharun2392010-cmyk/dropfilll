@@ -419,6 +419,16 @@ export default function PlaygroundPage() {
                   className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/20 text-white"
                 />
               </div>
+              <div className="sm:col-span-2">
+                <label className="block font-mono-tech text-[10px] uppercase text-[#cbd5e1] mb-1">
+                  UNKNOWN PORTAL BOX (TEST 1-SHOT MEMORY — TYPE &ldquo;BLUEDART&rdquo; ONCE AFTER FILL)
+                </label>
+                <input
+                  name="customCourierService"
+                  placeholder="Leave blank on 1st fill -> type BlueDart once -> XFill locks it forever"
+                  className="w-full px-3.5 py-2.5 bg-[#0b0d10] border border-white/25 text-white"
+                />
+              </div>
               <div className="sm:col-span-2 flex items-center gap-6 pt-1 font-mono-tech text-xs">
                 <span className="text-[#cbd5e1]">PAYMENT MODE:</span>
                 <label className="inline-flex items-center gap-1.5 text-white">
