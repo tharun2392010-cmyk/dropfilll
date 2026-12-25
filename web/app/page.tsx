@@ -92,8 +92,9 @@ export default function HomePage() {
                 </div>
 
                 <div className="my-3.5 flex justify-center">
-                  <span className="px-3 py-1 rounded-full bg-white text-[#09090b] font-mono-tech text-[10px] font-bold tracking-wider">
-                    ALT + X
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#09090b] font-display text-[11px] font-bold tracking-wide shadow">
+                    <img src="/boxlogo.svg" alt="XFill" className="w-3.5 h-3.5" />
+                    <span>XFill Extension · 1-Click Fill</span>
                   </span>
                 </div>
 
