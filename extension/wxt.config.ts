@@ -13,7 +13,8 @@ export default defineConfig({
         description: 'Parse clipboard & Auto-Fill active order (auto-advances queue)',
       },
     },
-    permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead'],
+    permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead', 'sidePanel'],
     host_permissions: ['<all_urls>'],
+    side_panel: { default_path: 'popup.html?mode=sidepanel' },
   },
 });

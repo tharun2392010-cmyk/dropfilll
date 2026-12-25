@@ -10,6 +10,10 @@ export default defineBackground(() => {
   });
 
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.action === 'OPEN_REAL_SIDE_PANEL' && msg.windowId) {
+      (chrome as any).sidePanel?.open?.({ windowId: msg.windowId }).then(() => sendResponse({ ok: true })).catch(() => sendResponse({ ok: false }));
+      return true;
+    }
     if (msg.action === 'RUN_SHORTCUT_PARSE_AND_FILL' && sender.tab?.id) {
       (async () => {
         try {
