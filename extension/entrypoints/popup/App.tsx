@@ -28,7 +28,26 @@ export default function App() {
     chrome.storage?.local?.get(['orders', 'headers', 'currentIndex', 'mapping', 'licenseKey', 'isPro', 'syncCount'], (r) => {
       if (r.orders?.length) { setOrders(r.orders); setHeaders(r.headers || []); setCurrentIndex(r.currentIndex || 0); setMapping(r.mapping || {}); }
       if (r.licenseKey) setLicenseKey(r.licenseKey);
-      if (r.isPro) setIsPro(true);
+      if (r.licenseKey) {
+        fetch(`${SITE}/api/verify-license`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ licenseKey: r.licenseKey, deviceId: r.df_device_id || "PC-VERIFY" }),
+        })
+          .then((res) => res.json())
+          .then((d) => {
+            if (d && d.valid) {
+              setIsPro(!!d.isCore);
+              setTrialDaysLeft(Number(d.trialDaysLeft ?? 0));
+              if (typeof d.usedToday === "number") setSyncCount(d.usedToday);
+              chrome.storage?.local?.set({ isPro: !!d.isCore, trialDaysLeft: Number(d.trialDaysLeft ?? 0), syncCount: Number(d.usedToday ?? r.syncCount ?? 0) });
+            } else {
+              setIsPro(false);
+              chrome.storage?.local?.set({ isPro: false });
+            }
+          })
+          .catch(() => { if (r.isPro) setIsPro(true); });
+      }
       if (typeof r.syncCount === 'number') setSyncCount(r.syncCount);
     });
   }, []);
@@ -115,6 +134,12 @@ export default function App() {
   const handleFillOnly = async () => {
     const row = orders[currentIndex];
     if (!row) { setStatus({ message: 'Parse an order first.', type: 'error' }); return; }
+    if (!isPro && trialDaysLeft <= 0 && syncCount >= FREE_LIMIT) {
+      setStatus({ message: 'Free limit (15/day) reached. Enter a Pro License Key.', type: 'error' });
+      setMaximized(true);
+      setShowKeyBox(true);
+      return;
+    }
     setIsLoading(true);
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -177,6 +202,23 @@ export default function App() {
         res = exec?.[0]?.result || res;
       }
       if (res?.filledCount > 0) {
+        if (!isPro && licenseKey) {
+          try {
+            const qRes = await fetch(`${SITE}/api/sync-log`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ licenseKey, portal: tab.url || "web-form" }),
+            });
+            const qData = await qRes.json();
+            if (!qRes.ok || qData?.canFill === false) {
+              await chrome.tabs.sendMessage(tab.id, { action: "UNDO_FILL" }).catch(() => null);
+              setStatus({ message: qData?.error || "Daily free quota exhausted. Upgrade to Pro.", type: "error" });
+              setMaximized(true);
+              setShowKeyBox(true);
+              return;
+            }
+          } catch {}
+        }
         const nextSync = syncCount + 1;
         setSyncCount(nextSync);
         chrome.storage?.local?.set({ syncCount: nextSync });

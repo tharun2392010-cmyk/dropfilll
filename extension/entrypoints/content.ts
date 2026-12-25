@@ -759,7 +759,7 @@ export default defineContentScript({
       try { clip = (await navigator.clipboard.readText()).trim(); } catch {}
 
       const st: any = await new Promise((res) =>
-        chrome.storage?.local?.get(["orders", "headers", "currentIndex", "mapping", "lastShortcutClip", "lastCopiedText"], res)
+        chrome.storage?.local?.get(["orders", "headers", "currentIndex", "mapping", "lastShortcutClip", "lastCopiedText", "isPro", "trialDaysLeft", "syncCount", "licenseKey"], res)
       );
       if (!clip && st?.lastCopiedText) clip = String(st.lastCopiedText).trim();
 
@@ -783,6 +783,10 @@ export default defineContentScript({
         }
       }
 
+      if (!st?.isPro && Number(st?.trialDaysLeft || 0) <= 0 && Number(st?.syncCount || 0) >= 15) {
+        showToast("XFILL // FREE LIMIT (15/DAY) REACHED · UPGRADE TO PRO");
+        return 0;
+      }
       const row = orders[currentIndex];
       if (!row) {
         showToast("XFILL // COPY AN ORDER FIRST");
@@ -790,6 +794,17 @@ export default defineContentScript({
       }
 
       const count = fillOrder(row, mapping);
+      if (count > 0) {
+        const nextSync = Number(st?.syncCount || 0) + 1;
+        chrome.storage?.local?.set({ syncCount: nextSync });
+        if (!st?.isPro && st?.licenseKey) {
+          fetch("https://vercel.app", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ licenseKey: st.licenseKey, portal: window.location.hostname }),
+          }).catch(() => {});
+        }
+      }
       if (count > 0 && orders.length > 1) {
         const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
         await chrome.storage?.local?.set({ currentIndex: nextIdx });
