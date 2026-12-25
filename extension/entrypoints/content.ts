@@ -423,7 +423,16 @@ export default defineContentScript({
           const mode = (data.paymentMode || 'COD').toLowerCase();
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
           if ((mode === 'cod' && (rt.includes('cod') || rt.includes('cash on delivery'))) || (mode === 'prepaid' && (rt.includes('prepaid') || rt.includes('online')))) {
-            undoSnapshot.push({ el, prevVal: el.value, prevChecked: el.checked });
+            if (el.name) {
+              document.querySelectorAll(`input[type="radio"][name="${CSS.escape(el.name)}"]`).forEach((sib) => {
+                const rSib = sib as HTMLInputElement;
+                if (!undoSnapshot.some(item => item.el === rSib)) {
+                  undoSnapshot.push({ el: rSib, prevVal: rSib.value, prevChecked: rSib.checked });
+                }
+              });
+            } else {
+              undoSnapshot.push({ el, prevVal: el.value, prevChecked: el.checked });
+            }
             el.click();
             el.checked = true;
             el.dataset.dfFilled = '1';
