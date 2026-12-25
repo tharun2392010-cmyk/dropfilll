@@ -3,6 +3,12 @@ import { autoDetectMapping } from '../utils/mapper';
 
 export default defineBackground(() => {
   chrome.runtime.onInstalled.addListener((details) => {
+    // AUTO_INJECT_OPEN_TABS: Inject content script immediately into open tabs
+    chrome.tabs.query({ url: ['http://*/*', 'https://*/*'] }, (tabs) => {
+      for (const t of tabs) {
+        if (t.id) chrome.scripting.executeScript({ target: { tabId: t.id }, files: ['content-scripts/content.js'] }).catch(() => {});
+      }
+    });
     if (details.reason === 'install') {
       chrome.storage.local.set({ syncCount: 0, installedAt: Date.now() });
     }

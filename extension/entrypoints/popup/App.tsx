@@ -171,7 +171,38 @@ export default function App() {
   const handleUndo = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
-    const res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }, { frameId: 0 }).catch(() => null);
+    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }, { frameId: 0 }).catch(() => null);
+    if (!res?.restoredCount) {
+      const exec = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: () => {
+          let count = 0;
+          document.querySelectorAll('input, textarea, select').forEach((node) => {
+            const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+            if (el.closest('[data-xfill-ignore]') || el.disabled || (el as HTMLInputElement).readOnly) return;
+            const type = (el.getAttribute('type') || '').toLowerCase();
+            if (['hidden', 'submit', 'button', 'file', 'search'].includes(type)) return;
+            if (type === 'radio' || type === 'checkbox') {
+              if ((el as HTMLInputElement).checked) { (el as HTMLInputElement).checked = false; count++; }
+              return;
+            }
+            if (el.value && el.defaultValue !== el.value) {
+              const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+              const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
+              if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, el.defaultValue || '');
+              else el.value = el.defaultValue || '';
+              if ((el as any)._valueTracker) (el as any)._valueTracker.setValue('');
+              el.dispatchEvent(new Event('input', { bubbles: true }));
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+              delete el.dataset.dfFilled;
+              count++;
+            }
+          });
+          return { restoredCount: count };
+        },
+      }).catch(() => []);
+      res = exec?.[0]?.result || res;
+    }
     setStatus({ message: res?.restoredCount ? `Undid ${res.restoredCount} fields.` : 'Nothing to undo.', type: 'info' });
   };
 
