@@ -129,7 +129,7 @@ export default function HomePage() {
           </div>
 
           {/* Simple 3-Metric Strip */}
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-white/10 bg-[#0f1219]/80">
+          <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0f1219]/80 shadow-sm">
             <div className="p-6 sm:p-7 border-b sm:border-b-0 sm:border-r border-white/10">
               <div className="font-display text-3xl font-bold text-white">15 ms</div>
               <div className="text-xs text-[#94a3b8] mt-1">Local injection speed with zero network lag</div>
