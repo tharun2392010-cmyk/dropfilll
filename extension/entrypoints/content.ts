@@ -123,10 +123,27 @@ export default defineContentScript({
         learnedMap[sig] = matchedOrderKey;
         chrome.storage?.local?.set({ [hostKey]: learnedMap });
         showToast(`XFILL // MAPPED "${sig.slice(0, 18)}" → ${matchedOrderKey}`);
-      } else if (Object.keys(lastActiveOrder).length > 0) {
+      } else {
         learnedValues[sig] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
         showToast(`XFILL // LOCKED DEFAULT "${rawVal.slice(0, 16)}"`);
+      }
+    }, true);
+
+    // XFILL_FOCUSOUT_LEARN: Ensure custom React inputs trigger 1-Shot Site Memory reliably
+    document.addEventListener("focusout", (e) => {
+      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (!target || !("value" in target) || target.dataset.dfFilled === "1" || isIgnoredElement(target)) return;
+      const rawVal = String(target.value || "").trim();
+      if (rawVal.length < 2) return;
+      const sig = getFieldLabel(target);
+      if (!sig || learnedValues[sig] === rawVal) return;
+      // Only lock default if it is NOT one of the standard order fields already mapped
+      const isStandard = Object.values(SYNONYMS).some((kws) => scoreMatch(sig, kws) >= 65);
+      if (!isStandard) {
+        learnedValues[sig] = rawVal;
+        chrome.storage?.local?.set({ [valKey]: learnedValues });
+        showToast(`XFILL // LEARNED "${rawVal.slice(0, 18)}" FOR THIS BOX`);
       }
     }, true);
 
@@ -392,6 +409,7 @@ export default defineContentScript({
           if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
         }
 
+        if (bestKey === 'landmark' && data.city && data.landmark && data.landmark.toLowerCase() === data.city.toLowerCase()) { bestKey = ''; }
         if (bestKey && bestScore >= 65 && data[bestKey] && isCompatibleValue(el, bestKey, data[bestKey])) {
           setNativeValue(el, data[bestKey]);
           usedKeys.add(bestKey);
