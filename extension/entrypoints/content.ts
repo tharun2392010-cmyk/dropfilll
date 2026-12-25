@@ -724,7 +724,8 @@ export default defineContentScript({
 
     
     
-    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> delegates clipboardRead + parse + fill to background worker
+    
+    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> triggers background clipboardRead + parse + fill
     window.addEventListener("keydown", (e) => {
       const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
       const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
