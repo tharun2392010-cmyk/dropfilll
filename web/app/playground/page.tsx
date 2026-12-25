@@ -91,7 +91,7 @@ export default function PlaygroundPage() {
   return (
     <div className="xfill-studio min-h-screen transition-colors duration-200">
       {/* Top Studio Header */}
-      <header className="sticky top-0 z-40 px-6 sm:px-10 sb-card border-b">
+      <header className="sticky top-0 z-40 px-6 sm:px-10 backdrop-blur-xl bg-[#07080b]/80 dark:bg-[#07080b]/80 border-b" style={{ borderColor: "var(--sb-border)" }}>
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
           <Link
             href="/"
@@ -149,7 +149,7 @@ export default function PlaygroundPage() {
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-extrabold">{s.title}</span>
+                        <span className="font-mono text-[10px] px-1.5 py-0.5 rounded sb-well border font-bold">{s.id}</span><span className="text-sm font-bold tracking-tight">{s.title}</span>
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold sb-well border">
                           {s.tag}
                         </span>
@@ -233,7 +233,7 @@ export default function PlaygroundPage() {
             >
               <div className="flex items-center justify-between pb-4 mb-6 border-b" style={{ borderColor: 'var(--sb-border)' }}>
                 <div>
-                  <h2 className="text-lg font-extrabold">Customer Delivery Details</h2>
+                  <div className="flex items-center gap-2.5"><span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /><h2 className="text-lg font-bold tracking-tight">Customer Delivery Details</h2></div>
                   <p className="text-xs sb-muted mt-0.5">
                     Press <strong>Alt + X</strong> after copying any card on the left
                   </p>
