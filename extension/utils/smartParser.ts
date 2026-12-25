@@ -27,7 +27,7 @@ const GLOBAL_HUBS: Record<string, string> = {
 
 const POSTAL_REGEX = /\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/i;
 
-const CHATTER_REGEX = /\b(?:call before delivery|call me|gpay|phonepe|paytm|upi|screenshot sent|paid screenshot|pack safely|gift item|gift wrap|fragile|urgent delivery|before \d+\s*(?:am|pm)|pls send|please send|order details|whatsapp order)\b/i;
+const CHATTER_REGEX = /\b(?:call before delivery|call me|gpay|phonepe|paytm|upi|screenshot sent|paid screenshot|pack safely|gift item|gift wrap|fragile|urgent delivery|before \d+\s*(?:am|pm)|hey bro[^\n]*|hi bro[^\n]*|pls send[^\n]*|please send[^\n]*|send fast[^\n]*|order details|whatsapp order)\b/i;
 
 const PRODUCT_REGEX = /(?:\b\d+\s*(?:pcs|pieces|x|set|sets|pack|packs|box|boxes|qty)\b|\b(?:kurti|kurta|saree|shirt|t-shirt|tshirt|dress|lehenga|dupatta|jeans|trouser|watch|shoe|shoes|bag|bags|size\s*(?:xs|s|m|l|xl|xxl|xxxl))\b)/i;
 
