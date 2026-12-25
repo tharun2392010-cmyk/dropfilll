@@ -195,6 +195,7 @@ export default defineContentScript({
         const near = wrap.querySelector('label, legend, th, .label, [class*="label"]');
         if (near && near !== el && (near.textContent || '').length < 50) parts.push(near.textContent || '');
       }
+      if (parts.join(' ').trim().length < 4) { const vis = findVisualNearbyLabel(el); if (vis) parts.push(vis); }
       return norm(parts.join(' '));
     }
 
@@ -208,6 +209,43 @@ export default defineContentScript({
       if (maxLen === 10 && (inputMode === 'tel' || inputMode === 'numeric')) return 'phone';
       if (el instanceof HTMLTextAreaElement && !label) return 'address';
       return '';
+    }
+
+    function editDist1(a: string, b: string): boolean {
+      if (Math.abs(a.length - b.length) > 1 || a.length < 5 || b.length < 5) return false;
+      let diffs = 0, i = 0, j = 0;
+      while (i < a.length && j < b.length) {
+        if (a[i] === b[j]) { i++; j++; continue; }
+        if (++diffs > 1) return false;
+        if (a.length > b.length) i++;
+        else if (b.length > a.length) j++;
+        else { i++; j++; }
+      }
+      return diffs + (a.length - i) + (b.length - j) <= 1;
+    }
+
+    function findVisualNearbyLabel(el: HTMLElement): string {
+      const rect = el.getBoundingClientRect?.();
+      if (!rect || (!rect.width && !rect.height)) return "";
+      let bestText = "";
+      let bestDist = 240;
+      const candidates = document.querySelectorAll("label, span, div, p, th, td, legend, strong, b");
+      for (let i = 0; i < candidates.length && i < 400; i++) {
+        const node = candidates[i] as HTMLElement;
+        if (node === el || node.contains(el) || node.querySelector("input, textarea, select")) continue;
+        const txt = (node.textContent || "").trim();
+        if (txt.length < 2 || txt.length > 42) continue;
+        const r = node.getBoundingClientRect?.();
+        if (!r || (!r.width && !r.height)) continue;
+        // Label must be above (within 75px) or to the left (within 220px) of the input
+        const isAbove = r.bottom <= rect.top + 8 && (rect.top - r.bottom) <= 75 && Math.abs(r.left - rect.left) <= 120;
+        const isLeft = r.right <= rect.left + 8 && (rect.left - r.right) <= 220 && Math.abs(r.top - rect.top) <= 28;
+        if (isAbove || isLeft) {
+          const dist = Math.hypot(rect.left - r.left, rect.top - r.top);
+          if (dist < bestDist) { bestDist = dist; bestText = txt; }
+        }
+      }
+      return bestText;
     }
 
     function scoreMatch(label: string, keywords: string[], keyName = ""): number {
@@ -229,7 +267,7 @@ export default defineContentScript({
         if (kwRegex.test(label)) { best = Math.max(best, 78 + kw.length); continue; }
         if (kw.length >= 5 && label.includes(kw)) { best = Math.max(best, 70 + kw.length); continue; }
         const kwTokens = kw.split(" ").filter(t => t.length >= 3);
-        if (kwTokens.length > 0 && kwTokens.every(kt => tokens.includes(kt))) {
+        if (kwTokens.length > 0 && kwTokens.every(kt => tokens.some(lt => lt === kt || editDist1(lt, kt)))) {
           best = Math.max(best, 68 + kw.length);
         }
       }
@@ -516,6 +554,34 @@ export default defineContentScript({
             });
           }, delay);
         });
+      }
+
+
+      // Dynamic MutationObserver: catches fields mounted asynchronously by React/Next.js after PIN or section expansion
+      if (typeof MutationObserver !== 'undefined' && document.body) {
+        let obsPasses = 0;
+        const obs = new MutationObserver(() => {
+          if (myGen !== fillGen || obsPasses >= 2) { obs.disconnect(); return; }
+          const newInputs = Array.from(document.querySelectorAll('input, textarea, select')) as Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+          let extra = 0;
+          for (const el of newInputs) {
+            if (el.dataset.dfFilled === '1' || el.value || el.disabled || ('readOnly' in el && el.readOnly) || isIgnoredElement(el)) continue;
+            const lbl = getFieldLabel(el);
+            if (!lbl) continue;
+            for (const [ck, kws] of Object.entries(SYNONYMS)) {
+              if (!data[ck] || usedKeys.has(ck)) continue;
+              if (scoreMatch(lbl, kws, ck) >= 75 && isCompatibleValue(el, ck, data[ck])) {
+                setNativeValue(el, data[ck]);
+                usedKeys.add(ck);
+                extra++;
+                break;
+              }
+            }
+          }
+          if (extra > 0) obsPasses++;
+        });
+        obs.observe(document.body, { childList: true, subtree: true });
+        setTimeout(() => obs.disconnect(), 1200);
       }
 
       if (blockedPhone && filled > 0) showToast(`XFILL // INJECTED ${filled} FIELDS · BLOCKED BAD # (${blockedPhone})`);

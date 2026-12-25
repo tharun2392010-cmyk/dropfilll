@@ -45,6 +45,54 @@ const IN_PIN_PREFIX: Record<string, string> = {
   "80": "Bihar", "81": "Bihar", "82": "Bihar", "83": "Jharkhand", "84": "Bihar", "85": "Bihar"
 };
 
+
+const MAJOR_IN_CITIES = [
+  "coimbatore","sulur","pollachi","mettupalayam","tiruppur","avinashi","palladam","erode","gobichettipalayam","salem","namakkal","karur",
+  "chennai","tambaram","avadi","kanchipuram","chengalpattu","vellore","hosur","krishnagiri","dharmapuri","tiruvannamalai","villupuram",
+  "madurai","dindigul","theni","virudhunagar","sivakasi","ramanathapuram","thoothukudi","tuticorin","tirunelveli","nagercoil","kanyakumari",
+  "trichy","tiruchirappalli","thanjavur","kumbakonam","pudukkottai","perambalur","ariyalur","cuddalore","chidambaram","neyveli",
+  "bengaluru","bangalore","mysuru","mysore","mangaluru","mangalore","hubli","dharwad","belagavi","belgaum","udupi","shivamogga","tumakuru","davangere","ballari",
+  "kochi","cochin","ernakulam","thiruvananthapuram","trivandrum","kozhikode","calicut","thrissur","kollam","palakkad","alappuzha","kannur","kottayam","malappuram",
+  "hyderabad","secunderabad","warangal","nizamabad","karimnagar","khammam","visakhapatnam","vizag","vijayawada","guntur","nellore","kurnool","tirupati","rajahmundry","kakinada",
+  "mumbai","navi mumbai","thane","kalyan","pune","pimpri","chinchwad","nagpur","nashik","aurangabad","solapur","kolhapur","sangli","satara","ahmednagar",
+  "ahmedabad","surat","vadodara","baroda","rajkot","bhavnagar","jamnagar","junagadh","gandhinagar","anand","vapi","valsad",
+  "new delhi","delhi","noida","greater noida","ghaziabad","faridabad","gurugram","gurgaon","lucknow","kanpur","varanasi","prayagraj","allahabad","agra","meerut","bareilly","aligarh","moradabad","gorakhpur",
+  "jaipur","jodhpur","udaipur","kota","bikaner","ajmer","bhilwara","alwar",
+  "kolkata","howrah","durgapur","asansol","siliguri","kharagpur",
+  "bhubaneswar","cuttack","rourkela","brahmapur","sambalpur",
+  "patna","gaya","bhagalpur","muzaffarpur","ranchi","jamshedpur","dhanbad","bokaro",
+  "indore","bhopal","jabalpur","gwalior","ujjain","raipur","bilaspur","durg","bhilai",
+  "chandigarh","ludhiana","amritsar","jalandhar","patiala","bathinda","mohali","ambala","panipat","karnal","rohtak","hisar",
+  "dehradun","haridwar","roorkee","haldwani","shimla","jammu","srinagar","guwahati","silchar","dibrugarh","imphal","shillong","agartala","panaji","margao","puducherry","pondicherry"
+];
+
+function semanticSplitAddress(row: OrderRow): void {
+  if (!row.address) return;
+  // Extract known Indian city from address if city is still missing
+  if (!row.city) {
+    const lowerAddr = row.address.toLowerCase();
+    for (const c of MAJOR_IN_CITIES) {
+      const rx = new RegExp("\\b" + c.replace(/\s+/g, "\\s+") + "\\b", "i");
+      if (rx.test(lowerAddr)) {
+        row.city = c.replace(/\b\w/g, ch => ch.toUpperCase());
+        row.address = row.address.replace(new RegExp("(?:,\\s*|\\b)" + c.replace(/\s+/g, "\\s+") + "\\b", "i"), "").replace(/,\s*,/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").trim();
+        break;
+      }
+    }
+  }
+  // Semantically split House/Flat/Building vs Locality/Area/Colony into address & address2
+  if (!row.address2 && row.address.includes(",")) {
+    const segs = row.address.split(",").map(s => s.trim()).filter(Boolean);
+    if (segs.length >= 3) {
+      row.address = segs.slice(0, 2).join(", ");
+      row.address2 = segs.slice(2).join(", ");
+    } else if (segs.length === 2 && segs[0].length >= 6 && segs[1].length >= 5) {
+      row.address = segs[0];
+      row.address2 = segs[1];
+    }
+  }
+}
+
 function enrichRowIntelligence(row: OrderRow, rawSource: string): OrderRow {
   // 1. Extract email if present anywhere in raw text
   if (!row.email) {
@@ -79,6 +127,7 @@ function enrichRowIntelligence(row: OrderRow, rawSource: string): OrderRow {
     const cityRx = new RegExp(",\\s*" + row.city.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\const POSTAL_REGEX =") + "\\s*$", "i");
     row.address = row.address.replace(cityRx, "").trim();
   }
+  semanticSplitAddress(row);
   return row;
 }
 
