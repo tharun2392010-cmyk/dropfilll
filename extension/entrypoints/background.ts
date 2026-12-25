@@ -56,7 +56,7 @@ export default defineBackground(() => {
   });
 
   chrome.commands?.onCommand?.addListener(async (command) => {
-    if (command !== 'autofill-active') return;
+    if (command !== 'autofill-active' && command !== 'quick-fill-alt-x') return;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
 

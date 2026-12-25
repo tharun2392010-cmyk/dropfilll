@@ -12,6 +12,14 @@ export default defineConfig({
         suggested_key: { default: 'Alt+Shift+F', mac: 'Command+Shift+F' },
         description: 'Parse clipboard & Auto-Fill active order (auto-advances queue)',
       },
+      'quick-fill-alt-x': {
+        suggested_key: { default: 'Alt+X', mac: 'Alt+X' },
+        description: 'Quick Auto-Fill active order (Alt+X)',
+      },
+      'quick-fill-alt-x': {
+        suggested_key: { default: 'Alt+X', mac: 'Alt+X' },
+        description: 'Quick Auto-Fill active order (Alt+X)',
+      },
     },
     permissions: ['activeTab', 'scripting', 'storage', 'clipboardRead', 'sidePanel'],
     host_permissions: ['<all_urls>'],

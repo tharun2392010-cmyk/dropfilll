@@ -400,7 +400,6 @@ export default defineContentScript({
         }
       }
       const myGen = ++fillGen;
-      undoSnapshot = [];
       const merged = { ...(defaults || {}), ...remappedOrder };
       const data: Record<string, string> = {};
       const sanitize = (v: any) => String(v ?? '').replace(/[<>\x00-\x1F\x7F]/g, '').trim().slice(0, 300);
@@ -534,7 +533,7 @@ export default defineContentScript({
           for (const [ck, kws] of Object.entries(SYNONYMS)) {
             if (!data[ck]) continue;
             if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
-            if (ck === 'landmark' && data.city && data.landmark && data.landmark.toLowerCase() === data.city.toLowerCase()) continue;
+            if (ck === 'landmark' && data.landmark && ((data.city && data.landmark.toLowerCase().includes(data.city.toLowerCase())) || (data.state && data.landmark.toLowerCase().includes(data.state.toLowerCase())))) continue;
             if (!isCompatibleValue(el, ck, data[ck])) continue;
             const s = scoreMatch(labels[i], kws, ck);
             if (s >= 65) candidates.push({ idx: i, key: ck, score: s + pinBoost });
@@ -757,6 +756,30 @@ export default defineContentScript({
     async function runShortcutParseAndFill() {
       let clip = "";
       try { clip = (await navigator.clipboard.readText()).trim(); } catch {}
+      if (!clip) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          document.execCommand("paste");
+          clip = (ta.value || "").trim();
+          ta.remove();
+        } catch {}
+      }
+      if (!clip) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          document.execCommand("paste");
+          clip = (ta.value || "").trim();
+          ta.remove();
+        } catch {}
+      }
 
       const st: any = await new Promise((res) =>
         chrome.storage?.local?.get(["orders", "headers", "currentIndex", "mapping", "lastShortcutClip", "lastCopiedText", "isPro", "trialDaysLeft", "syncCount", "licenseKey"], res)

@@ -170,6 +170,21 @@ function enrichRowIntelligence(row: OrderRow, rawSource: string): OrderRow {
     row.address = row.address.replace(cityRx, "").trim();
   }
   semanticSplitAddress(row);
+  // Strip any city/district or state name out of landmark so city never leaks into Landmark
+  if (row.landmark) {
+    for (const c of MAJOR_IN_CITIES) {
+      const rx = new RegExp("(?:,\\s*|\\b)" + c.replace(/\s+/g, "\\s+") + "\\b", "gi");
+      row.landmark = row.landmark.replace(rx, "");
+    }
+    for (const st of REGIONS) {
+      const rx = new RegExp("(?:,\\s*|\\b)" + st.replace(/\s+/g, "\\s+") + "\\b", "gi");
+      row.landmark = row.landmark.replace(rx, "");
+    }
+    row.landmark = row.landmark.replace(/[,\s]+$/g, "").replace(/^[,\s]+/g, "").trim();
+    if (row.landmark.length < 3 || (row.city && row.landmark.toLowerCase() === row.city.toLowerCase())) {
+      delete row.landmark;
+    }
+  }
   return row;
 }
 
