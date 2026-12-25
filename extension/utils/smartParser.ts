@@ -298,6 +298,7 @@ function normalizePhone(raw: string): string {
 
 function isPhoneChunk(s: string): boolean {
   const trimmed = s.trim();
+  if (/^\d{5}-\d{4}$/.test(trimmed)) return false;
   const digits = trimmed.replace(/\D/g, '');
   if (digits.length < 7 || digits.length > 25 || digits.length === 6) return false;
   return /^[\+\d\s\-()\/]+$/.test(trimmed);
