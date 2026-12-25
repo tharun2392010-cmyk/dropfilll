@@ -138,3 +138,49 @@ html:not(.dark) .bg-\[\#12151b\] {
   -webkit-backdrop-filter: blur(16px) saturate(150%);
   box-shadow: inset 0 1px 0 #ffffff, 0 12px 32px rgba(9, 9, 11, 0.06);
 }
+
+
+/* Dedicated High-Contrast Studio Theme (Immune to Tailwind darkMode conflicts) */
+html.dark .xfill-studio {
+  --sb-bg: #08090d;
+  --sb-surface: #13161f;
+  --sb-surface-alt: #0d0f15;
+  --sb-border: rgba(255, 255, 255, 0.18);
+  --sb-border-strong: rgba(255, 255, 255, 0.45);
+  --sb-text: #ffffff;
+  --sb-muted: #cbd5e1;
+  --sb-accent-bg: #ffffff;
+  --sb-accent-fg: #09090b;
+}
+html:not(.dark) .xfill-studio {
+  --sb-bg: #f1f5f9;
+  --sb-surface: #ffffff;
+  --sb-surface-alt: #f8fafc;
+  --sb-border: #cbd5e1;
+  --sb-border-strong: #0f172a;
+  --sb-text: #09090b;
+  --sb-muted: #334155;
+  --sb-accent-bg: #09090b;
+  --sb-accent-fg: #ffffff;
+}
+.xfill-studio {
+  background-color: var(--sb-bg) !important;
+  color: var(--sb-text) !important;
+}
+.xfill-studio .sb-card {
+  background-color: var(--sb-surface) !important;
+  border-color: var(--sb-border) !important;
+  color: var(--sb-text) !important;
+}
+.xfill-studio .sb-well {
+  background-color: var(--sb-surface-alt) !important;
+  border-color: var(--sb-border) !important;
+  color: var(--sb-text) !important;
+}
+.xfill-studio .sb-muted {
+  color: var(--sb-muted) !important;
+}
+.xfill-studio .sb-pill {
+  background-color: var(--sb-accent-bg) !important;
+  color: var(--sb-accent-fg) !important;
+}

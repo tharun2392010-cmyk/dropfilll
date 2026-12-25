@@ -113,27 +113,24 @@ export default defineContentScript({
       const typed = rawVal.toLowerCase();
       if (typed.length < 2) return;
       const sig = getFieldLabel(target);
-      const fieldKey = target.name || target.id || sig;
-      if (!sig && !fieldKey) return;
+      const fieldKey = (target.name || target.id || sig || "").trim();
+      if (!fieldKey) return;
 
-      // Check if user typed a value from the last order into a custom box -> map field!
       let matchedOrderKey = "";
       for (const [ck, ov] of Object.entries(lastActiveOrder)) {
         if (ov && ov.toLowerCase() === typed) { matchedOrderKey = ck; break; }
       }
       if (matchedOrderKey) {
         if (sig) learnedMap[sig] = matchedOrderKey;
-        if (fieldKey) learnedMap[fieldKey] = matchedOrderKey;
+        learnedMap[fieldKey] = matchedOrderKey;
         chrome.storage?.local?.set({ [hostKey]: learnedMap });
-        showToast(`XFILL // MAPPED "${(target.name || sig).slice(0, 18)}" -> ${matchedOrderKey}`);
+        showToast(`XFILL // MAPPED "${fieldKey.slice(0, 18)}" -> ${matchedOrderKey}`);
         return;
       }
 
-      // Otherwise lock as a persistent default value for unrecognized portal fields
-      const isStandard = sig ? Object.values(SYNONYMS).some((kws) => scoreMatch(sig, kws) >= 72) : false;
-      if (!isStandard && learnedValues[fieldKey] !== rawVal) {
+      if (learnedValues[fieldKey] !== rawVal) {
         if (sig) learnedValues[sig] = rawVal;
-        if (fieldKey) learnedValues[fieldKey] = rawVal;
+        learnedValues[fieldKey] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
         showToast(`XFILL // LEARNED "${rawVal.slice(0, 18)}" FOR THIS BOX`);
       }
@@ -144,7 +141,7 @@ export default defineContentScript({
       const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
       if (!target || target.dataset.dfFilled === "1") return;
       clearTimeout(learnTimer);
-      learnTimer = setTimeout(() => learnFromField(target), 650);
+      learnTimer = setTimeout(() => learnFromField(target), 500);
     }, true);
     document.addEventListener("change", (e) => learnFromField(e.target as any), true);
     document.addEventListener("focusout", (e) => learnFromField(e.target as any), true);
@@ -394,7 +391,13 @@ export default defineContentScript({
           return;
         }
 
-        let bestKey = learnedMap[labels[i]] || '';
+        const directLearned = (el.name && learnedValues[el.name]) || (el.id && learnedValues[el.id]) || (labels[i] && learnedValues[labels[i]]);
+        if (directLearned && !el.value) {
+          setNativeValue(el, directLearned);
+          filled++;
+          return;
+        }
+        let bestKey = (el.name && learnedMap[el.name]) || learnedMap[labels[i]] || '';
         let bestScore = bestKey && data[bestKey] && !usedKeys.has(bestKey) ? 100 : 0;
 
         if (!bestScore && labels[i]) {

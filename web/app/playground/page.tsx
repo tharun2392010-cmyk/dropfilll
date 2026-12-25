@@ -10,7 +10,7 @@ const SAMPLES = [
     id: '01',
     title: 'WhatsApp Message',
     tag: 'Auto-PIN Lookup',
-    desc: 'Extracts name, phone, street & auto-resolves 641402 to Coimbatore, Tamil Nadu.',
+    desc: 'Extracts name, phone, street & resolves 641402 to Coimbatore, Tamil Nadu.',
     text: `Hey bro pls send fast 🙏\nRiya Sharma\n+91 98401 23456\n42 Green Park Main, Near Metro Gate 2, 641402\n2x Cotton Kurta Set, COD 1499`,
   },
   {
@@ -89,20 +89,20 @@ export default function PlaygroundPage() {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-100 dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 transition-colors">
+    <div className="xfill-studio min-h-screen transition-colors duration-200">
       {/* Top Studio Header */}
-      <header className="sticky top-0 z-40 px-6 sm:px-10 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-xl border-b border-zinc-200 dark:border-zinc-800">
+      <header className="sticky top-0 z-40 px-6 sm:px-10 sb-card border-b">
         <div className="max-w-6xl mx-auto h-16 flex items-center justify-between">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200 hover:text-black dark:hover:text-white transition"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider sb-muted hover:opacity-80 transition"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to XFill</span>
           </Link>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold sb-well border">
               <Sparkles className="w-3.5 h-3.5" /> Interactive Test Lab · Free Practice
             </span>
             <ThemeToggle />
@@ -112,20 +112,20 @@ export default function PlaygroundPage() {
 
       <main className="max-w-6xl mx-auto px-6 sm:px-10 py-10">
         {/* Clean Hero */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-8 border-b border-zinc-200 dark:border-zinc-800">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-8 mb-8 border-b" style={{ borderColor: 'var(--sb-border)' }}>
           <div>
-            <div className="text-xs font-bold uppercase tracking-widest text-zinc-500 dark:text-zinc-400">
+            <div className="text-xs font-bold uppercase tracking-widest sb-muted">
               XFill Sandbox · Zero Quota Used
             </div>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950 dark:text-white mt-1">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight mt-1">
               Test XFill in 5 Seconds.
             </h1>
           </div>
-          <p className="text-sm text-zinc-600 dark:text-zinc-300 max-w-md leading-relaxed">
+          <p className="text-sm sb-muted max-w-md leading-relaxed">
             Click any sample card to copy it, then press{' '}
-            <kbd className="px-2 py-0.5 rounded-md bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 font-mono font-bold text-xs">
+            <span className="inline-block px-2 py-0.5 rounded-md sb-pill font-mono font-bold text-xs">
               Alt + X
-            </kbd>{' '}
+            </span>{' '}
             (or click <strong>Auto-Fill</strong> in XFill) to watch every box populate instantly.
           </p>
         </div>
@@ -134,7 +134,7 @@ export default function PlaygroundPage() {
         <div className="grid lg:grid-cols-12 gap-8 items-start">
           {/* LEFT: Crisp Sample Cards */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="text-xs font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+            <div className="text-xs font-extrabold uppercase tracking-wider sb-muted">
               Step 1 · Click Any Order to Copy
             </div>
 
@@ -145,39 +145,22 @@ export default function PlaygroundPage() {
                   key={s.id}
                   type="button"
                   onClick={() => copyToClipboard(s.text, idx)}
-                  className={`w-full text-left rounded-2xl p-5 border-2 transition-all duration-150 shadow-sm ${
-                    isCopied
-                      ? 'bg-zinc-950 dark:bg-zinc-900 border-zinc-950 dark:border-white ring-2 ring-zinc-950/20 dark:ring-white/30'
-                      : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600'
-                  }`}
+                  style={{ borderColor: isCopied ? 'var(--sb-border-strong)' : 'var(--sb-border)' }}
+                  className="w-full text-left rounded-2xl p-5 sb-card border-2 transition-all duration-150 shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
                     <div>
                       <div className="flex items-center gap-2">
-                        <span
-                          className={`text-sm font-extrabold ${
-                            isCopied ? 'text-white' : 'text-zinc-950 dark:text-white'
-                          }`}
-                        >
-                          {s.title}
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700">
+                        <span className="text-sm font-extrabold">{s.title}</span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold sb-well border">
                           {s.tag}
                         </span>
                       </div>
-                      <p
-                        className={`text-xs mt-1 ${
-                          isCopied ? 'text-zinc-300' : 'text-zinc-600 dark:text-zinc-400'
-                        }`}
-                      >
-                        {s.desc}
-                      </p>
+                      <p className="text-xs sb-muted mt-1">{s.desc}</p>
                     </div>
                     <span
                       className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${
-                        isCopied
-                          ? 'bg-white text-zinc-950'
-                          : 'bg-zinc-950 dark:bg-white text-white dark:text-zinc-950'
+                        isCopied ? 'sb-pill' : 'sb-well border'
                       }`}
                     >
                       {isCopied ? (
@@ -192,7 +175,7 @@ export default function PlaygroundPage() {
                     </span>
                   </div>
 
-                  <pre className="mt-3 text-xs font-mono whitespace-pre-wrap leading-relaxed rounded-xl p-3.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100">
+                  <pre className="mt-3 text-xs font-mono whitespace-pre-wrap leading-relaxed rounded-xl p-3.5 sb-well border">
                     {s.text}
                   </pre>
                 </button>
@@ -200,16 +183,16 @@ export default function PlaygroundPage() {
             })}
 
             {/* Custom Paste Card */}
-            <div className="rounded-2xl p-5 bg-white dark:bg-zinc-900 border-2 border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <div className="rounded-2xl p-5 sb-card border-2 shadow-sm">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-950 dark:text-white">
+                <span className="text-xs font-extrabold uppercase tracking-wider">
                   Or Paste Your Own Order
                 </span>
                 <button
                   type="button"
                   disabled={!customOrder.trim()}
                   onClick={() => copyToClipboard(customOrder, 'custom')}
-                  className="px-3.5 py-1 rounded-full text-xs font-bold bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 disabled:opacity-30 transition"
+                  className="px-3.5 py-1 rounded-full text-xs font-bold sb-pill disabled:opacity-30 transition"
                 >
                   {copiedCustom ? 'Copied!' : 'Copy'}
                 </button>
@@ -226,7 +209,7 @@ export default function PlaygroundPage() {
                   }
                 }}
                 placeholder="Paste any WhatsApp or Excel order here (auto-copies as you paste)..."
-                className="w-full rounded-xl p-3.5 text-xs font-medium bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none resize-none"
+                className="w-full rounded-xl p-3.5 text-xs font-medium sb-well border outline-none resize-none"
               />
             </div>
           </div>
@@ -234,11 +217,11 @@ export default function PlaygroundPage() {
           {/* RIGHT: Elevated Target Form */}
           <div className="lg:col-span-7 space-y-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+              <span className="text-xs font-extrabold uppercase tracking-wider sb-muted">
                 Step 2 · Sample Shipping Form
               </span>
               {filledCount > 0 && (
-                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-sm">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-extrabold sb-pill shadow-sm">
                   <Check className="w-3.5 h-3.5" /> {filledCount} Fields Filled in 15ms
                 </span>
               )}
@@ -247,19 +230,14 @@ export default function PlaygroundPage() {
             <div
               key={formKey}
               ref={formRef}
-              className={`rounded-2xl p-6 sm:p-8 bg-white dark:bg-zinc-900 border-2 transition-all duration-200 shadow-lg ${
-                filledCount > 0
-                  ? 'border-emerald-500 ring-2 ring-emerald-500/20'
-                  : 'border-zinc-200 dark:border-zinc-800'
-              }`}
+              style={{ borderColor: filledCount > 0 ? 'var(--sb-border-strong)' : 'var(--sb-border)' }}
+              className="rounded-2xl p-6 sm:p-8 sb-card border-2 transition-all duration-200 shadow-lg"
             >
-              <div className="flex items-center justify-between pb-4 mb-6 border-b border-zinc-200 dark:border-zinc-800">
+              <div className="flex items-center justify-between pb-4 mb-6 border-b" style={{ borderColor: 'var(--sb-border)' }}>
                 <div>
-                  <h2 className="text-lg font-extrabold text-zinc-950 dark:text-white">
-                    Customer Delivery Details
-                  </h2>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                    Press <strong className="text-zinc-950 dark:text-white">Alt + X</strong> after copying any card on the left
+                  <h2 className="text-lg font-extrabold">Customer Delivery Details</h2>
+                  <p className="text-xs sb-muted mt-0.5">
+                    Press <strong>Alt + X</strong> after copying any card on the left
                   </p>
                 </div>
                 <button
@@ -268,7 +246,7 @@ export default function PlaygroundPage() {
                     setFormKey((k) => k + 1);
                     setFilledCount(0);
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-900 dark:text-white transition"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold sb-well border hover:opacity-80 transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" /> Reset Form
                 </button>
@@ -276,61 +254,61 @@ export default function PlaygroundPage() {
 
               <div className="grid sm:grid-cols-2 gap-4 text-xs">
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Full Name</label>
+                  <label className="block font-bold sb-muted mb-1.5">Full Name</label>
                   <input
                     name="customerName"
                     placeholder="Customer name"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Mobile Number</label>
+                  <label className="block font-bold sb-muted mb-1.5">Mobile Number</label>
                   <input
                     type="tel"
                     maxLength={10}
                     name="phone"
                     placeholder="10-digit mobile"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Street Address</label>
+                  <label className="block font-bold sb-muted mb-1.5">Street Address</label>
                   <input
                     name="address1"
                     placeholder="House / Flat / Street"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Landmark</label>
+                  <label className="block font-bold sb-muted mb-1.5">Landmark</label>
                   <input
                     name="landmark"
                     placeholder="Optional landmark"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">PIN / ZIP Code</label>
+                  <label className="block font-bold sb-muted mb-1.5">PIN / ZIP Code</label>
                   <input
                     name="pincode"
                     maxLength={6}
                     placeholder="6-digit PIN"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">City / District</label>
+                  <label className="block font-bold sb-muted mb-1.5">City / District</label>
                   <input
                     name="city"
                     placeholder="Auto-filled from PIN"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">State</label>
+                  <label className="block font-bold sb-muted mb-1.5">State</label>
                   <select
                     name="state"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   >
                     <option value="">Select State...</option>
                     <option value="Tamil Nadu">Tamil Nadu</option>
@@ -349,39 +327,39 @@ export default function PlaygroundPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Product / Item</label>
+                  <label className="block font-bold sb-muted mb-1.5">Product / Item</label>
                   <input
                     name="productName"
                     placeholder="Item name"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-zinc-800 dark:text-zinc-200 mb-1.5">Amount</label>
+                  <label className="block font-bold sb-muted mb-1.5">Amount</label>
                   <input
                     name="price"
                     placeholder="0.00"
-                    className="w-full rounded-xl px-3.5 py-2.5 bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    className="w-full rounded-xl px-3.5 py-2.5 sb-well border font-semibold outline-none"
                   />
                 </div>
 
                 {/* Smart Learner Box */}
-                <div className="sm:col-span-2 p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-dashed border-zinc-400 dark:border-zinc-600">
-                  <label className="block font-bold text-zinc-900 dark:text-white mb-1.5">
+                <div className="sm:col-span-2 p-4 rounded-xl sb-well border border-dashed">
+                  <label className="block font-bold mb-1.5">
                     Custom Courier Box{' '}
-                    <span className="font-normal text-zinc-500 dark:text-zinc-400">
+                    <span className="font-normal sb-muted">
                       (Type &ldquo;BlueDart&rdquo; once to test Smart Learner)
                     </span>
                   </label>
                   <input
                     name="customCourierService"
-                    placeholder="Type BlueDart here once -> wait 1s -> click Reset Form & press Alt + X"
-                    className="w-full rounded-lg px-3.5 py-2 bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white font-semibold placeholder:text-zinc-400 focus:border-zinc-950 dark:focus:border-white outline-none"
+                    placeholder="Type BlueDart here once -> wait 0.5s -> click Reset Form & press Alt + X"
+                    className="w-full rounded-lg px-3.5 py-2 sb-card border font-semibold outline-none"
                   />
                 </div>
 
-                <div className="sm:col-span-2 flex items-center gap-6 pt-2 text-zinc-900 dark:text-white">
-                  <span className="font-bold">Payment Mode:</span>
+                <div className="sm:col-span-2 flex items-center gap-6 pt-2">
+                  <span className="font-bold sb-muted">Payment Mode:</span>
                   <label className="inline-flex items-center gap-2 font-bold cursor-pointer">
                     <input type="radio" name="paymentMode" value="COD" /> COD
                   </label>
@@ -393,16 +371,16 @@ export default function PlaygroundPage() {
             </div>
 
             {/* Clean Upgrade Card */}
-            <div className="rounded-2xl p-5 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
+            <div className="rounded-2xl p-5 sb-card border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-md">
               <div>
                 <div className="text-sm font-extrabold">Ready to use XFill on your real shipping portals?</div>
-                <div className="text-xs opacity-80 mt-0.5">
+                <div className="text-xs sb-muted mt-0.5">
                   Start with 3 days of unlimited Pro fills completely free.
                 </div>
               </div>
               <Link
                 href="/#pricing"
-                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-white dark:bg-zinc-950 text-zinc-950 dark:text-white text-xs font-extrabold hover:opacity-90 transition"
+                className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl sb-pill text-xs font-extrabold hover:opacity-90 transition"
               >
                 <span>Start 3-Day Free Trial</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -416,11 +394,11 @@ export default function PlaygroundPage() {
                 value={issueText}
                 onChange={(e) => setIssueText(e.target.value)}
                 placeholder={issueSent ? 'Thanks! Sent to our team.' : 'Spotted a tricky address format? Tell us here...'}
-                className="flex-1 rounded-xl px-4 py-3 text-xs bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-zinc-950 dark:text-white outline-none"
+                className="flex-1 rounded-xl px-4 py-3 text-xs sb-card border outline-none"
               />
               <button
                 type="submit"
-                className="px-5 py-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs font-extrabold text-zinc-950 dark:text-white hover:border-zinc-950 dark:hover:border-white inline-flex items-center gap-1.5 transition"
+                className="px-5 py-3 rounded-xl sb-card border text-xs font-extrabold hover:opacity-80 inline-flex items-center gap-1.5 transition"
               >
                 <Send className="w-3.5 h-3.5" /> Send
               </button>
