@@ -11,7 +11,7 @@ export default defineContentScript({
       customerName: ['customer name', 'consignee name', 'consignee', 'receiver name', 'receiver', 'recipient', 'buyer name', 'buyer', 'customer', 'client', 'full name', 'contact person', 'shipping name', 'billing name', 'drop name', 'name'],
       email: ['email', 'email id', 'e mail', 'mail'],
       phone: ['phone', 'phone no', 'mobile', 'mobile no', 'mob', 'tel', 'telephone', 'contact', 'contact no', 'whatsapp', 'cell', 'ph no'],
-      altPhone: ['alt phone', 'alternate phone', 'alternate mobile', 'secondary phone', 'phone 2', 'mobile 2'],
+      altPhone: ['alt phone', 'alt mobile', 'alternate phone', 'alternate mobile', 'alternate no', 'secondary phone', 'secondary mobile', 'phone 2', 'mobile 2'],
       address: ['address line 1', 'address 1', 'address1', 'street address', 'shipping address', 'delivery address', 'drop address', 'billing address', 'house', 'flat', 'building', 'street', 'addr', 'address'],
       address2: ['address line 2', 'address 2', 'address2', 'locality', 'area', 'colony', 'sector', 'phase', 'apartment', 'apt', 'suite'],
       landmark: ['landmark', 'near', 'nearby', 'opposite', 'opp'],
@@ -267,11 +267,11 @@ export default defineContentScript({
       el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }));
 
       if (el.getAttribute('role') === 'combobox' || el.getAttribute('aria-autocomplete') || el.closest('[class*="select"], [class*="Select"]')) {
-        setTimeout(() => {
-          const opts = Array.from(document.querySelectorAll('[role="option"], .MuiAutocomplete-option, [class*="option"], [class*="menu"] div')) as HTMLElement[];
+        [120, 420].forEach((ms) => setTimeout(() => {
+          const opts = Array.from(document.querySelectorAll('[role="option"], .MuiAutocomplete-option, .ant-select-item-option, [class*="option"], [class*="menu"] div')) as HTMLElement[];
           const match = opts.find(o => o.textContent && o.textContent.toLowerCase().includes(val.toLowerCase()) && o.textContent.length < 60);
           if (match) match.click();
-        }, 120);
+        }, ms));
       }
 
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
