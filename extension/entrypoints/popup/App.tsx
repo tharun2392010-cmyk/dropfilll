@@ -371,7 +371,18 @@ export default function App() {
         {/* Tier 2: Distinct Utility Bar (FLOAT + UNDO) */}
         <div style={{ display: 'grid', gridTemplateColumns: isSidePanel ? '1fr 1fr 1fr' : '1.2fr 1fr 0.9fr 0.9fr', gap: '5px', paddingTop: '2px' }}>
           {!isSidePanel && (
-            <button type="button" className="btn btn-utility" onClick={openSidePanel} title="Pin XFill in persistent Chrome Side Panel">
+            <button type="button" className="btn btn-utility" onClick={() => {
+                chrome.windows.getCurrent((win) => {
+                  const sp = (chrome as any).sidePanel;
+                  if (win?.id && sp?.open) {
+                    sp.open({ windowId: win.id }).then(() => window.close()).catch(() => {
+                      setStatus({ message: 'Click Chrome Side Panel icon at top-right.', type: 'info' });
+                    });
+                  } else {
+                    setStatus({ message: 'Click Chrome Side Panel icon at top-right.', type: 'info' });
+                  }
+                });
+              }}>
               SIDE PANEL
             </button>
           )}
