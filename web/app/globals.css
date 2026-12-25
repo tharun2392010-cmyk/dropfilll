@@ -31,6 +31,7 @@ html:not(.dark) .bg-black\/85,
 html:not(.dark) .bg-black\/80,
 html:not(.dark) .bg-\[\#07080b\],
 html:not(.dark) .bg-\[\#090b10\],
+html:not(.dark) .bg-\[\#07080b\]\/80,
 html:not(.dark) .bg-\[\#0b0d10\],
 html:not(.dark) .bg-\[\#0b0d10\]\/85,
 html:not(.dark) .bg-\[\#0b0d10\]\/90 {
@@ -43,6 +44,7 @@ html:not(.dark) .bg-\[\#12151b\],
 html:not(.dark) .bg-\[\#0f1219\],
 html:not(.dark) .bg-\[\#131722\],
 html:not(.dark) .bg-\[\#151a24\],
+html:not(.dark) .bg-\[\#141925\],
 html:not(.dark) .bg-\[\#161a22\] {
   background-color: #f8fafc !important;
 }
@@ -144,6 +146,7 @@ html:not(.dark) .bg-studio-grid {
 
 /* Smoked Glass Card Surfaces (Dark & Light Modes) */
 html.dark .bg-\[\#0f1219\],
+html.dark .bg-\[\#141925\],
 html.dark .bg-\[\#12151b\] {
   background-color: rgba(18, 21, 27, 0.72) !important;
   backdrop-filter: blur(16px) saturate(150%);
