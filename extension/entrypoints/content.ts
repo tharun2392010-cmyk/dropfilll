@@ -54,6 +54,13 @@ export default defineContentScript({
 
     if (typeof chrome !== 'undefined' && chrome.storage?.local) {
       chrome.storage.local.get([hostKey, valKey], (res) => {
+        if (res[hostKey]) {
+          delete res[hostKey]['landmark'];
+          for (const k of Object.keys(res[hostKey])) {
+            if (k.includes('landmark') && res[hostKey][k] === 'city') delete res[hostKey][k];
+          }
+          chrome.storage.local.set({ [hostKey]: res[hostKey] });
+        }
         if (res[hostKey]) learnedMap = res[hostKey];
         if (res[valKey]) learnedValues = res[valKey];
       });
@@ -443,6 +450,7 @@ export default defineContentScript({
       if (data.pincode && (data.city || data.state)) {
         [250, 700].forEach((delay) => {
           setTimeout(() => {
+            if (myGen !== fillGen) return;
             inputs.forEach((el, i) => {
               if (el.disabled || ('readOnly' in el && el.readOnly) || !labels[i]) return;
               if (data.city && scoreMatch(labels[i], SYNONYMS.city) >= 65 && !el.value) setNativeValue(el, data.city, false);

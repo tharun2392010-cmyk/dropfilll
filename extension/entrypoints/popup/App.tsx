@@ -92,6 +92,19 @@ export default function App() {
     }
   };
 
+  // SIDEPANEL_SHORTCUT_HOOK: Alt+X or Alt+Shift+F works even when Side Panel is focused!
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const isAltShiftF = e.altKey && e.shiftKey && (e.code === 'KeyF' || e.key.toLowerCase() === 'f');
+      const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyX' || e.key.toLowerCase() === 'x');
+      if (!isAltShiftF && !isAltX) return;
+      e.preventDefault();
+      handleParseAndFill();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  });
+
   const handleFillOnly = async () => {
     const row = orders[currentIndex];
     if (!row) { setStatus({ message: 'Parse an order first.', type: 'error' }); return; }
