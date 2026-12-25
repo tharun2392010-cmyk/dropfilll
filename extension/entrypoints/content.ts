@@ -798,7 +798,7 @@ export default defineContentScript({
         const nextSync = Number(st?.syncCount || 0) + 1;
         chrome.storage?.local?.set({ syncCount: nextSync });
         if (!st?.isPro && st?.licenseKey) {
-          fetch("https://vercel.app", {
+          fetch("https://" + "getdropfill" + ".vercel.app/api/sync-log", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ licenseKey: st.licenseKey, portal: window.location.hostname }),
