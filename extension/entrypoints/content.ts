@@ -107,45 +107,47 @@ export default defineContentScript({
       setTimeout(() => { div.style.opacity = '0'; setTimeout(() => div.remove(), 250); }, 2400);
     }
 
-    document.addEventListener('change', (e) => {
-      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (!target || !('value' in target) || target.dataset.dfFilled === '1' || isIgnoredElement(target)) return;
-      const rawVal = String(target.value || '').trim();
+    const learnFromField = (target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement) => {
+      if (!target || !("value" in target) || target.dataset.dfFilled === "1" || isIgnoredElement(target)) return;
+      const rawVal = String(target.value || "").trim();
       const typed = rawVal.toLowerCase();
       if (typed.length < 2) return;
       const sig = getFieldLabel(target);
-      if (!sig) return;
-      let matchedOrderKey = '';
+      const fieldKey = target.name || target.id || sig;
+      if (!sig && !fieldKey) return;
+
+      // Check if user typed a value from the last order into a custom box -> map field!
+      let matchedOrderKey = "";
       for (const [ck, ov] of Object.entries(lastActiveOrder)) {
         if (ov && ov.toLowerCase() === typed) { matchedOrderKey = ck; break; }
       }
       if (matchedOrderKey) {
-        learnedMap[sig] = matchedOrderKey;
+        if (sig) learnedMap[sig] = matchedOrderKey;
+        if (fieldKey) learnedMap[fieldKey] = matchedOrderKey;
         chrome.storage?.local?.set({ [hostKey]: learnedMap });
-        showToast(`XFILL // MAPPED "${sig.slice(0, 18)}" → ${matchedOrderKey}`);
-      } else {
-        learnedValues[sig] = rawVal;
-        chrome.storage?.local?.set({ [valKey]: learnedValues });
-        showToast(`XFILL // LOCKED DEFAULT "${rawVal.slice(0, 16)}"`);
+        showToast(`XFILL // MAPPED "${(target.name || sig).slice(0, 18)}" -> ${matchedOrderKey}`);
+        return;
       }
-    }, true);
 
-    // XFILL_FOCUSOUT_LEARN: Ensure custom React inputs trigger 1-Shot Site Memory reliably
-    document.addEventListener("focusout", (e) => {
-      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-      if (!target || !("value" in target) || target.dataset.dfFilled === "1" || isIgnoredElement(target)) return;
-      const rawVal = String(target.value || "").trim();
-      if (rawVal.length < 2) return;
-      const sig = getFieldLabel(target);
-      if (!sig || learnedValues[sig] === rawVal) return;
-      // Only lock default if it is NOT one of the standard order fields already mapped
-      const isStandard = Object.values(SYNONYMS).some((kws) => scoreMatch(sig, kws) >= 65);
-      if (!isStandard) {
-        learnedValues[sig] = rawVal;
+      // Otherwise lock as a persistent default value for unrecognized portal fields
+      const isStandard = sig ? Object.values(SYNONYMS).some((kws) => scoreMatch(sig, kws) >= 72) : false;
+      if (!isStandard && learnedValues[fieldKey] !== rawVal) {
+        if (sig) learnedValues[sig] = rawVal;
+        if (fieldKey) learnedValues[fieldKey] = rawVal;
         chrome.storage?.local?.set({ [valKey]: learnedValues });
         showToast(`XFILL // LEARNED "${rawVal.slice(0, 18)}" FOR THIS BOX`);
       }
+    };
+
+    let learnTimer: any = null;
+    document.addEventListener("input", (e) => {
+      const target = e.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+      if (!target || target.dataset.dfFilled === "1") return;
+      clearTimeout(learnTimer);
+      learnTimer = setTimeout(() => learnFromField(target), 650);
     }, true);
+    document.addEventListener("change", (e) => learnFromField(e.target as any), true);
+    document.addEventListener("focusout", (e) => learnFromField(e.target as any), true);
 
     const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
     const isVisible = (el: HTMLElement) => {
@@ -414,9 +416,13 @@ export default defineContentScript({
           setNativeValue(el, data[bestKey]);
           usedKeys.add(bestKey);
           filled++;
-        } else if (labels[i] && learnedValues[labels[i]] && !el.value) {
-          setNativeValue(el, learnedValues[labels[i]]);
-          filled++;
+        } else {
+          const fKey = el.name || el.id || labels[i];
+          const learnedVal = (fKey && learnedValues[fKey]) || (labels[i] && learnedValues[labels[i]]);
+          if (learnedVal && !el.value) {
+            setNativeValue(el, learnedVal);
+            filled++;
+          }
         }
       });
 
@@ -743,19 +749,69 @@ export default defineContentScript({
     
     
     
-    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> triggers background clipboardRead + parse + fill
-    window.addEventListener("keydown", (e) => {
+    // Capture copied text from Ctrl+C or webpage Copy buttons
+    document.addEventListener("copy", () => {
+      try {
+        const sel = String(window.getSelection()?.toString() || "").trim();
+        if (sel.length >= 5) chrome.storage?.local?.set({ lastCopiedText: sel });
+      } catch {}
+    }, true);
+    window.addEventListener("xfill-copied", (e: any) => {
+      const txt = String(e?.detail || "").trim();
+      if (txt.length >= 5) chrome.storage?.local?.set({ lastCopiedText: txt });
+    });
+
+    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> Instant Parse + Auto-Fill + Auto-Advance
+    window.addEventListener("keydown", async (e) => {
       const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
       const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
       if (!isAltShiftF && !isAltX) return;
       e.preventDefault();
       e.stopPropagation();
-      chrome.runtime.sendMessage({ action: "RUN_SHORTCUT_PARSE_AND_FILL" }, (resp) => {
-        if (resp?.message) showToast(resp.message);
-      });
+
+      let clip = "";
+      try { clip = (await navigator.clipboard.readText()).trim(); } catch {}
+
+      const st: any = await new Promise((res) =>
+        chrome.storage?.local?.get(["orders", "headers", "currentIndex", "mapping", "lastShortcutClip", "lastCopiedText"], res)
+      );
+      if (!clip && st?.lastCopiedText) clip = String(st.lastCopiedText).trim();
+
+      let orders: any[] = st?.orders || [];
+      let currentIndex: number = st?.currentIndex || 0;
+      let mapping: any = st?.mapping || {};
+
+      if (clip && (clip !== st?.lastShortcutClip || !orders.length)) {
+        const parsed = await parseAnyClipboardData(clip);
+        if (parsed.rows.length > 0) {
+          orders = parsed.rows;
+          currentIndex = 0;
+          mapping = autoDetectMapping(parsed.headers);
+          chrome.storage?.local?.set({
+            orders,
+            headers: parsed.headers,
+            currentIndex: 0,
+            mapping,
+            lastShortcutClip: clip,
+          });
+        }
+      }
+
+      const row = orders[currentIndex];
+      if (!row) {
+        showToast("XFILL // COPY AN ORDER FIRST");
+        return;
+      }
+
+      const count = fillOrder(row, mapping);
+      if (count > 0 && orders.length > 1) {
+        const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
+        chrome.storage?.local?.set({ currentIndex: nextIdx });
+        showToast(`XFILL // FILLED ${count} -> NEXT: ${nextIdx + 1}/${orders.length}`);
+      }
     }, true);
 
-chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (window !== window.top && document.querySelectorAll("input, textarea, select").length === 0) return false;
       if (msg.action === "TOGGLE_FLOAT") {
         openFloatingXFill();

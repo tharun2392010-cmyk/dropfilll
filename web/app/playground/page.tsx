@@ -50,6 +50,7 @@ export default function PlaygroundPage() {
 
   const copyToClipboard = async (text: string, idx: number | 'custom') => {
     if (!text.trim()) return;
+    window.dispatchEvent(new CustomEvent('xfill-copied', { detail: text }));
     try {
       await navigator.clipboard.writeText(text);
     } catch {
