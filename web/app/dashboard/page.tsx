@@ -68,6 +68,7 @@ export default function DashboardPage() {
     a.click();
   };
 
+  const escHtml = (s: any) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   const handleDownloadGSTInvoice = () => {
     const invNo = 'XF-' + new Date().getFullYear() + '-' + String(Math.floor(1000 + Math.random() * 9000));
     const dateStr = new Date().toLocaleDateString('en-IN');
@@ -78,10 +79,10 @@ export default function DashboardPage() {
       <style>body{font-family:monospace;padding:40px;color:#000;max-width:720px;margin:auto}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #000;padding:10px;text-align:left;font-size:13px}.hdr{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:16px}</style>
       </head><body>
       <div class="hdr"><div><strong>XFILL TECHNOLOGIES</strong><br/>SAC: 998314 (SaaS Software)<br/>Tamil Nadu, India</div><div style="text-align:right"><strong>TAX INVOICE</strong><br/>Invoice #: ${invNo}<br/>Date: ${dateStr}</div></div>
-      <div style="margin-top:20px"><strong>BILLED TO:</strong><br/>${companyName || profile?.email}<br/>Email: ${profile?.email}<br/>${gstin ? 'GSTIN: ' + gstin.toUpperCase() : 'GSTIN: Unregistered / B2C'}</div>
+      <div style="margin-top:20px"><strong>BILLED TO:</strong><br/>${escHtml(companyName || profile?.email)}<br/>Email: ${escHtml(profile?.email)}<br/>${gstin ? 'GSTIN: ' + escHtml(gstin.toUpperCase()) : 'GSTIN: Unregistered / B2C'}</div>
       <table><tr><th>Description</th><th>Qty</th><th>Taxable (INR)</th><th>GST 18%</th><th>Total (INR)</th></tr>
       <tr><td>XFill ${profile?.rawPlan === 'team' ? 'Fleet (10 Workstations)' : 'Pro (2 Workstations)'} Subscription</td><td>1</td><td>₹${base}</td><td>₹${gst}</td><td><strong>₹${amount}.00</strong></td></tr></table>
-      <p style="margin-top:24px;font-size:12px">Computer-generated GST Tax Invoice · License Key: ${profile?.license_key || 'XF-ACTIVE'}</p>
+      <p style="margin-top:24px;font-size:12px">Computer-generated GST Tax Invoice · License Key: ${escHtml(profile?.license_key || 'XF-ACTIVE')}</p>
       <script>window.print();</script></body></html>`;
     const w = window.open('', '_blank');
     if (w) { w.document.write(html); w.document.close(); }
