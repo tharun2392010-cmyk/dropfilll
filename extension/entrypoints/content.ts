@@ -427,12 +427,11 @@ export default defineContentScript({
 
       let filled = 0;
       const usedKeys = new Set<string>();
-      const orderedIndices = inputs.map((_, idx) => idx).sort((a, b) => (scoreMatch(labels[a], SYNONYMS.pincode) >= 60 ? 0 : 1) - (scoreMatch(labels[b], SYNONYMS.pincode) >= 60 ? 0 : 1));
+      const usedInputs = new Set<number>();
 
-      orderedIndices.forEach((i) => {
-        const el = inputs[i];
+      // Pass 1: Handle radio buttons & explicit directLearned values first
+      inputs.forEach((el, i) => {
         if (el.disabled || ('readOnly' in el && el.readOnly)) return;
-
         if (el instanceof HTMLInputElement && el.type === 'radio') {
           const mode = (data.paymentMode || 'COD').toLowerCase();
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
@@ -453,46 +452,58 @@ export default defineContentScript({
             el.dispatchEvent(new Event('change', { bubbles: true }));
             filled++;
           }
+          usedInputs.add(i);
           return;
         }
-
         const directLearned = (el.name && learnedValues[el.name]) || (el.id && learnedValues[el.id]) || (labels[i] && learnedValues[labels[i]]);
         if (directLearned && !el.value) {
           setNativeValue(el, directLearned);
+          usedInputs.add(i);
           filled++;
-          return;
-        }
-        let bestKey = (el.name && learnedMap[el.name]) || learnedMap[labels[i]] || '';
-        let bestScore = bestKey && data[bestKey] && !usedKeys.has(bestKey) ? 100 : 0;
-
-        if (!bestScore && labels[i]) {
-          for (const [ck, kws] of Object.entries(SYNONYMS)) {
-            if (!data[ck] || usedKeys.has(ck)) continue;
-            if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
-            const s = scoreMatch(labels[i], kws, ck);
-            if (s > bestScore) { bestScore = s; bestKey = ck; }
-          }
-        }
-
-        if (!bestScore) {
-          const attrKey = inferByAttributes(el, labels[i]);
-          if (attrKey && data[attrKey] && !usedKeys.has(attrKey)) { bestKey = attrKey; bestScore = 60; }
-        }
-
-        if (bestKey === 'landmark' && data.city && data.landmark && data.landmark.toLowerCase() === data.city.toLowerCase()) { bestKey = ''; }
-        if (bestKey && bestScore >= 65 && data[bestKey] && isCompatibleValue(el, bestKey, data[bestKey])) {
-          setNativeValue(el, data[bestKey]);
-          usedKeys.add(bestKey);
-          filled++;
-        } else {
-          const fKey = el.name || el.id || labels[i];
-          const learnedVal = (fKey && learnedValues[fKey]) || (labels[i] && learnedValues[labels[i]]);
-          if (learnedVal && !el.value) {
-            setNativeValue(el, learnedVal);
-            filled++;
-          }
         }
       });
+
+      // Pass 2: Build global (Input x FieldKey) candidate matrix and solve by highest confidence first
+      type Candidate = { idx: number; key: string; score: number };
+      const candidates: Candidate[] = [];
+
+      inputs.forEach((el, i) => {
+        if (usedInputs.has(i) || el.disabled || ('readOnly' in el && el.readOnly)) return;
+        const pinBoost = scoreMatch(labels[i], SYNONYMS.pincode, 'pincode') >= 60 ? 5 : 0;
+
+        const learnedKey = (el.name && learnedMap[el.name]) || learnedMap[labels[i]] || '';
+        if (learnedKey && data[learnedKey] && isCompatibleValue(el, learnedKey, data[learnedKey])) {
+          candidates.push({ idx: i, key: learnedKey, score: 120 + pinBoost });
+        }
+
+        if (labels[i]) {
+          for (const [ck, kws] of Object.entries(SYNONYMS)) {
+            if (!data[ck]) continue;
+            if (ck === 'customerName' && (hasFirstName || hasLastName)) continue;
+            if (ck === 'landmark' && data.city && data.landmark && data.landmark.toLowerCase() === data.city.toLowerCase()) continue;
+            if (!isCompatibleValue(el, ck, data[ck])) continue;
+            const s = scoreMatch(labels[i], kws, ck);
+            if (s >= 65) candidates.push({ idx: i, key: ck, score: s + pinBoost });
+          }
+        }
+
+        const attrKey = inferByAttributes(el, labels[i]);
+        if (attrKey && data[attrKey] && isCompatibleValue(el, attrKey, data[attrKey])) {
+          candidates.push({ idx: i, key: attrKey, score: 62 + pinBoost });
+        }
+      });
+
+      // Sort highest confidence matches first (PIN code gets +5 boost so postal AJAX fires earliest)
+      candidates.sort((a, b) => b.score - a.score);
+
+      for (const cand of candidates) {
+        if (usedInputs.has(cand.idx) || usedKeys.has(cand.key)) continue;
+        const el = inputs[cand.idx];
+        setNativeValue(el, data[cand.key]);
+        usedInputs.add(cand.idx);
+        usedKeys.add(cand.key);
+        filled++;
+      }
 
       if (data.pincode && (data.city || data.state)) {
         [250, 700].forEach((delay) => {

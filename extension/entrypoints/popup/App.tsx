@@ -101,10 +101,10 @@ export default function App() {
       e.preventDefault();
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.id) return;
-      let res: any = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, { frameId: 0 }).catch(() => null);
+      let res: any = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, {}).catch(() => null);
       if (!res) {
         await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content-scripts/content.js"] }).catch(() => {});
-        res = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, { frameId: 0 }).catch(() => null);
+        res = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, {}).catch(() => null);
       }
       if (res?.filledCount > 0) setStatus({ message: "Filled " + res.filledCount + " fields.", type: "success" });
     };
@@ -119,10 +119,10 @@ export default function App() {
     try {
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
       if (!tab?.id) throw new Error('No active tab.');
-      let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+      let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, {}).catch(() => null);
       if (!res || !res.filledCount) {
         await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-scripts/content.js'] }).catch(() => {});
-        res = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+        res = await chrome.tabs.sendMessage(tab.id, { action: 'FILL_ROW', row, mapping }, {}).catch(() => null);
       }
       if (!res || !res.filledCount) {
         const exec = await chrome.scripting.executeScript({
@@ -194,7 +194,7 @@ export default function App() {
   const handleUndo = async () => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
-    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }, { frameId: 0 }).catch(() => null);
+    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'UNDO_FILL' }, {}).catch(() => null);
     if (!res?.restoredCount) {
       const exec = await chrome.scripting.executeScript({
         target: { tabId: tab.id },

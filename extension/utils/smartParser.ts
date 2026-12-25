@@ -26,6 +26,62 @@ const GLOBAL_HUBS: Record<string, string> = {
   toronto: 'Ontario', sydney: 'New South Wales', melbourne: 'Victoria'
 };
 
+
+const IN_PIN_PREFIX: Record<string, string> = {
+  "11": "Delhi", "12": "Haryana", "13": "Haryana", "14": "Punjab", "15": "Punjab", "16": "Chandigarh",
+  "17": "Himachal Pradesh", "18": "Jammu and Kashmir", "19": "Jammu and Kashmir",
+  "20": "Uttar Pradesh", "21": "Uttar Pradesh", "22": "Uttar Pradesh", "23": "Uttar Pradesh",
+  "24": "Uttar Pradesh", "25": "Uttar Pradesh", "26": "Uttar Pradesh", "27": "Uttar Pradesh", "28": "Uttar Pradesh",
+  "30": "Rajasthan", "31": "Rajasthan", "32": "Rajasthan", "33": "Rajasthan", "34": "Rajasthan",
+  "36": "Gujarat", "37": "Gujarat", "38": "Gujarat", "39": "Gujarat",
+  "40": "Maharashtra", "41": "Maharashtra", "42": "Maharashtra", "43": "Maharashtra", "44": "Maharashtra",
+  "45": "Madhya Pradesh", "46": "Madhya Pradesh", "47": "Madhya Pradesh", "48": "Madhya Pradesh",
+  "49": "Chhattisgarh", "50": "Telangana", "51": "Andhra Pradesh", "52": "Andhra Pradesh", "53": "Andhra Pradesh",
+  "56": "Karnataka", "57": "Karnataka", "58": "Karnataka", "59": "Karnataka",
+  "60": "Tamil Nadu", "61": "Tamil Nadu", "62": "Tamil Nadu", "63": "Tamil Nadu", "64": "Tamil Nadu",
+  "67": "Kerala", "68": "Kerala", "69": "Kerala",
+  "70": "West Bengal", "71": "West Bengal", "72": "West Bengal", "73": "West Bengal", "74": "West Bengal",
+  "75": "Odisha", "76": "Odisha", "77": "Odisha", "78": "Assam", "79": "North East",
+  "80": "Bihar", "81": "Bihar", "82": "Bihar", "83": "Jharkhand", "84": "Bihar", "85": "Bihar"
+};
+
+function enrichRowIntelligence(row: OrderRow, rawSource: string): OrderRow {
+  // 1. Extract email if present anywhere in raw text
+  if (!row.email) {
+    const em = rawSource.match(/\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/);
+    if (em) row.email = em[0].toLowerCase();
+  }
+  // 2. Extract quantity & weight from product/raw text
+  if (!row.quantity) {
+    const qm = rawSource.match(/(?:\bqty\s*[:\-]?\s*(\d+)|\b(\d+)\s*(?:pcs|pieces|sets|packs|boxes)\b|\b(\d+)\s*x\b)/i);
+    const qVal = qm?.[1] || qm?.[2] || qm?.[3];
+    if (qVal && Number(qVal) > 0 && Number(qVal) < 500) row.quantity = qVal;
+  }
+  if (!row.weight) {
+    const wm = rawSource.match(/\b(\d+(?:\.\d+)?)\s*(?:kg|kgs)\b/i);
+    if (wm) row.weight = wm[1];
+  }
+  // 3. Extract inline landmark out of address if landmark is empty
+  if (row.address && !row.landmark) {
+    const lm = row.address.match(/(?:,\s*|\b)((?:near|opp\.?|opposite|behind|beside|next to|landmark\s*[:\-]?)\s+[^,;\n]{3,45})/i);
+    if (lm && lm[1]) {
+      row.landmark = lm[1].replace(/^landmark\s*[:\-]?\s*/i, "").trim();
+      row.address = row.address.replace(lm[0], "").replace(/,\s*,/g, ",").replace(/^[,\s]+|[,\s]+$/g, "").trim();
+    }
+  }
+  // 4. Offline Indian 6-digit PIN -> State inference
+  if (row.pincode && !row.state && /^[1-9]\d{5}$/.test(row.pincode)) {
+    const inferred = IN_PIN_PREFIX[row.pincode.slice(0, 2)];
+    if (inferred) row.state = inferred;
+  }
+  // 5. Clean trailing city/state duplicates from address
+  if (row.address && row.city) {
+    const cityRx = new RegExp(",\\s*" + row.city.replace(/[-/\\^$*+?.()|[\]{}]/g, "\\const POSTAL_REGEX =") + "\\s*$", "i");
+    row.address = row.address.replace(cityRx, "").trim();
+  }
+  return row;
+}
+
 const POSTAL_REGEX = /\b(?:[1-9]\d{5}|\d{5}(?:-\d{4})?|[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}|[A-Z]\d[A-Z]\s?\d[A-Z]\d)\b/i;
 
 const CHATTER_REGEX = /\b(?:call before delivery|call me|gpay|phonepe|paytm|upi|screenshot sent|paid screenshot|pack safely|gift item|gift wrap|fragile|urgent delivery|before \d+\s*(?:am|pm)|hey bro[^\n]*|hi bro[^\n]*|pls send[^\n]*|please send[^\n]*|send fast[^\n]*|order details|whatsapp order)\b/i;
@@ -481,7 +537,7 @@ function parseSingleOrder(block: string): OrderRow | null {
     row.address = cleanAddrChunks.join(', ').replace(/^(?:send|deliver|ship|use|instead)\s+(?:to|at)?\s+/i, '');
   }
 
-  return Object.keys(row).length >= 2 ? row : null;
+  return Object.keys(row).length >= 2 ? enrichRowIntelligence(row, clean) : null;
 }
 
 export async function parseAnyClipboardData(rawText: string): Promise<{ headers: string[]; rows: OrderRow[] }> {
@@ -507,7 +563,7 @@ export async function parseAnyClipboardData(rawText: string): Promise<{ headers:
           if (!out.city && geo.city) out.city = geo.city;
           if (!out.state && geo.state) out.state = geo.state;
         }
-        if (Object.keys(out).length >= 2) mappedRows.push(out);
+        if (Object.keys(out).length >= 2) mappedRows.push(enrichRowIntelligence(out, Object.values(r).join(' ')));
       }
       if (mappedRows.length > 0) {
         const hSet = new Set<string>();

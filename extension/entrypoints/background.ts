@@ -41,7 +41,7 @@ export default defineBackground(() => {
             mapping = st.mapping || {};
           }
           if (!row) { sendResponse({ ok: false, filledCount: 0, message: 'Paste & Parse first.' }); return; }
-          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }, { frameId: 0 }).catch(() => null);
+          const res: any = await chrome.tabs.sendMessage(sender.tab!.id!, { action: 'FILL_ROW', row, mapping }, {}).catch(() => null);
           sendResponse({
             ok: (res?.filledCount || 0) > 0,
             filledCount: res?.filledCount || 0,
@@ -60,10 +60,10 @@ export default defineBackground(() => {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (!tab?.id) return;
 
-    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'RUN_SHORTCUT' }, { frameId: 0 }).catch(() => null);
+    let res: any = await chrome.tabs.sendMessage(tab.id, { action: 'RUN_SHORTCUT' }, {}).catch(() => null);
     if (!res) {
       await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ['content-scripts/content.js'] }).catch(() => {});
-      await chrome.tabs.sendMessage(tab.id, { action: 'RUN_SHORTCUT' }, { frameId: 0 }).catch(() => null);
+      await chrome.tabs.sendMessage(tab.id, { action: 'RUN_SHORTCUT' }, {}).catch(() => null);
     }
   });
 });
