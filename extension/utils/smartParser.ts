@@ -535,7 +535,7 @@ function parseSingleOrder(block: string): OrderRow | null {
       if (!row.email) row.email = part.toLowerCase();
       continue;
     }
-    const partNoPhoneLabel=part.replace(/^(?:mob|mobile|ph|phone|phn|tel|whatsapp|contact)\s*[:\-]\s*/i,"").trim();if (isPhoneChunk(partNoPhoneLabel)) {
+    const partNoPhoneLabel=part.replace(/^(?:mob|mobile|ph|phone|phn|tel|whatsapp|contact)\s*[:\-]\s*/i,"").trim();if (!POSTAL_REGEX.test(partNoPhoneLabel) && isPhoneChunk(partNoPhoneLabel)) {
       if (!row.phone) {
         const ph = extractPhonesFromChunk(partNoPhoneLabel);
         if (ph.primary) {
