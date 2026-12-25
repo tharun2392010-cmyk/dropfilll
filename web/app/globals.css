@@ -246,3 +246,24 @@ html:not(.dark) .xfill-studio input:focus, html:not(.dark) .xfill-studio select:
   color: var(--sb-accent-fg) !important;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
 }
+
+
+/* Guaranteed Light Mode overrides for Navbar & Featured PRO Card */
+html:not(.dark) header {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) header a,
+html:not(.dark) header span {
+  color: #09090b !important;
+}
+html:not(.dark) header a.bg-white,
+html:not(.dark) header button.bg-white {
+  background-color: #09090b !important;
+  color: #ffffff !important;
+}
+html:not(.dark) [class*="bg-[#141925]"] {
+  background-color: #ffffff !important;
+  border-color: #09090b !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.1) !important;
+}
