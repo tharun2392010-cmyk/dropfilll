@@ -769,6 +769,7 @@ export default defineContentScript({
         if (sel.length >= 5) chrome.storage?.local?.set({ lastCopiedText: sel });
       } catch {}
     }, true);
+
     window.addEventListener("message", (e: MessageEvent) => {
       if (e?.data?.type === "XFILL_COPIED") {
         const txt = String(e.data.text || "").trim();
@@ -776,8 +777,8 @@ export default defineContentScript({
       }
     });
 
-    // XFILL_INPAGE_SHORTCUT: Alt+X or Alt+Shift+F -> Instant Parse + Auto-Fill + Auto-Advance
-    if (!(window as any).__xfillKeyBound) { (window as any).__xfillKeyBound = true; document.addEventListener("keydown", async (e) => {
+    // Global Alt+X or Alt+Shift+F shortcut (runs on document capture phase)
+    document.addEventListener("keydown", async (e) => {
       const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
       const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
       if (!isAltShiftF && !isAltX) return;
@@ -824,18 +825,21 @@ export default defineContentScript({
         chrome.storage?.local?.set({ currentIndex: nextIdx });
         showToast(`XFILL // FILLED ${count} -> NEXT: ${nextIdx + 1}/${orders.length}`);
       }
-    }, true); }
+    }, true);
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-      if (window !== window.top && document.querySelectorAll("input, textarea, select").length === 0) return false;
       if (msg.action === "TOGGLE_FLOAT") {
         openFloatingXFill();
         sendResponse({ ok: true });
         return true;
       }
-      if (msg?.action === 'UNDO_FILL') sendResponse({ success: true, restoredCount: undoLastFill() });
-      else if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
+      if (msg?.action === 'UNDO_FILL') {
+        sendResponse({ success: true, restoredCount: undoLastFill() });
+        return true;
+      }
+      if (msg?.action === 'FILL_ROW' || msg?.type === 'FILL_ORDER' || msg?.row || msg?.order || msg?.data) {
         sendResponse({ success: true, filledCount: fillOrder(msg.row || msg.order || msg.data || msg, msg.defaults) });
+        return true;
       }
       return true;
     });
