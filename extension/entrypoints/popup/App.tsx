@@ -94,12 +94,19 @@ export default function App() {
 
   // SIDEPANEL_SHORTCUT_HOOK: Alt+X or Alt+Shift+F works even when Side Panel is focused!
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = async (e: KeyboardEvent) => {
       const isAltShiftF = e.altKey && e.shiftKey && (e.code === 'KeyF' || e.key.toLowerCase() === 'f');
       const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === 'KeyX' || e.key.toLowerCase() === 'x');
       if (!isAltShiftF && !isAltX) return;
       e.preventDefault();
-      handleParseAndFill();
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id) return;
+      let res: any = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, { frameId: 0 }).catch(() => null);
+      if (!res) {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content-scripts/content.js"] }).catch(() => {});
+        res = await chrome.tabs.sendMessage(tab.id, { action: "RUN_SHORTCUT" }, { frameId: 0 }).catch(() => null);
+      }
+      if (res?.filledCount > 0) setStatus({ message: "Filled " + res.filledCount + " fields.", type: "success" });
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -150,7 +157,7 @@ export default function App() {
                 if (used.has(key) || !r[key]) continue;
                 if (rx.test(sig)) {
                   let val = String(r[key]);
-                  if (key === "phone" && (el as HTMLInputElement).maxLength === 10) val = val.replace(/D/g, "").slice(-10);
+                  if (key === "phone" && (el as HTMLInputElement).maxLength === 10) val = val.replace(/\D/g, "").slice(-10);
                   const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
                   const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
                   if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, val);
@@ -199,7 +206,7 @@ export default function App() {
               if ((el as HTMLInputElement).checked) { (el as HTMLInputElement).checked = false; count++; }
               return;
             }
-            if (el.value && el.defaultValue !== el.value) {
+            if (el.dataset.dfFilled === "1" || (el.value && el.defaultValue !== el.value)) {
               const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
               const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
               if (setter && !(el instanceof HTMLSelectElement)) setter.call(el, el.defaultValue || '');
@@ -293,7 +300,7 @@ export default function App() {
                 flexShrink: 0
               }}>
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#09090b" strokeWidth="2.4" strokeLinecap="square"><path d="M12 2L21 7V17L12 22L3 17V7L12 2Z"/><path d="M12 22V12"/><path d="M21 7L12 12L3 7"/><circle cx="12" cy="7" r="1.5" fill="#09090b" stroke="none"/></svg>
-                {planTier.toUpperCase()}
+                PRO
               </span>
             )}
           </div>

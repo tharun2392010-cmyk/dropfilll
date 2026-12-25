@@ -1,5 +1,6 @@
 import { parseAnyClipboardData } from "../utils/smartParser";
 import { autoDetectMapping } from "../utils/mapper";
+
 export default defineContentScript({
   matches: ['<all_urls>'],
   main() {
@@ -39,12 +40,11 @@ export default defineContentScript({
       const digits = String(raw || '').replace(/\D/g, '');
       if (digits.length < 7 || digits.length > 15) return false;
       if (/^(\d)\1+$/.test(digits)) return false;
-      const tail10 = digits.slice(-10);
-      const blocked = new Set(['0000000000']);
-      if (blocked.has(tail10)) return false;
+      if (digits.slice(-10) === '0000000000') return false;
       return true;
     }
 
+    let fillGen = 0;
     let lastActiveOrder: Record<string, string> = {};
     let learnedMap: Record<string, string> = {};
     let learnedValues: Record<string, string> = {};
@@ -154,10 +154,6 @@ export default defineContentScript({
     document.addEventListener("focusout", (e) => learnFromField(e.target as any), true);
 
     const norm = (s: string) => s.toLowerCase().replace(/[_:\-\/\\().*]+/g, ' ').replace(/\s+/g, ' ').trim();
-    const isVisible = (el: HTMLElement) => {
-      const st = window.getComputedStyle(el);
-      return st.display !== 'none' && st.visibility !== 'hidden' && el.offsetParent !== null;
-    };
 
     function isIgnoredElement(el: HTMLElement): boolean {
       if (el.closest('[data-xfill-ignore], nav, header, footer, [role="search"]')) return true;
@@ -237,29 +233,39 @@ export default defineContentScript({
       return true;
     }
 
-    function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string, recordUndo = true) {
-      if (recordUndo) {
-        undoSnapshot.push({ el, prevVal: el.value, prevChecked: el instanceof HTMLInputElement ? el.checked : undefined });
-      }
+    function applyDomValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string) {
       if (el instanceof HTMLSelectElement) {
         const target = val.toLowerCase().trim();
         const aliases = [target, ...(STATE_CODES[target] || [])];
         const opt = Array.from(el.options).find(o => aliases.some(a => o.value.toLowerCase() === a || o.text.toLowerCase() === a || (a.length >= 3 && o.text.toLowerCase().includes(a))));
-        if (opt) el.value = opt.value;
+        el.value = opt ? opt.value : val;
       } else {
         const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
         const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
-        let finalVal = val;
-        if (el instanceof HTMLInputElement && el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(-10);
-        if (el instanceof HTMLInputElement && el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(0, 6);
-        if (setter) setter.call(el, finalVal); else el.value = finalVal;
+        if (setter) setter.call(el, val);
+        else el.value = val;
         if ((el as any)._valueTracker) (el as any)._valueTracker.setValue("");
       }
-      el.dispatchEvent(new Event('focus', { bubbles: true }));
       el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+      el.dispatchEvent(new Event('blur', { bubbles: true }));
+    }
+
+    function setNativeValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, val: string, recordUndo = true) {
+      if (recordUndo && !undoSnapshot.some(item => item.el === el)) {
+        undoSnapshot.push({ el, prevVal: el.value, prevChecked: el instanceof HTMLInputElement ? el.checked : undefined });
+      }
+      let finalVal = val;
+      if (el instanceof HTMLInputElement && !(el instanceof HTMLSelectElement)) {
+        if (el.maxLength === 10 && /\d{10,}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(-10);
+        if (el.maxLength === 6 && /\d{6}/.test(val.replace(/\D/g, ''))) finalVal = val.replace(/\D/g, '').slice(0, 6);
+      }
+
+      el.dispatchEvent(new Event('focus', { bubbles: true }));
+      applyDomValue(el, finalVal);
       el.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowDown' }));
       el.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true, key: 'Enter' }));
-      el.dispatchEvent(new Event('change', { bubbles: true }));
+
       if (el.getAttribute('role') === 'combobox' || el.getAttribute('aria-autocomplete') || el.closest('[class*="select"], [class*="Select"]')) {
         setTimeout(() => {
           const opts = Array.from(document.querySelectorAll('[role="option"], .MuiAutocomplete-option, [class*="option"], [class*="menu"] div')) as HTMLElement[];
@@ -267,7 +273,7 @@ export default defineContentScript({
           if (match) match.click();
         }, 120);
       }
-      el.dispatchEvent(new Event('blur', { bubbles: true }));
+
       const prevOutline = el.style.outline, prevBg = el.style.backgroundColor;
       el.style.transition = 'outline 0.2s ease, background-color 0.3s ease';
       el.style.outline = '2px solid #000000';
@@ -278,38 +284,48 @@ export default defineContentScript({
     }
 
     function undoLastFill(): number {
-      let fallbackCount = 0;
+      let count = 0;
+      const handled = new Set<HTMLElement>();
+
+      if (undoSnapshot.length > 0) {
+        for (const item of undoSnapshot) {
+          if (!item.el || !document.contains(item.el)) continue;
+          if (item.el instanceof HTMLInputElement && (item.el.type === "radio" || item.el.type === "checkbox")) {
+            item.el.checked = Boolean(item.prevChecked);
+            item.el.dispatchEvent(new Event("change", { bubbles: true }));
+          } else {
+            applyDomValue(item.el, item.prevVal);
+          }
+          delete item.el.dataset.dfFilled;
+          item.el.style.outline = '';
+          item.el.style.backgroundColor = '';
+          handled.add(item.el);
+          count++;
+        }
+        undoSnapshot = [];
+      }
+
       document.querySelectorAll('[data-df-filled="1"]').forEach((node) => {
         const el = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
-        if (el.type === "radio" || el.type === "checkbox") (el as HTMLInputElement).checked = false;
-        else setNativeValue(el, "");
-        delete el.dataset.dfFilled;
-        fallbackCount++;
-      });
-      if (fallbackCount > 0) return fallbackCount;
-
-      if (!undoSnapshot.length) return 0;
-      const count = undoSnapshot.length;
-      for (const item of undoSnapshot) {
-        if (item.el instanceof HTMLInputElement && item.prevChecked !== undefined) {
-          item.el.checked = item.prevChecked;
-          item.el.dispatchEvent(new Event("change", { bubbles: true }));
+        if (handled.has(el)) return;
+        if (el instanceof HTMLInputElement && (el.type === "radio" || el.type === "checkbox")) {
+          el.checked = false;
+          el.dispatchEvent(new Event("change", { bubbles: true }));
         } else {
-          const proto = item.el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-          const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
-          if (setter && !(item.el instanceof HTMLSelectElement)) setter.call(item.el, item.prevVal);
-          else item.el.value = item.prevVal;
-          if ((item.el as any)._valueTracker) (item.el as any)._valueTracker.setValue("");
-          item.el.dispatchEvent(new Event("input", { bubbles: true }));
-          item.el.dispatchEvent(new Event("change", { bubbles: true }));
+          applyDomValue(el, el.defaultValue || "");
         }
-        delete item.el.dataset.dfFilled;
-      }
-      undoSnapshot = [];
+        delete el.dataset.dfFilled;
+        el.style.outline = '';
+        el.style.backgroundColor = '';
+        count++;
+      });
+
+      if (count > 0) showToast(`XFILL // UNDID ${count} FIELDS`);
       return count;
     }
 
     function fillOrder(order: Record<string, any>, defaults?: Record<string, any>): number {
+      const myGen = ++fillGen;
       undoSnapshot = [];
       const merged = { ...(defaults || {}), ...(order || {}) };
       const data: Record<string, string> = {};
@@ -327,7 +343,6 @@ export default defineContentScript({
         if (bestKey && bestScore >= 48 && !data[bestKey]) data[bestKey] = sanitize(v);
       }
 
-      // Derive First Name & Last Name automatically from Customer Name
       if (data.customerName && (!data.firstName || !data.lastName)) {
         const nameParts = data.customerName.trim().split(/\s+/);
         if (!data.firstName) data.firstName = nameParts[0] || '';
@@ -383,8 +398,6 @@ export default defineContentScript({
 
       if (!hasAddr2 && data.address2) data.address = [data.address, data.address2].filter(Boolean).join(", ");
       if (hasAddr2 && !data.address2 && data.landmark) data.address2 = data.landmark;
-      
-      
       if (!hasLandmark && data.landmark) data.address = [data.address, data.landmark].filter(Boolean).join(', ');
       if (!hasCity && !hasPin && (data.city || data.state || data.pincode)) {
         data.address = [data.address, data.city, data.state, data.pincode].filter(Boolean).join(', ');
@@ -403,7 +416,11 @@ export default defineContentScript({
           const rt = norm(`${el.value} ${el.name} ${labels[i]}`);
           if ((mode === 'cod' && (rt.includes('cod') || rt.includes('cash on delivery'))) || (mode === 'prepaid' && (rt.includes('prepaid') || rt.includes('online')))) {
             undoSnapshot.push({ el, prevVal: el.value, prevChecked: el.checked });
-            el.click(); el.checked = true; el.dispatchEvent(new Event('change', { bubbles: true })); filled++;
+            el.click();
+            el.checked = true;
+            el.dataset.dfFilled = '1';
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+            filled++;
           }
           return;
         }
@@ -446,7 +463,6 @@ export default defineContentScript({
         }
       });
 
-      // Double anti-overwrite lock for slow AJAX PIN lookups (250ms & 700ms)
       if (data.pincode && (data.city || data.state)) {
         [250, 700].forEach((delay) => {
           setTimeout(() => {
@@ -466,28 +482,27 @@ export default defineContentScript({
       return filled;
     }
 
-    
-    // Draggable Floating XFill Panel (Flagship Smoked Glass + Magnetic Snap-Back)
     function openFloatingXFill() {
       const existing = document.getElementById("xfill-floating-panel");
       if (existing) { existing.remove(); return; }
+
+      const getHomePos = () => ({ left: Math.max(12, window.innerWidth - 376), top: 12 });
+      const homePos = getHomePos();
 
       const panel = document.createElement("div");
       panel.id = "xfill-floating-panel";
       panel.setAttribute("data-xfill-ignore", "true");
       Object.assign(panel.style, {
         position: "fixed",
-        top: "6px",
-        right: "24px",
+        top: homePos.top + "px",
+        left: homePos.left + "px",
         width: "352px",
-        background: "linear-gradient(165deg, rgba(22, 26, 35, 0.88) 0%, rgba(10, 12, 16, 0.92) 100%)",
+        background: "linear-gradient(165deg, rgba(22, 26, 35, 0.92) 0%, rgba(10, 12, 16, 0.95) 100%)",
         backdropFilter: "blur(28px) saturate(180%)",
-        WebkitBackdropFilter: "blur(28px) saturate(180%)",
         color: "#ffffff",
         border: "1px solid rgba(255, 255, 255, 0.22)",
-        borderTopColor: "rgba(255, 255, 255, 0.38)",
         borderRadius: "14px",
-        boxShadow: "0 28px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.24)",
+        boxShadow: "0 28px 70px rgba(0, 0, 0, 0.85)",
         zIndex: "2147483647",
         fontFamily: "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
         padding: "13px",
@@ -497,256 +512,96 @@ export default defineContentScript({
       });
 
       const header = document.createElement("div");
-      header.setAttribute("data-xfill-ignore", "true");
       Object.assign(header.style, {
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        padding: "6px 9px",
-        borderRadius: "9px",
-        background: "rgba(255, 255, 255, 0.05)",
-        border: "1px solid rgba(255, 255, 255, 0.12)",
-        cursor: "grab",
-        userSelect: "none",
-      });
-
-      const titleWrap = document.createElement("div");
-      Object.assign(titleWrap.style, { display: "flex", alignItems: "center", gap: "7px" });
-
-      const dot = document.createElement("span");
-      Object.assign(dot.style, {
-        width: "7px",
-        height: "7px",
-        borderRadius: "999px",
-        backgroundColor: "#ffffff",
-        boxShadow: "0 0 8px rgba(255,255,255,0.8)",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+        padding: "6px 9px", borderRadius: "9px",
+        background: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.12)",
+        cursor: "grab", userSelect: "none",
       });
 
       const title = document.createElement("span");
       title.textContent = "XFILL // FLOATING ENGINE";
-      Object.assign(title.style, { fontWeight: "800", fontSize: "10.5px", letterSpacing: "0.08em", color: "#ffffff" });
-
-      titleWrap.appendChild(dot);
-      titleWrap.appendChild(title);
-
-      const closeBtn = document.createElement("button");
-      closeBtn.type = "button";
-      closeBtn.textContent = "CLOSE";
-      Object.assign(closeBtn.style, {
-        background: "rgba(255, 255, 255, 0.06)",
-        color: "#e2e8f0",
-        border: "1px solid rgba(255, 255, 255, 0.16)",
-        borderRadius: "6px",
-        padding: "4px 9px",
-        fontSize: "9.5px",
-        fontWeight: "800",
-        letterSpacing: "0.06em",
-        cursor: "pointer",
-      });
-      closeBtn.onmouseenter = () => { closeBtn.style.background = "rgba(255,255,255,0.16)"; closeBtn.style.color = "#ffffff"; };
-      closeBtn.onmouseleave = () => { closeBtn.style.background = "rgba(255,255,255,0.06)"; closeBtn.style.color = "#e2e8f0"; };
-      closeBtn.onclick = () => panel.remove();
+      Object.assign(title.style, { fontWeight: "800", fontSize: "10.5px", letterSpacing: "0.08em" });
 
       const hdrBtns = document.createElement("div");
       Object.assign(hdrBtns.style, { display: "flex", gap: "5px" });
 
-      const dockBtn = document.createElement("button");
-      dockBtn.type = "button";
-      dockBtn.textContent = "DOCK";
-      Object.assign(dockBtn.style, {
-        background: "rgba(255, 255, 255, 0.08)",
-        color: "#ffffff",
-        border: "1px solid rgba(255, 255, 255, 0.22)",
-        borderRadius: "6px",
-        padding: "4px 8px",
-        fontSize: "9.5px",
-        fontWeight: "800",
-        letterSpacing: "0.06em",
-        cursor: "pointer",
-      });
-      dockBtn.onclick = () => {
-        panel.style.transition = "all 0.28s cubic-bezier(0.2, 0.85, 0.25, 1)";
-        panel.style.left = "auto";
-        panel.style.right = "24px";
-        panel.style.top = "24px";
+      const mkBtn = (label: string, primary = false) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        Object.assign(b.style, {
+          background: primary ? "#ffffff" : "rgba(255, 255, 255, 0.08)",
+          color: primary ? "#09090b" : "#ffffff",
+          border: "1px solid rgba(255, 255, 255, 0.2)",
+          borderRadius: "6px",
+          padding: "5px 9px",
+          fontSize: "10px",
+          fontWeight: "800",
+          letterSpacing: "0.06em",
+          cursor: "pointer",
+        });
+        return b;
       };
 
-      hdrBtns.appendChild(dockBtn);
-      hdrBtns.appendChild(closeBtn);
-      header.appendChild(titleWrap);
-      header.appendChild(hdrBtns);
-
-      const ta = document.createElement("textarea");
-      ta.rows = 3;
-      ta.placeholder = "Paste customer order text...";
-      ta.setAttribute("data-xfill-ignore", "true");
-      Object.assign(ta.style, {
-        width: "100%",
-        backgroundColor: "rgba(255, 255, 255, 0.97)",
-        color: "#09090b",
-        border: "1.5px solid rgba(255, 255, 255, 0.7)",
-        borderRadius: "9px",
-        padding: "9px 11px",
-        fontSize: "12px",
-        fontWeight: "600",
-        lineHeight: "1.45",
-        resize: "none",
-        outline: "none",
-        boxSizing: "border-box",
-        boxShadow: "0 4px 14px rgba(0,0,0,0.3), inset 0 1px 2px rgba(0,0,0,0.06)",
-      });
-
-      const primaryRow = document.createElement("div");
-      Object.assign(primaryRow.style, { display: "grid", gridTemplateColumns: "1fr 1.25fr", gap: "7px" });
-
-      const parseBtn = document.createElement("button");
-      parseBtn.type = "button";
-      parseBtn.textContent = "PARSE";
-      Object.assign(parseBtn.style, {
-        background: "rgba(255, 255, 255, 0.1)",
-        backdropFilter: "blur(12px)",
-        color: "#ffffff",
-        border: "1px solid rgba(255, 255, 255, 0.28)",
-        borderRadius: "8px",
-        padding: "9px 12px",
-        fontSize: "11px",
-        fontWeight: "800",
-        letterSpacing: "0.05em",
-        cursor: "pointer",
-        boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18)",
-      });
-
-      const fillBtn = document.createElement("button");
-      fillBtn.type = "button";
-      fillBtn.textContent = "AUTO-FILL";
-      Object.assign(fillBtn.style, {
-        background: "linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%)",
-        color: "#09090b",
-        border: "1px solid #ffffff",
-        borderRadius: "8px",
-        padding: "9px 12px",
-        fontSize: "11px",
-        fontWeight: "800",
-        letterSpacing: "0.05em",
-        cursor: "pointer",
-        boxShadow: "0 6px 20px rgba(255,255,255,0.22), inset 0 1px 0 #ffffff",
-      });
-
-      const utilityRow = document.createElement("div");
-      Object.assign(utilityRow.style, { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "7px" });
-
-      const undoBtn = document.createElement("button");
-      undoBtn.type = "button";
-      undoBtn.textContent = "UNDO FILL";
-      Object.assign(undoBtn.style, {
-        width: "100%",
-        background: "rgba(255, 255, 255, 0.04)",
-        color: "#cbd5e1",
-        border: "1px solid rgba(255, 255, 255, 0.14)",
-        borderRadius: "7px",
-        padding: "6px 10px",
-        fontSize: "10px",
-        fontWeight: "700",
-        letterSpacing: "0.06em",
-        cursor: "pointer",
-      });
-      undoBtn.onmouseenter = () => { undoBtn.style.background = "rgba(255,255,255,0.11)"; undoBtn.style.color = "#ffffff"; };
-      undoBtn.onmouseleave = () => { undoBtn.style.background = "rgba(255,255,255,0.04)"; undoBtn.style.color = "#cbd5e1"; };
-
-      const status = document.createElement("div");
-      Object.assign(status.style, { fontSize: "11px", fontWeight: "700", color: "#e2e8f0", minHeight: "14px", paddingLeft: "2px" });
-
-      let floatOrders: any[] = [];
-      let floatIdx = 0;
-      let floatMap: any = {};
-
-      parseBtn.onclick = async () => {
-        status.style.color = "#cbd5e1";
-        status.textContent = "PARSING...";
-        const txt = ta.value.trim();
-        if (!txt) { status.style.color = "#fca5a5"; status.textContent = "Paste order text first."; return; }
-        const parsed = await parseAnyClipboardData(txt);
-        if (!parsed.rows.length) { status.style.color = "#fca5a5"; status.textContent = "No order detected."; return; }
-        floatOrders = parsed.rows;
-        floatIdx = 0;
-        floatMap = autoDetectMapping(parsed.headers);
-        chrome.storage?.local?.set({ orders: floatOrders, headers: parsed.headers, currentIndex: 0, mapping: floatMap });
-        status.style.color = "#86efac";
-        status.textContent = `Parsed ${floatOrders.length} order(s). Ready to auto-fill.`;
-      };
-
-      fillBtn.onclick = async () => {
-        status.style.color = "#cbd5e1";
-        status.textContent = "FILLING...";
-        if (!floatOrders.length && ta.value.trim()) {
-          const parsed = await parseAnyClipboardData(ta.value.trim());
-          if (parsed.rows.length) {
-            floatOrders = parsed.rows;
-            floatIdx = 0;
-            floatMap = autoDetectMapping(parsed.headers);
-          }
-        }
-        if (!floatOrders.length) {
-          const st: any = await new Promise((res) => chrome.storage?.local?.get(["orders", "currentIndex", "mapping"], res));
-          if (st?.orders?.length) {
-            floatOrders = st.orders;
-            floatIdx = st.currentIndex || 0;
-            floatMap = st.mapping || {};
-          }
-        }
-        const row = floatOrders[floatIdx];
-        if (!row) { status.style.color = "#fca5a5"; status.textContent = "Paste & Parse first."; return; }
-        const count = fillOrder(row, floatMap);
-        status.style.color = count > 0 ? "#86efac" : "#fca5a5";
-        status.textContent = count > 0 ? `Filled ${count} fields.` : "No matching fields on page.";
-      };
-
-      undoBtn.onclick = () => {
-        const restored = undoLastFill();
-        status.style.color = "#ffffff";
-        status.textContent = restored ? `Undid ${restored} fields.` : "Nothing to undo.";
-      };
-
-      primaryRow.appendChild(parseBtn);
-      primaryRow.appendChild(fillBtn);
-      utilityRow.appendChild(undoBtn);
-      panel.appendChild(header);
-      panel.appendChild(ta);
-      panel.appendChild(primaryRow);
-      panel.appendChild(utilityRow);
-      panel.appendChild(status);
-      document.body.appendChild(panel);
-
-      // Initialize with explicit numeric left/top so CSS transitions & magnetic snap always animate smoothly
-      const getHomePos = () => ({
-        left: Math.max(12, window.innerWidth - panel.offsetWidth - 24),
-        top: 6,
-      });
-      const initPos = getHomePos();
-      panel.style.right = "auto";
-      panel.style.left = initPos.left + "px";
-      panel.style.top = initPos.top + "px";
-
+      const dockBtn = mkBtn("DOCK");
+      const closeBtn = mkBtn("CLOSE");
+      closeBtn.onclick = () => panel.remove();
       dockBtn.onclick = () => {
         const home = getHomePos();
-        panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
         panel.style.left = home.left + "px";
         panel.style.top = home.top + "px";
       };
+      hdrBtns.append(dockBtn, closeBtn);
+      header.append(title, hdrBtns);
+
+      const box = document.createElement("textarea");
+      box.rows = 3;
+      box.placeholder = "Paste customer order text...";
+      Object.assign(box.style, {
+        width: "100%", boxSizing: "border-box", borderRadius: "8px",
+        border: "1px solid rgba(255,255,255,0.2)", background: "#ffffff", color: "#09090b",
+        padding: "8px", fontSize: "12px", resize: "none",
+      });
+
+      const rowBtns = document.createElement("div");
+      Object.assign(rowBtns.style, { display: "grid", gridTemplateColumns: "1fr 1fr 0.8fr", gap: "6px" });
+      const fillBtn = mkBtn("AUTO-FILL", true);
+      const undoBtn = mkBtn("UNDO");
+      const clearBtn = mkBtn("CLEAR");
+
+      fillBtn.onclick = async () => {
+        const raw = box.value.trim();
+        if (raw) {
+          const parsed = await parseAnyClipboardData(raw);
+          if (parsed.rows.length) {
+            const det = autoDetectMapping(parsed.headers);
+            chrome.storage?.local?.set({ orders: parsed.rows, headers: parsed.headers, currentIndex: 0, mapping: det });
+            fillOrder(parsed.rows[0], det);
+            return;
+          }
+        }
+        chrome.storage?.local?.get(["orders", "currentIndex", "mapping"], (st: any) => {
+          const row = st?.orders?.[st?.currentIndex || 0];
+          if (row) fillOrder(row, st?.mapping || {});
+          else showToast("XFILL // PASTE ORDER FIRST");
+        });
+      };
+      undoBtn.onclick = () => undoLastFill();
+      clearBtn.onclick = () => { box.value = ""; };
+      rowBtns.append(fillBtn, undoBtn, clearBtn);
+
+      panel.append(header, box, rowBtns);
+      document.body.appendChild(panel);
 
       let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
       header.addEventListener("mousedown", (e) => {
         if (e.target === closeBtn || e.target === dockBtn) return;
         dragging = true;
-        panel.style.transition = "none";
         header.style.cursor = "grabbing";
         const rect = panel.getBoundingClientRect();
-        origLeft = rect.left;
-        origTop = rect.top;
-        startX = e.clientX;
-        startY = e.clientY;
-        panel.style.left = origLeft + "px";
-        panel.style.top = origTop + "px";
+        origLeft = rect.left; origTop = rect.top;
+        startX = e.clientX; startY = e.clientY;
       });
       window.addEventListener("mousemove", (e) => {
         if (!dragging) return;
@@ -757,42 +612,24 @@ export default defineContentScript({
         if (!dragging) return;
         dragging = false;
         header.style.cursor = "grab";
-        const rect = panel.getBoundingClientRect();
-        const home = getHomePos();
-        if (Math.abs(rect.left - home.left) <= 200 && rect.top <= 140) {
-          panel.style.transition = "left 0.26s cubic-bezier(0.2, 0.85, 0.25, 1), top 0.26s cubic-bezier(0.2, 0.85, 0.25, 1)";
-          panel.style.left = home.left + "px";
-          panel.style.top = home.top + "px";
-        }
       });
     }
 
-    
-    
-    
-    // Capture copied text from Ctrl+C or webpage Copy buttons
     document.addEventListener("copy", () => {
       try {
         const sel = String(window.getSelection()?.toString() || "").trim();
-        if (sel.length >= 5) chrome.storage?.local?.set({ lastCopiedText: sel });
+        if (sel.length >= 4) chrome.storage?.local?.set({ lastCopiedText: sel });
       } catch {}
     }, true);
 
     window.addEventListener("message", (e: MessageEvent) => {
       if (e?.data?.type === "XFILL_COPIED") {
         const txt = String(e.data.text || "").trim();
-        if (txt.length >= 5) chrome.storage?.local?.set({ lastCopiedText: txt });
+        if (txt.length >= 4) chrome.storage?.local?.set({ lastCopiedText: txt });
       }
     });
 
-    // Global Alt+X or Alt+Shift+F shortcut (runs on document capture phase)
-    document.addEventListener("keydown", async (e) => {
-      const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
-      const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
-      if (!isAltShiftF && !isAltX) return;
-      e.preventDefault();
-      e.stopPropagation();
-
+    async function runShortcutParseAndFill() {
       let clip = "";
       try { clip = (await navigator.clipboard.readText()).trim(); } catch {}
 
@@ -811,7 +648,7 @@ export default defineContentScript({
           orders = parsed.rows;
           currentIndex = 0;
           mapping = autoDetectMapping(parsed.headers);
-          chrome.storage?.local?.set({
+          await chrome.storage?.local?.set({
             orders,
             headers: parsed.headers,
             currentIndex: 0,
@@ -824,21 +661,47 @@ export default defineContentScript({
       const row = orders[currentIndex];
       if (!row) {
         showToast("XFILL // COPY AN ORDER FIRST");
-        return;
+        return 0;
       }
 
       const count = fillOrder(row, mapping);
       if (count > 0 && orders.length > 1) {
         const nextIdx = currentIndex < orders.length - 1 ? currentIndex + 1 : 0;
-        chrome.storage?.local?.set({ currentIndex: nextIdx });
+        await chrome.storage?.local?.set({ currentIndex: nextIdx });
         showToast(`XFILL // FILLED ${count} -> NEXT: ${nextIdx + 1}/${orders.length}`);
       }
+      return count;
+    }
+
+    let shortcutLock = false;
+    document.addEventListener("keydown", async (e) => {
+      const isAltShiftF = e.altKey && e.shiftKey && (e.code === "KeyF" || e.key.toLowerCase() === "f");
+      const isAltX = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyX" || e.key.toLowerCase() === "x");
+      const isAltZ = e.altKey && !e.ctrlKey && !e.metaKey && (e.code === "KeyZ" || e.key.toLowerCase() === "z");
+
+      if (isAltZ) {
+        e.preventDefault();
+        e.stopPropagation();
+        undoLastFill();
+        return;
+      }
+
+      if (!isAltShiftF && !isAltX) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (shortcutLock) return;
+      shortcutLock = true;
+      try { await runShortcutParseAndFill(); } finally { setTimeout(() => { shortcutLock = false; }, 350); }
     }, true);
 
     chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       if (msg.action === "TOGGLE_FLOAT") {
         openFloatingXFill();
         sendResponse({ ok: true });
+        return true;
+      }
+      if (msg?.action === 'RUN_SHORTCUT') {
+        runShortcutParseAndFill().then((filledCount) => sendResponse({ ok: filledCount > 0, filledCount }));
         return true;
       }
       if (msg?.action === 'UNDO_FILL') {
